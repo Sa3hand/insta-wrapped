@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import type { ExportSource } from '../parse/source';
 import type { Card } from '../stats/types';
-import { CardView, COLOR } from './cards';
+import { CardView, CLASSIC, COLOR } from './cards';
 import { Recover } from './Recover';
 import { Still } from './motion';
 import { settle } from './saveImage';
@@ -11,7 +11,7 @@ import { shareFooter } from './share';
 /** One card as it looks in a saved image: revealed, at rest, with the footer. */
 export function CardShot({ card, label, source }: { card: Card; label: string; source?: ExportSource }) {
   return (
-    <article class={`card shot bg-${COLOR[card.kind]}`}>
+    <article class={`card shot bg-${COLOR[card.kind]}${CLASSIC.has(card.kind) ? ' classic' : ''}`}>
       <div class="screen">
         <div class="topline"><span class="tag">{label}</span></div>
         <Recover fallback={<p class="lead">This card couldn't be shown.</p>}>

@@ -510,3 +510,22 @@ li[data-state="now"] .dot::after { content: ''; width: 12px; height: 12px; borde
 .wallpaper { opacity: .1; }
 .card .screen > .chip, .card .screen > .btn.skip, .card .screen .opener .chip { align-self: center; }
 .card .screen .choices { width: 100%; justify-items: center; }
+
+/* Our own mark on the side note: a small tilted "IW" stamp, not a robot */
+.card .note.no-tape::before { content: 'IW'; background: var(--yellow); color: var(--ink); border-radius: 10px; transform: rotate(-8deg);
+                              font: 800 13px/1 var(--display-font); font-stretch: 110%; letter-spacing: -.02em; }
+
+/* Classic layout for detail cards: left-aligned, normal title, white stickers */
+.card.classic .screen { text-align: left; align-items: stretch; }
+.card.classic .screen > h2.label { text-transform: none; letter-spacing: 0; font-size: 16px; font-weight: 600; color: var(--fg); margin-top: 0; }
+.card.classic .hero { color: var(--fg); }
+.card.classic .screen > .chip, .card.classic .screen .opener .chip { align-self: flex-start; }
+.card.classic ol.rows.sticker { background: var(--white); color: var(--ink); box-shadow: var(--shadow); display: block; padding: 0 var(--s4);
+                                transform: rotate(var(--tilt, 0deg)); --fg: var(--ink); --fg-2: var(--ink-2); }
+.card.classic ol.rows li { background: transparent; border-radius: 0; padding: 0; min-height: 56px; }
+.card.classic ol.rows li + li { border-top: 1px solid rgba(0,0,0,.1); }
+.card.classic ol.rows .rank, .card.classic ol.rows .count span { color: var(--ink-2); }
+.card.classic dl.facts.sticker { background: var(--white); color: var(--ink); box-shadow: var(--shadow); border-radius: 0; transform: rotate(var(--tilt, 0deg));
+                                 --fg: var(--ink); }
+.card.classic .facts dt { color: var(--ink-2); }
+.card.classic .facts > div + div { border-top-color: rgba(0,0,0,.1); }

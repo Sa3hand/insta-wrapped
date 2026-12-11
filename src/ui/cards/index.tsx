@@ -36,11 +36,14 @@ const VIEWS: { [K in CardKind]: (c: Extract<Card, { kind: K }>, ctx: Ctx) => Vie
 /** Card backgrounds: deep tones that are easy to look at for a whole deck (also the phone's browser bar). */
 export const HEX = { night: '#120F1F', red: '#C42A51', yellow: '#0E7A5F', sky: '#1A6FB5', violet: '#6D33D6', peach: '#B8430F', cream: '#2E2A4A' } as const;
 
+/** Detail cards keep the earlier left-aligned layout with white stickers; statement cards are centred. */
+export const CLASSIC = new Set<CardKind>(['replySpeed', 'calls', 'words', 'friendship', 'years', 'reelPace', 'stories', 'ownMedia', 'follows', 'notInterested']);
+
 export const COLOR: Record<CardKind, keyof typeof HEX> = {
-  opener: 'night', mostLiked: 'red', comments: 'red', calls: 'red', roast: 'red',
+  opener: 'red', mostLiked: 'violet', comments: 'red', calls: 'red', roast: 'red',
   topPeople: 'yellow', words: 'yellow', years: 'yellow',
   reelPace: 'sky', reelBuddies: 'sky', stories: 'sky',
-  clock: 'violet', replySpeed: 'violet', type: 'violet', notInterested: 'violet',
+  clock: 'red', replySpeed: 'violet', type: 'violet', notInterested: 'violet',
   saves: 'peach', emoji: 'peach', topics: 'peach', friendship: 'peach',
   follows: 'cream', ownMedia: 'cream',
 };
@@ -67,7 +70,7 @@ export function CardView({ card, source, revealed = true, choices, result, onRev
       {v.hero}
       {card.delta && <p class="sticker no-tape chip tilt-l num">{card.delta}</p>}
       {v.body}
-      {note && <p class="sticker no-tape note tilt-r"><span class="says">Wrapped says</span><span>{note}</span></p>}
+      {note && <p class="sticker no-tape note tilt-r"><span class="says">Side note</span><span>{note}</span></p>}
     </>
   );
 }

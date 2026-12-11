@@ -383,7 +383,7 @@ describe('story player', () => {
     expect(delays).toEqual([...delays].sort((a, b) => a - b));
     const note = parts.at(-1)!;
     expect(note).toHaveClass('note');
-    expect(note).toHaveTextContent(/^Wrapped saysA fact\.$/);
+    expect(note).toHaveTextContent(/^Side noteA fact\.$/);
   });
 
   it('shows your type as letters, then sliders for where you sit', () => {
@@ -467,10 +467,10 @@ describe('roast names and the merged follows card', () => {
 });
 
 describe('opener card', () => {
-  it('is dark, shows the big number, a per-day chip and how often that is', () => {
+  it('is pink like likes, shows the big number, a per-day chip and how often that is', () => {
     reduce(true);
     const { container } = render(<Deck cards={[{ kind: 'opener', total: 47882, perDay: 131.2, likes: 30000, messages: 9000, fact: "That's one every 11 minutes, all year." } as Card]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
-    expect(container.querySelector('.card')).toHaveClass('bg-night');
+    expect(container.querySelector('.card')).toHaveClass('bg-red');
     expect(heading('In your year you…')).toBeInTheDocument();
     expect(screen.getByLabelText('47,882')).toBeInTheDocument();
     expect(screen.getByText(/~131 a day/)).toBeInTheDocument();
@@ -482,5 +482,24 @@ describe('easier on the eyes', () => {
   it('tiles your most-liked names behind that card', () => {
     const { container } = render(<Deck cards={[{ kind: 'mostLiked', top: [{ name: 'acct.one', count: 3 }, { name: 'acct.two', count: 2 }], total: 5 }]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
     expect(container.querySelector('.wallpaper')!.textContent).toContain('@acct.one');
+  });
+});
+
+describe('layout mix and colours', () => {
+  const open = (card: Card) => render(<Deck cards={[card]} startIndex={0} onDone={() => {}} onBack={() => {}} />).container.querySelector('.card')!;
+  it('keeps detail cards on the classic layout and statement cards centred', () => {
+    expect(open({ kind: 'replySpeed', yourMedianSec: 240 })).toHaveClass('classic');
+    expect(open({ kind: 'mostLiked', top: [{ name: 'a', count: 3 }], total: 3 })).not.toHaveClass('classic');
+  });
+  it('gives the opener the pink of likes, and most-liked the violet', () => {
+    expect(open({ kind: 'opener', total: 9, perDay: 1, likes: 9, messages: 0 } as Card)).toHaveClass('bg-red');
+    expect(open({ kind: 'mostLiked', top: [{ name: 'a', count: 3 }], total: 3 })).toHaveClass('bg-violet');
+  });
+});
+
+describe('opener wording', () => {
+  it('leaves out a part that is zero', () => {
+    render(<Deck cards={[{ kind: 'opener', total: 846, perDay: 2, likes: 555, messages: 291 } as Card]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    expect(screen.getByText(/^taps:/)).toHaveTextContent('taps: 555 likes and 291 messages sent.');
   });
 });

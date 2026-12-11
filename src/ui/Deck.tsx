@@ -4,7 +4,7 @@ import { TITLES } from '../stats/deck';
 import type { Card } from '../stats/types';
 import { periodLabel, type Period } from '../time';
 import { Ambient, motifFor, Wallpaper } from './Ambient';
-import { CardView, COLOR, HEX } from './cards';
+import { CardView, CLASSIC, COLOR, HEX } from './cards';
 import { Recover } from './Recover';
 import { hasMouse } from './device';
 import { guessChoices } from './guess';
@@ -226,7 +226,7 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
   };
   return (
     <div class={`deck bg-${color}`}>
-      <article class={`card bg-${color}${paused || holding || hidden || scrolling ? ' paused' : ''}${holding ? ' holding' : ''}`} onClick={tap}
+      <article class={`card bg-${color}${CLASSIC.has(card.kind) ? ' classic' : ''}${paused || holding || hidden || scrolling ? ' paused' : ''}${holding ? ' holding' : ''}`} onClick={tap}
                onPointerDown={down} onPointerMove={move} onPointerUp={up}
                onPointerCancel={() => { setHolding(false); gesture.current = null; settle(); }}>
         {card.kind === 'topics'
