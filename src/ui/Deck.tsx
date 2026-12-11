@@ -49,6 +49,8 @@ function openSound(card: Card): Sound | null {
     case 'opener': return 'whoosh';
     case 'mostLiked': return 'heartbeat';
     case 'replySpeed': return card.yourMedianSec <= 120 ? 'zap' : 'bubble'; // a fast replier gets the flash
+    case 'talk': return card.reply.yourMedianSec <= 120 ? 'zap' : 'bubble';
+    case 'together': return 'ring';
     case 'calls': return 'ring';
     case 'emoji': {
       const top = card.topEmoji[0]?.name ?? card.topReactions[0]?.name ?? '';

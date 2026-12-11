@@ -8,7 +8,7 @@ import { clock, follows, ownMedia, storiesReacted } from './other';
 import { opener } from './opener';
 import { instaType, roast } from './persona';
 import { round1 } from './rank';
-import type { Card, CardKind } from './types';
+import type { Card, CardKind, TalkCard, TogetherCard } from './types';
 
 type Maker = (d: ExportData, p: Period) => Card | null;
 
@@ -22,7 +22,7 @@ const MAKERS: [CardKind, Maker][] = [
 ];
 
 export const TITLES: Record<CardKind, string> = {
-  opener: 'In your year you…', odds: 'Odds & ends', mostLiked: 'Most-liked account', topPeople: 'Top 5 people you message', reelBuddies: 'Reel buddies',
+  opener: 'In your year you…', odds: 'Odds & ends', talk: 'How you talk', together: 'Time together', mostLiked: 'Most-liked account', topPeople: 'Top 5 people you message', reelBuddies: 'Reel buddies',
   replySpeed: 'Reply speed', calls: 'Calls', emoji: 'Emoji & reactions', words: 'Words you typed',
   friendship: 'Firsts & streaks', years: 'Your years', reelPace: 'Reel pace', clock: 'Your Instagram clock',
   topics: 'Your topics', saves: 'Saves', comments: 'Comments', notInterested: '"Show me less"', stories: 'Stories',
@@ -33,6 +33,8 @@ export const TITLES: Record<CardKind, string> = {
 export function mainCount(c: Card): number | null {
   switch (c.kind) {
     case 'opener': return c.total;
+    case 'talk': return c.words.total;
+    case 'together': return c.calls.count;
     case 'mostLiked': return c.total;
     case 'topPeople': return c.allSent;
     case 'calls': return c.count;
@@ -73,6 +75,21 @@ export function buildDeck(d: ExportData, p: Period): Card[] {
     if (fact) card.fact = fact;
     cards.push(card);
   }
+  // Reply speed + words typed, and calls + firsts & streaks, become one card each when both of a pair are there
+  const pair = (a: CardKind, b: CardKind, make: (x: Card, y: Card) => Card) => {
+    const x = cards.find(c => c.kind === a), y = cards.find(c => c.kind === b);
+    if (!x || !y) return;
+    const merged = make(x, y);
+    merged.delta = x.delta ?? y.delta;
+    merged.fact = x.fact ?? y.fact;
+    const at = Math.min(cards.indexOf(x), cards.indexOf(y));
+    cards.splice(cards.indexOf(x), 1);
+    cards.splice(cards.indexOf(y), 1);
+    cards.splice(at, 0, merged);
+  };
+  const bare = <C extends Card>(c: C): C => { const { delta: _d, fact: _f, ...rest } = c; return rest as C; };
+  pair('replySpeed', 'words', (x, y) => ({ kind: 'talk', reply: bare(x) as TalkCard['reply'], words: bare(y) as TalkCard['words'] }));
+  pair('calls', 'friendship', (x, y) => ({ kind: 'together', calls: bare(x) as TogetherCard['calls'], friendship: bare(y) as TogetherCard['friendship'] }));
   // Comments, story reactions, "show me less" and follows share one card of tiles when there are two or more
   const small = cards.filter(c => c.kind === 'comments' || c.kind === 'stories' || c.kind === 'notInterested' || c.kind === 'follows');
   if (small.length >= 2) {
@@ -150,12 +167,17 @@ export function tile(c: Card): Tile | null {
     }
     case 'years': return t(TITLES.years, `${c.years[0].year}–${c.years[c.years.length - 1].year}`, 'on Instagram');
     case 'type': case 'roast': case 'opener': case 'odds': return null;
+    case 'talk': return t(TITLES.replySpeed, formatDuration(c.reply.yourMedianSec), 'your usual reply time');
+    case 'together': {
+      const p = c.friendship.people.reduce((a, x) => (x.longestStreak > a.longestStreak ? x : a), c.friendship.people[0]);
+      return t('Longest streak', `${n(p.longestStreak)} ${plural(p.longestStreak, 'day')}`, `with ${iso(p.name)}`);
+    }
   }
 }
 
 /** Which cards the final page shows first; the next one fills in for a card a period doesn't have. */
 export const TILE_ORDER: CardKind[] = [
-  'mostLiked', 'topPeople', 'reelPace', 'clock', 'saves', 'follows', 'comments', 'calls', 'words', 'emoji', 'topics',
+  'mostLiked', 'topPeople', 'reelPace', 'clock', 'saves', 'follows', 'comments', 'talk', 'together', 'calls', 'words', 'emoji', 'topics',
   'stories', 'ownMedia', 'notInterested', 'replySpeed', 'reelBuddies', 'friendship', 'years',
 ];
 

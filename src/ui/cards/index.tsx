@@ -9,6 +9,8 @@ import { view as follows } from './follows';
 import { view as friendship } from './friendship';
 import { view as mostLiked } from './mostLiked';
 import { view as odds } from './odds';
+import { view as talk } from './talk';
+import { view as together } from './together';
 import { view as opener } from './opener';
 import { view as notInterested } from './notInterested';
 import { view as ownMedia } from './ownMedia';
@@ -26,7 +28,7 @@ import { view as words } from './words';
 import { view as years } from './years';
 
 const VIEWS: { [K in CardKind]: (c: Extract<Card, { kind: K }>, ctx: Ctx) => View } = {
-  opener, odds, mostLiked, topPeople, reelBuddies, replySpeed, calls, emoji, words, friendship, years, reelPace, clock,
+  opener, odds, talk, together, mostLiked, topPeople, reelBuddies, replySpeed, calls, emoji, words, friendship, years, reelPace, clock,
   topics, saves, comments, notInterested, stories, ownMedia, follows, type, roast,
 };
 
@@ -41,7 +43,7 @@ export const HEX = { light: '#FBF1DA', blush: '#FFC9AE', air: '#5EC2F0', night: 
 export const CLASSIC = new Set<CardKind>(['replySpeed', 'calls', 'words', 'friendship', 'years', 'reelPace', 'stories', 'ownMedia', 'follows', 'notInterested']);
 
 export const COLOR: Record<CardKind, keyof typeof HEX> = {
-  opener: 'red', odds: 'light', mostLiked: 'violet', comments: 'red', calls: 'red', roast: 'red',
+  opener: 'red', odds: 'light', talk: 'light', together: 'peach', mostLiked: 'violet', comments: 'red', calls: 'red', roast: 'red',
   topPeople: 'yellow', words: 'yellow', years: 'yellow',
   reelPace: 'night', reelBuddies: 'blush', stories: 'air',
   clock: 'light', replySpeed: 'violet', type: 'violet', notInterested: 'violet',

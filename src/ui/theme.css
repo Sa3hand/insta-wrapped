@@ -559,3 +559,11 @@ li[data-state="now"] .dot::after { content: ''; width: 12px; height: 12px; borde
 .odd-icon { font-size: 22px; line-height: 1; margin-bottom: auto; }
 .odd-value { font: 800 30px/1 var(--display-font); color: var(--yellow); margin-top: var(--s3); }
 .odd-label { font-size: 13px; font-weight: 600; line-height: 1.3; color: rgba(255,246,227,.85); }
+.odds.solo { grid-template-columns: 1fr; }
+.odds.solo .odd { min-height: 0; }
+.odds.solo .odd-icon { margin-bottom: 0; }
+/* on the light cards, the see-through facts box uses dark text */
+.card.bg-light dl.facts.sticker, .card.bg-blush dl.facts.sticker, .card.bg-air dl.facts.sticker {
+  background: rgba(18,15,31,.07); color: var(--ink); --fg: var(--ink); }
+.card.bg-light .facts dt, .card.bg-blush .facts dt, .card.bg-air .facts dt { color: var(--ink-2); }
+.card.bg-light .facts > div + div, .card.bg-blush .facts > div + div, .card.bg-air .facts > div + div { border-top-color: rgba(18,15,31,.1); }

@@ -30,7 +30,7 @@ describe('buildDeck', () => {
       ],
     });
     expect(buildDeck(d, { kind: 'all' }).map(c => c.kind)).toEqual([
-      'opener', 'mostLiked', 'topPeople', 'reelBuddies', 'replySpeed', 'calls', 'emoji', 'words', 'friendship', 'years', 'reelPace', 'clock',
+      'opener', 'mostLiked', 'topPeople', 'reelBuddies', 'talk', 'together', 'emoji', 'years', 'reelPace', 'clock',
       'topics', 'saves', 'odds', 'ownMedia', 'type', 'roast',
     ]);
     // comments, story reactions, "show me less" and follows share one card of tiles
@@ -53,6 +53,14 @@ describe('buildDeck', () => {
     expect(card).toMatchObject({ kind: 'opener', total: 6, likes: 2, messages: 1 });
     expect(card.kind === 'opener' && card.perDay).toBe(0); // 6 in a year rounds to 0.0
     expect(buildDeck(makeData({}), { kind: 'all' }).map(c => c.kind)).not.toContain('opener');
+  });
+  it('pairs reply speed with words typed, and calls with firsts and streaks, only when both of a pair are there', () => {
+    const t = (sec: number) => ({ id: 't', title: 'x', participants: ['x', 'Me'], isGroup: false, messages: [
+      msg(local(2021, 1, 1, 10), 'x', { text: 'hi' }), msg(local(2021, 1, 1, 10) + sec * 1000, 'Me', { text: 'hey there' })] });
+    const kinds = buildDeck(makeData({ threads: [t(60)] }), { kind: 'year', year: 2021 }).map(c => c.kind);
+    expect(kinds).toContain('talk');
+    expect(kinds).not.toContain('replySpeed');
+    expect(kinds).not.toContain('words');
   });
   it('keeps "show me less" as its own card when there are no follows', () => {
     const d = makeData({ notInterested: [local(2021, 1, 4)] });

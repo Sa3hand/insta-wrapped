@@ -124,13 +124,13 @@ describe('Deck', () => {
       ] }],
     });
     const cards = buildDeck(d, { kind: 'all' });
-    expect(cards).toHaveLength(18); // the opener, and four small cards share Odds & ends;
+    expect(cards).toHaveLength(16); // the opener; Odds & ends; How you talk; Time together;
     render(<Deck cards={cards} startIndex={0} seed={0} onDone={() => {}} onBack={() => {}} />);
     for (const [i, c] of cards.entries()) {
       const skip = screen.queryByRole('button', { name: 'Just show me' });
       if (skip) fireEvent.click(skip);
       expect(heading(TITLES[c.kind])).toBeInTheDocument();
-      expect(screen.getByText(`${i + 1} of 18`)).toBeInTheDocument();
+      expect(screen.getByText(`${i + 1} of 16`)).toBeInTheDocument();
       key('ArrowRight');
     }
   });
@@ -521,5 +521,29 @@ describe('odds and ends', () => {
     expect(container.querySelector('.card')).toHaveClass('bg-light');
     expect(screen.getByText('The receipts you forgot about')).toBeInTheDocument();
     expect([...container.querySelectorAll('.odd')].map(t => t.textContent)).toEqual(['💬45comments written', '➕16accounts you followed']);
+  });
+});
+
+describe('how you talk and time together', () => {
+  it('shows reply speed big, words on a dark tile, and who replies fastest', () => {
+    reduce(true);
+    const { container } = render(<Deck cards={[{ kind: 'talk', reply: { kind: 'replySpeed', yourMedianSec: 240, fastest: { name: 'Rêbaz', medianSec: 30 } }, words: { kind: 'words', total: 48210, perMessage: 4, compare: 'a short novel' } } as Card]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    expect(container.querySelector('.card')).toHaveClass('bg-light');
+    expect(heading('How you talk')).toBeInTheDocument();
+    expect(screen.getByText('4 min')).toBeInTheDocument();
+    expect(container.querySelector('.odd')).toHaveTextContent('48,210');
+    expect(screen.getByText(/Rêbaz/)).toBeInTheDocument();
+  });
+  it('shows the longest streak big, calls on a tile, and the first message', () => {
+    reduce(true);
+    const { container } = render(<Deck cards={[{ kind: 'together',
+      friendship: { kind: 'friendship', people: [{ name: 'Dana', firstMessage: '2021-03-02', longestStreak: 12 }, { name: 'هێڤی', firstMessage: '2022-01-01', longestStreak: 54 }], firstSent: { day: '2021-03-02', name: 'Dana' } },
+      calls: { kind: 'calls', count: 23, missed: 1, totalSec: 18720, longest: { name: 'Dana', sec: 6000 } } } as Card]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    expect(container.querySelector('.card')).toHaveClass('bg-peach');
+    expect(heading('Time together')).toBeInTheDocument();
+    expect(screen.getByLabelText('54')).toBeInTheDocument();
+    expect(screen.getByText(/days in a row with/)).toHaveTextContent('هێڤی');
+    expect(container.querySelector('.odd')).toHaveTextContent('23 calls');
+    expect(screen.getByText(/First message you sent/)).toBeInTheDocument();
   });
 });
