@@ -4,7 +4,7 @@ import { TITLES } from '../stats/deck';
 import type { Card } from '../stats/types';
 import { periodLabel, type Period } from '../time';
 import { Ambient, motifFor, Wallpaper } from './Ambient';
-import { CardView, COLOR } from './cards';
+import { CardView, COLOR, HEX } from './cards';
 import { Recover } from './Recover';
 import { hasMouse } from './device';
 import { guessChoices } from './guess';
@@ -95,12 +95,27 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
   });
 
   useEffect(() => {
+    // pause when the tab is hidden, the phone locks or the window loses focus; pick up where it stopped
     const onVis = () => setHidden(document.hidden);
+    const blur = () => setHidden(true), focus = () => setHidden(document.hidden);
     document.addEventListener('visibilitychange', onVis);
-    return () => document.removeEventListener('visibilitychange', onVis);
+    window.addEventListener('blur', blur);
+    window.addEventListener('focus', focus);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('blur', blur);
+      window.removeEventListener('focus', focus);
+    };
   }, []);
 
   const card = cards[index];
+  // the phone's browser bar takes the card's colour
+  useEffect(() => {
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.append(meta); }
+    meta.content = HEX[COLOR[card.kind]];
+    return () => { meta!.content = '#120F1F'; };
+  }, [card.kind]);
   useEffect(() => {
     const s = OPEN_SOUND[card.kind];
     if (s) play(s);
@@ -139,10 +154,25 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
   const down = (e: PointerEvent) => {
     if (onControl(e)) return;
     gesture.current = { x: e.clientX, y: e.clientY, t: performance.now() };
+    try { (e.currentTarget as Element).setPointerCapture?.(e.pointerId); } catch { /* the pointer is already gone */ }
     setHolding(true);
+  };
+  // the card follows a sideways drag, then snaps on or back
+  const move = (e: PointerEvent) => {
+    const g = gesture.current, el = screen.current;
+    if (!g || !el || reducedMotion()) return;
+    const dx = e.clientX - g.x;
+    if (Math.abs(dx) < 8) return;
+    el.style.transition = 'none';
+    el.style.transform = `translateX(${dx * 0.6}px) rotate(${dx * 0.02}deg)`;
+  };
+  const settle = () => {
+    const el = screen.current;
+    if (el && el.style.transform) { el.style.transition = 'transform 220ms cubic-bezier(.215,.61,.355,1)'; el.style.transform = ''; }
   };
   const up = (e: PointerEvent) => {
     setHolding(false);
+    settle();
     const g = gesture.current;
     gesture.current = null;
     if (!g) return;
@@ -168,8 +198,9 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
   };
   return (
     <div class={`deck bg-${color}`}>
-      <article class={`card bg-${color}${paused || holding || hidden ? ' paused' : ''}`} onClick={tap} onPointerDown={down} onPointerUp={up}
-               onPointerCancel={() => { setHolding(false); gesture.current = null; }}>
+      <article class={`card bg-${color}${paused || holding || hidden ? ' paused' : ''}${holding ? ' holding' : ''}`} onClick={tap}
+               onPointerDown={down} onPointerMove={move} onPointerUp={up}
+               onPointerCancel={() => { setHolding(false); gesture.current = null; settle(); }}>
         {card.kind === 'topics'
           ? <Wallpaper key={index} words={card.top.slice(0, 5).map(t => `#${t.name}`)} />
           : <Ambient key={index} motif={card.kind} symbols={motifFor(card)} />}

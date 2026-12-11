@@ -18,7 +18,7 @@ export function CardShot({ card, label, source }: { card: Card; label: string; s
           <Still.Provider value={true}><CardView card={card} source={source} /></Still.Provider>
         </Recover>
       </div>
-      <footer class="save-only">{shareFooter(location)}</footer>
+      <footer class="save-only">{label} · {shareFooter(location)}</footer>
     </article>
   );
 }

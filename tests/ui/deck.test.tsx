@@ -408,3 +408,24 @@ describe('story player', () => {
     expect([...document.querySelectorAll<HTMLElement>('.bars span')].map(b => b.style.getPropertyValue('--k'))).toEqual(['0', '1', '2']);
   });
 });
+
+describe('premium details', () => {
+  it("tints the phone's browser bar with the card's colour", () => {
+    render(<Deck cards={[type]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    expect(document.querySelector('meta[name="theme-color"]')).toHaveAttribute('content', '#7C3AED');
+  });
+
+  it('pauses when the window loses focus and shows it', () => {
+    const { container } = render(<Deck cards={[type, roast]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    act(() => { window.dispatchEvent(new Event('blur')); });
+    expect(container.querySelector('.card')).toHaveClass('paused');
+    act(() => { window.dispatchEvent(new Event('focus')); });
+    expect(container.querySelector('.card')).not.toHaveClass('paused');
+  });
+
+  it('rolls each digit on its own strip, keeping the real digits as the text', () => {
+    reduce(true);
+    const { container } = render(<CountUp value={1284} />);
+    expect([...container.querySelectorAll('.dg')].map(d => (d as HTMLElement).style.getPropertyValue('--d'))).toEqual(['1', '2', '8', '4']);
+  });
+});

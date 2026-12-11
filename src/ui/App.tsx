@@ -10,6 +10,7 @@ import type { Card } from '../stats/types';
 import { periodLabel, type Period } from '../time';
 import { Deck, type DeckMemory } from './Deck';
 import { Recover } from './Recover';
+import { reducedMotion } from './motion';
 import { hasMouse } from './device';
 import { LoadingScreen, type LoadStep } from './LoadingScreen';
 import { revokeAll } from './media';
@@ -106,7 +107,12 @@ export function App() {
         years={availableYears(s.data)}
         problems={s.data.problems}
         source={s.source}
-        onOpen={index => set({ view: 'deck', index })}
+        onOpen={index => {
+          // the tapped tile grows into its card where the browser can do it
+          const start = (document as { startViewTransition?: (f: () => Promise<void>) => unknown }).startViewTransition;
+          if (!start || reducedMotion()) { set({ view: 'deck', index }); return; }
+          start.call(document, () => { set({ view: 'deck', index }); return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))); });
+        }}
         onPeriod={period => set({ period, index: 0 })}
         onLoadAnother={loadAnother}
       />

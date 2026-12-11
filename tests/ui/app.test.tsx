@@ -121,14 +121,27 @@ describe('ready screen', () => {
     expect(await screen.findByRole('heading', { name: 'Your Wrapped is ready.' })).toBeInTheDocument();
     expect(screen.getByText('@made.up')).toBeInTheDocument();
     expect(screen.getByText('Your 2022 on Instagram')).toBeInTheDocument();
-    const lead = screen.getByText(/cards? about your 2022 on Instagram\.$/).textContent!;
-    const n = Number(lead.split(' ')[0]);
+    const lead = screen.getByText(/^A quiet year: \d+ cards?\. Quiet years count too\.$/).textContent!; // two likes: a quiet year
+    const n = Number(lead.match(/\d+/)![0]);
     expect(n).toBeGreaterThan(0);
     expect(screen.getByText(/^about \d+ min$/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'All time' }));
     expect(screen.getByText('Your All time on Instagram')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Play my Wrapped' }));
     expect(screen.getByText(`1 of ${buildDeck(makeData({ username: 'made.up', likes: [post(local(2021, 1, 1), 'u', 'acct.one'), post(local(2022, 1, 1), 'u', 'acct.one')] }), { kind: 'all' }).length}`)).toBeInTheDocument();
+  });
+});
+
+describe('ready screen details', () => {
+  it('explains the offline badge, and is kind about a quiet year', async () => {
+    load.mockResolvedValueOnce(makeData({ username: 'made.up', likes: [post(local(2021, 1, 1), 'u', 'acct.one')] }));
+    render(<App />);
+    dropFile(new File(['x'], 'export.zip'));
+    const badge = await screen.findByRole('button', { name: 'Offline' });
+    expect(badge).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(badge);
+    expect(screen.getByText('This page is blocked from the internet. Your export never leaves this device.')).toBeInTheDocument();
+    expect(screen.getByText(/^A quiet year: \d+ cards?\. Quiet years count too\.$/)).toBeInTheDocument();
   });
 });
 

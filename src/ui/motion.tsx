@@ -29,7 +29,15 @@ export function CountUp({ value }: { value: number }) {
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [value, still]);
-  return <span class="num" aria-label={fmt(value)}>{fmt(shown)}</span>;
+  const text = fmt(shown);
+  // each digit sits on its own strip of 0–9 that rolls to it; the real digits stay as the text
+  return (
+    <span class="num roll" aria-label={fmt(value)}>
+      {[...text].map((ch, i) => (/\d/.test(ch)
+        ? <span key={text.length - i} class="dg" style={{ '--d': ch }}><span class="dg-real">{ch}</span></span>
+        : ch))}
+    </span>
+  );
 }
 
 const PIECES = 12;

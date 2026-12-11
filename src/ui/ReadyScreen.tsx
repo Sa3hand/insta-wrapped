@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks';
 import { pickTiles, tile } from '../stats/deck';
 import type { Card } from '../stats/types';
 import { periodLabel, type Period } from '../time';
@@ -25,9 +26,12 @@ const minutes = (cards: number) => Math.max(1, Math.ceil((cards * 8) / 60));
 export function ReadyScreen({ username, cards, years, period, problems, onPeriod, onPlay, onLoadAnother }: Props) {
   const label = periodLabel(period);
   const peek = pickTiles(cards, 3);
+  const [why, setWhy] = useState(false);
+  const quiet = cards.length > 0 && cards.length < 5;
   return (
     <main class="page bg-night ready">
       <Ambient motif="ready" />
+      {username && <span class="initial" aria-hidden="true">{[...username][0].toUpperCase()}</span>}
       <div class="ready-top">{username && <span class="handle" dir="ltr">@{username}</span>}<SoundToggle /></div>
       <p class="kicker">Your {label} on Instagram</p>
       {peek.length > 0 && (
@@ -47,8 +51,14 @@ export function ReadyScreen({ username, cards, years, period, problems, onPeriod
       <h1 class="display ready-title">Your Wrapped is ready.</h1>
       {cards.length > 0 ? (
         <>
-          <p class="lead">{cards.length} {cards.length === 1 ? 'card' : 'cards'} about your {label} on Instagram.</p>
-          <p class="chip-row"><span class="soft-chip">about {minutes(cards.length)} min</span></p>
+          <p class="lead">{quiet
+            ? `A quiet year: ${cards.length} ${cards.length === 1 ? 'card' : 'cards'}. Quiet years count too.`
+            : `${cards.length} cards about your ${label} on Instagram.`}</p>
+          <p class="chip-row">
+            <span class="soft-chip">about {minutes(cards.length)} min</span>
+            <button type="button" class="soft-chip lock" aria-label="Offline" aria-expanded={why} onClick={() => setWhy(!why)}>🔒 Offline</button>
+          </p>
+          {why && <p class="sub">This page is blocked from the internet. Your export never leaves this device.</p>}
         </>
       ) : (
         <p class="lead">There's nothing to show for {label}. Pick another year.</p>

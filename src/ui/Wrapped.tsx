@@ -40,7 +40,7 @@ export function Wrapped({ cards, username, period, onOpen, shot }: Props) {
           const size = len > 12 ? ' xlong' : len > 6 ? ' long' : '';
           return (
             <li key={index}>
-              <button type="button" class={`wtile bg-${COLOR[card.kind]}`} tabIndex={shot ? -1 : undefined} onClick={() => onOpen?.(index)}>
+              <button type="button" class={`wtile bg-${COLOR[card.kind]}`} tabIndex={shot ? -1 : undefined} onClick={e => { (e.currentTarget as HTMLElement).style.viewTransitionName = 'card'; onOpen?.(index); }}>
                 <span class="wtile-label">{t.label}</span>
                 <span class={`wtile-value display${size}`} dir="ltr">{t.value}</span>
                 <span class="wtile-sub">{t.sub}</span>
