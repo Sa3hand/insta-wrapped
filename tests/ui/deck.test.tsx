@@ -124,13 +124,13 @@ describe('Deck', () => {
       ] }],
     });
     const cards = buildDeck(d, { kind: 'all' });
-    expect(cards).toHaveLength(20); // the opener, and "show me less" rides on the follows card;
+    expect(cards).toHaveLength(18); // the opener, and four small cards share Odds & ends;
     render(<Deck cards={cards} startIndex={0} seed={0} onDone={() => {}} onBack={() => {}} />);
     for (const [i, c] of cards.entries()) {
       const skip = screen.queryByRole('button', { name: 'Just show me' });
       if (skip) fireEvent.click(skip);
       expect(heading(TITLES[c.kind])).toBeInTheDocument();
-      expect(screen.getByText(`${i + 1} of 20`)).toBeInTheDocument();
+      expect(screen.getByText(`${i + 1} of 18`)).toBeInTheDocument();
       key('ArrowRight');
     }
   });
@@ -511,5 +511,15 @@ describe('reference-style looks', () => {
     expect(open({ kind: 'reelBuddies', top: [{ name: 'a', count: 3 }] })).toHaveClass('bg-blush');
     expect(open({ kind: 'stories', totals: { poll: 1, quiz: 0, question: 0, slider: 0, like: 0, sticker: 0 }, total: 1, topAccounts: [] })).toHaveClass('bg-air');
     expect(open({ kind: 'reelPace', reelsLiked: 3, reelsSaved: 0, reelsSent: 0, perDay: 1, busiestDay: { day: '', count: 0 }, busiestMonth: { month: '', count: 0 } })).toHaveClass('bg-night');
+  });
+});
+
+describe('odds and ends', () => {
+  it('shows a cream card with dark tiles: icon, number, label', () => {
+    reduce(true);
+    const { container } = render(<Deck cards={[{ kind: 'odds', tiles: [{ icon: '💬', value: 45, label: 'comments written' }, { icon: '➕', value: 16, label: 'accounts you followed' }] } as Card]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    expect(container.querySelector('.card')).toHaveClass('bg-light');
+    expect(screen.getByText('The receipts you forgot about')).toBeInTheDocument();
+    expect([...container.querySelectorAll('.odd')].map(t => t.textContent)).toEqual(['💬45comments written', '➕16accounts you followed']);
   });
 });

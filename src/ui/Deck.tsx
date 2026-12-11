@@ -61,7 +61,7 @@ function openSound(card: Card): Sound | null {
     case 'comments': return 'bubble';
     case 'follows': return 'whoosh';
     case 'roast': return 'crackle';
-    case 'topics': case 'stories': case 'notInterested': return 'pop';
+    case 'topics': case 'stories': case 'notInterested': case 'odds': return 'pop';
     default: return null; // topPeople: suspense; clock: its own sweep
   }
 }

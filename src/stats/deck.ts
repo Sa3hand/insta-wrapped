@@ -22,7 +22,7 @@ const MAKERS: [CardKind, Maker][] = [
 ];
 
 export const TITLES: Record<CardKind, string> = {
-  opener: 'In your year you…', mostLiked: 'Most-liked account', topPeople: 'Top 5 people you message', reelBuddies: 'Reel buddies',
+  opener: 'In your year you…', odds: 'Odds & ends', mostLiked: 'Most-liked account', topPeople: 'Top 5 people you message', reelBuddies: 'Reel buddies',
   replySpeed: 'Reply speed', calls: 'Calls', emoji: 'Emoji & reactions', words: 'Words you typed',
   friendship: 'Firsts & streaks', years: 'Your years', reelPace: 'Reel pace', clock: 'Your Instagram clock',
   topics: 'Your topics', saves: 'Saves', comments: 'Comments', notInterested: '"Show me less"', stories: 'Stories',
@@ -73,12 +73,22 @@ export function buildDeck(d: ExportData, p: Period): Card[] {
     if (fact) card.fact = fact;
     cards.push(card);
   }
-  // "show me less" rides on the follows card when there is one
-  const less = cards.findIndex(c => c.kind === 'notInterested');
-  const fol = cards.find(c => c.kind === 'follows');
-  if (less >= 0 && fol?.kind === 'follows') {
-    const [l] = cards.splice(less, 1);
-    if (l.kind === 'notInterested') fol.showLess = l.total;
+  // Comments, story reactions, "show me less" and follows share one card of tiles when there are two or more
+  const small = cards.filter(c => c.kind === 'comments' || c.kind === 'stories' || c.kind === 'notInterested' || c.kind === 'follows');
+  if (small.length >= 2) {
+    const tiles: { icon: string; value: number; label: string }[] = [];
+    const add = (icon: string, value: number, one: string, many: string) => tiles.push({ icon, value, label: value === 1 ? one : many });
+    const order = ['comments', 'stories', 'notInterested', 'follows'];
+    for (const c of [...small].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))) {
+      if (c.kind === 'comments') add('💬', c.total, 'comment written', 'comments written');
+      if (c.kind === 'stories') add('🗳️', c.total, 'story reaction', 'story reactions');
+      if (c.kind === 'notInterested') add('🙈', c.total, 'time you said "show me less"', 'times you said "show me less"');
+      if (c.kind === 'follows') add('➕', c.followed, 'account you followed', 'accounts you followed');
+    }
+    const at = cards.indexOf(small[0]);
+    const rest = cards.filter(c => !(small as Card[]).includes(c));
+    rest.splice(at, 0, { kind: 'odds', tiles });
+    return rest;
   }
   return cards;
 }
@@ -139,7 +149,7 @@ export function tile(c: Card): Tile | null {
       return t('Longest streak', `${n(p.longestStreak)} ${plural(p.longestStreak, 'day')}`, `with ${iso(p.name)}`);
     }
     case 'years': return t(TITLES.years, `${c.years[0].year}–${c.years[c.years.length - 1].year}`, 'on Instagram');
-    case 'type': case 'roast': case 'opener': return null;
+    case 'type': case 'roast': case 'opener': case 'odds': return null;
   }
 }
 

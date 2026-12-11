@@ -8,6 +8,7 @@ export interface ReelPaceCard {
   watchNote?: { days: number; reels: number; from: string; to: string };
 }
 export interface TopicsCard { kind: 'topics'; top: Ranked }
+export interface OddsCard { kind: 'odds'; tiles: { icon: string; value: number; label: string }[] }
 export interface OpenerCard { kind: 'opener'; total: number; perDay: number; likes: number; messages: number }
 export interface SavesCard { kind: 'saves'; total: number; topAccounts: Ranked; collections?: Ranked }
 export interface CommentsCard { kind: 'comments'; total: number; withOwner: number; topAccounts: Ranked }
@@ -50,7 +51,7 @@ export interface TypeCard { kind: 'type'; name: string; line: string; axes?: Typ
 export interface RoastCard { kind: 'roast'; lines: string[] }
 
 export type Card = (
-  | OpenerCard | MostLikedCard | TopPeopleCard | ReelBuddiesCard | ReplySpeedCard | CallsCard | EmojiCard | WordsCard | FriendshipCard
+  | OpenerCard | OddsCard | MostLikedCard | TopPeopleCard | ReelBuddiesCard | ReplySpeedCard | CallsCard | EmojiCard | WordsCard | FriendshipCard
   | YearsCard | ReelPaceCard | ClockCard | TopicsCard | SavesCard | CommentsCard | NotInterestedCard | StoriesCard
   | OwnMediaCard | FollowsCard | TypeCard | RoastCard
 ) & { delta?: string; fact?: string };

@@ -31,10 +31,15 @@ describe('buildDeck', () => {
     });
     expect(buildDeck(d, { kind: 'all' }).map(c => c.kind)).toEqual([
       'opener', 'mostLiked', 'topPeople', 'reelBuddies', 'replySpeed', 'calls', 'emoji', 'words', 'friendship', 'years', 'reelPace', 'clock',
-      'topics', 'saves', 'comments', 'stories', 'ownMedia', 'follows', 'type', 'roast',
+      'topics', 'saves', 'odds', 'ownMedia', 'type', 'roast',
     ]);
-    // "show me less" rides on the follows card
-    expect(buildDeck(d, { kind: 'all' }).find(c => c.kind === 'follows')).toMatchObject({ showLess: 1 });
+    // comments, story reactions, "show me less" and follows share one card of tiles
+    expect(buildDeck(d, { kind: 'all' }).find(c => c.kind === 'odds')).toEqual({ kind: 'odds', tiles: [
+      { icon: '💬', value: 1, label: 'comment written' },
+      { icon: '🗳️', value: 1, label: 'story reaction' },
+      { icon: '🙈', value: 1, label: 'time you said "show me less"' },
+      { icon: '➕', value: 1, label: 'account you followed' },
+    ] });
     expect(buildDeck(d, { kind: 'year', year: 2021 }).map(c => c.kind)).not.toContain('years');
   });
   it('opens with everything you did: likes, saves, comments, story reactions and messages you sent', () => {

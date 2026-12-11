@@ -550,3 +550,12 @@ li[data-state="now"] .dot::after { content: ''; width: 12px; height: 12px; borde
 .card.bg-night .watch { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); color: var(--cream); transform: none;
                         border-radius: 18px; box-shadow: none; padding: var(--s4); align-self: stretch; --fg: var(--cream); }
 .card.bg-night .watch .meta-line { color: rgba(255,246,227,.7); }
+
+/* Odds & ends: dark tiles on cream, an icon, a yellow number, a short label */
+.odds-title { font-size: 32px; line-height: 1.1; color: var(--ink); }
+.odds { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); width: 100%; }
+.odd { background: var(--night); color: var(--cream); border-radius: 18px; padding: var(--s4); display: flex; flex-direction: column;
+       gap: var(--s1); text-align: left; min-height: 120px; box-shadow: 0 8px 20px rgba(18,15,31,.18); }
+.odd-icon { font-size: 22px; line-height: 1; margin-bottom: auto; }
+.odd-value { font: 800 30px/1 var(--display-font); color: var(--yellow); margin-top: var(--s3); }
+.odd-label { font-size: 13px; font-weight: 600; line-height: 1.3; color: rgba(255,246,227,.85); }
