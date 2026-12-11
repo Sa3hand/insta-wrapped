@@ -100,6 +100,16 @@ describe('loadExport', () => {
     expect(d.comments).toHaveLength(1);
   });
 
+  it('reads a file that holds a single entry as one object instead of a list', async () => {
+    const f = exportFiles();
+    f[`${A}/story_interactions/emoji_sliders.json`] = j({ timestamp: 1_600_002_000, media: [], label_values: [{ label: 'Question', value: 'q' }] });
+    f[`${A}/likes/liked_posts.json`] = j(postRec({ ts: 1_600_000_000, url: 'https://www.instagram.com/p/A/', owner: 'a' }));
+    const d = await loadExport(memorySource(f));
+    expect(d.problems).toEqual([]);
+    expect(d.storyInteractions.filter(x => x.kind === 'slider')).toHaveLength(1);
+    expect(d.likes.map(l => l.owner)).toEqual(['a']);
+  });
+
   it('skips a file of the wrong shape without crashing', async () => {
     const f = exportFiles();
     f[`${A}/likes/liked_posts.json`] = j({ something: 'else' });

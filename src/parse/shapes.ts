@@ -13,10 +13,18 @@ export const objs = (v: unknown): Obj[] => (Array.isArray(v) ? v.filter(isObj) :
 export const secToMs = (s: number): number => Math.round(s * 1000);
 const nonEmpty = (s: string | undefined) => (s ? s : undefined);
 
-/** A file's list of records: the array itself, or the first array inside a wrapper object. */
+/** Fields only a record has. A wrapper object holds lists under names like "story_activities_polls". */
+const RECORD_FIELDS = ['timestamp', 'label_values', 'string_list_data', 'string_map_data', 'creation_timestamp', 'uri'];
+
+/**
+ * A file's list of records: the array itself, a lone record (Instagram writes a file with one entry as a
+ * bare object), or the first array inside a wrapper object.
+ */
 export function unwrap(json: unknown): unknown[] {
   if (Array.isArray(json)) return json;
-  if (isObj(json)) for (const v of Object.values(json)) if (Array.isArray(v)) return v;
+  if (!isObj(json)) return [];
+  if (RECORD_FIELDS.some(k => k in json)) return [json];
+  for (const v of Object.values(json)) if (Array.isArray(v)) return v;
   return [];
 }
 
