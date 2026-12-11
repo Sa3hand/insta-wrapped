@@ -503,3 +503,13 @@ describe('opener wording', () => {
     expect(screen.getByText(/^taps:/)).toHaveTextContent('taps: 555 likes and 291 messages sent.');
   });
 });
+
+describe('reference-style looks', () => {
+  const open = (card: Card) => render(<Deck cards={[card]} startIndex={0} onDone={() => {}} onBack={() => {}} />).container.querySelector('.card')!;
+  it('gives four cards the light or night looks', () => {
+    expect(open({ kind: 'clock', hours: Array(24).fill(1), peakHour: 20, quietHour: 4 })).toHaveClass('bg-light');
+    expect(open({ kind: 'reelBuddies', top: [{ name: 'a', count: 3 }] })).toHaveClass('bg-blush');
+    expect(open({ kind: 'stories', totals: { poll: 1, quiz: 0, question: 0, slider: 0, like: 0, sticker: 0 }, total: 1, topAccounts: [] })).toHaveClass('bg-air');
+    expect(open({ kind: 'reelPace', reelsLiked: 3, reelsSaved: 0, reelsSent: 0, perDay: 1, busiestDay: { day: '', count: 0 }, busiestMonth: { month: '', count: 0 } })).toHaveClass('bg-night');
+  });
+});

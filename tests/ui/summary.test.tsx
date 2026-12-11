@@ -72,6 +72,12 @@ describe('Summary', () => {
     expect(document.querySelector('.offscreen')).toBeNull();
   });
 
+  it('keeps the bright tile colours on the final page', () => {
+    const clock: Card = { kind: 'clock', hours: Array(24).fill(1), peakHour: 20, quietHour: 4 };
+    render(<Summary cards={[clock]} username="u" period={{ kind: 'all' }} years={[2021]} problems={[]} onOpen={nothing} onPeriod={nothing} onLoadAnother={nothing} />);
+    expect(screen.getByRole('button', { name: /^Your Instagram clock/ })).toHaveClass('bg-red');
+  });
+
   it('shows the year-on-year change on a tile', () => {
     render(<Summary cards={[{ ...mostLiked, delta: '23% more than 2020' }]} username="u" period={{ kind: 'year', year: 2021 }} years={[2021]} problems={[]} onOpen={nothing} onPeriod={nothing} onLoadAnother={nothing} />);
     expect(screen.getByRole('button', { name: /^Most-liked account/ })).toHaveTextContent('23% more than 2020');

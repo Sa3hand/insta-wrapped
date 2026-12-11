@@ -3,7 +3,7 @@ import { pickTiles, tile } from '../stats/deck';
 import type { Card } from '../stats/types';
 import { periodLabel, type Period } from '../time';
 import { Ambient } from './Ambient';
-import { COLOR } from './cards';
+import { tileColor } from './cards';
 import { play } from './sound';
 import { SoundToggle } from './SoundToggle';
 import { Problems, YearChoices } from './Years';
@@ -40,7 +40,7 @@ export function ReadyScreen({ username, cards, years, period, problems, onPeriod
           {peek.map(({ card }, i) => {
             const t = tile(card)!;
             return (
-              <div key={card.kind} class={`fan-card bg-${COLOR[card.kind]} fan-${i}`}>
+              <div key={card.kind} class={`fan-card bg-${tileColor(card.kind)} fan-${i}`}>
                 <span class="fan-bars"><i /><i /><i /></span>
                 <span class="fan-label">{t.label}</span>
                 <span class="fan-value">{t.value}</span>

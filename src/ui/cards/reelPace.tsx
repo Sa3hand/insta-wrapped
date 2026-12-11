@@ -26,7 +26,7 @@ export function view(c: ReelPaceCard): View {
           c.busiestMonth.count > 0 && ['Busiest month', `${formatMonth(c.busiestMonth.month)}, ${n(c.busiestMonth.count)} ${s(c.busiestMonth.count, 'reel')}`],
         ]} />
         {c.watchNote && (
-          <p class="sticker no-tape chip tilt-r">
+          <p class="sticker no-tape chip tilt-r watch">
             Instagram only kept your last {c.watchNote.days === 1 ? 'day' : `${n(c.watchNote.days)} days`} of watching: {n(c.watchNote.reels)} {s(c.watchNote.reels, 'reel')}
             <span class="meta-line">{formatDay(c.watchNote.from)} – {formatDay(c.watchNote.to)}</span>
           </p>

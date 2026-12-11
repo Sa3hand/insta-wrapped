@@ -34,7 +34,7 @@ const VIEWS: { [K in CardKind]: (c: Extract<Card, { kind: K }>, ctx: Ctx) => Vie
  * (mostLiked, topPeople, reelPace, clock, saves, follows) each have a different one.
  */
 /** Card backgrounds: deep tones that are easy to look at for a whole deck (also the phone's browser bar). */
-export const HEX = { night: '#120F1F', red: '#C42A51', yellow: '#0E7A5F', sky: '#1A6FB5', violet: '#6D33D6', peach: '#B8430F', cream: '#2E2A4A' } as const;
+export const HEX = { light: '#FBF1DA', blush: '#FFC9AE', air: '#5EC2F0', night: '#120F1F', red: '#C42A51', yellow: '#0E7A5F', sky: '#1A6FB5', violet: '#6D33D6', peach: '#B8430F', cream: '#2E2A4A' } as const;
 
 /** Detail cards keep the earlier left-aligned layout with white stickers; statement cards are centred. */
 export const CLASSIC = new Set<CardKind>(['replySpeed', 'calls', 'words', 'friendship', 'years', 'reelPace', 'stories', 'ownMedia', 'follows', 'notInterested']);
@@ -42,8 +42,8 @@ export const CLASSIC = new Set<CardKind>(['replySpeed', 'calls', 'words', 'frien
 export const COLOR: Record<CardKind, keyof typeof HEX> = {
   opener: 'red', mostLiked: 'violet', comments: 'red', calls: 'red', roast: 'red',
   topPeople: 'yellow', words: 'yellow', years: 'yellow',
-  reelPace: 'sky', reelBuddies: 'sky', stories: 'sky',
-  clock: 'red', replySpeed: 'violet', type: 'violet', notInterested: 'violet',
+  reelPace: 'night', reelBuddies: 'blush', stories: 'air',
+  clock: 'light', replySpeed: 'violet', type: 'violet', notInterested: 'violet',
   saves: 'peach', emoji: 'peach', topics: 'peach', friendship: 'peach',
   follows: 'cream', ownMedia: 'cream',
 };
@@ -73,4 +73,14 @@ export function CardView({ card, source, revealed = true, choices, result, onRev
       {note && <p class="sticker no-tape note tilt-r"><span class="says">Side note</span><span>{note}</span></p>}
     </>
   );
+}
+
+/** The final page's tiles and the ready-screen fan keep six bright colours, one per usual tile. */
+const TILE: Partial<Record<CardKind, 'red' | 'yellow' | 'sky' | 'violet' | 'peach' | 'cream'>> = {
+  mostLiked: 'violet', topPeople: 'yellow', reelPace: 'sky', clock: 'red', saves: 'peach', follows: 'cream',
+  reelBuddies: 'sky', stories: 'sky',
+};
+const BRIGHT = new Set(['red', 'yellow', 'sky', 'violet', 'peach', 'cream']);
+export function tileColor(kind: CardKind): string {
+  return TILE[kind] ?? (BRIGHT.has(COLOR[kind]) ? COLOR[kind] : 'cream');
 }
