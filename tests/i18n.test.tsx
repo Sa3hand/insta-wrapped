@@ -82,11 +82,11 @@ describe('language switch', () => {
     expect(document.documentElement.lang).toBe('en');
   });
 
-  it('turns the whole page Kurdish and right to left', () => {
+  it('turns the words Kurdish but keeps the English layout', () => {
     start();
     fireEvent.click(screen.getByRole('button', { name: 'کوردی' }));
     expect(lang.value).toBe('ckb');
-    expect(document.documentElement.dir).toBe('rtl');
+    expect(document.documentElement.dir).toBe('ltr');
     expect(document.documentElement.lang).toBe('ckb');
     expect(screen.getByRole('button', { name: t('start.choose') })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'کوردی' })).toHaveAttribute('aria-pressed', 'true');

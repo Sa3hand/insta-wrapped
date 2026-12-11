@@ -49,14 +49,14 @@ describe('Deck', () => {
     expect(back).not.toHaveBeenCalled();
   });
 
-  it('moves the other way in Kurdish, where the next card is to the left', () => {
+  it('moves the same way in Kurdish as in English', () => {
     lang.value = 'ckb';
     try {
       render(<Deck cards={[mostLiked, roast]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
       expect(heading(title('mostLiked'))).toBeInTheDocument();
-      key('ArrowLeft');
-      expect(heading(title('roast'))).toBeInTheDocument();
       key('ArrowRight');
+      expect(heading(title('roast'))).toBeInTheDocument();
+      key('ArrowLeft');
       expect(heading(title('mostLiked'))).toBeInTheDocument();
     } finally { lang.value = 'en'; }
   });

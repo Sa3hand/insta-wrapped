@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ExportSource } from '../parse/source';
-import { isRtl, rich, t } from '../i18n';
+import { rich, t } from '../i18n';
 import { iso } from '../stats/facts';
 import { title } from '../stats/deck';
 import type { Card } from '../stats/types';
@@ -128,10 +128,8 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
       const onControl = e.target instanceof Element && e.target.closest(CONTROLS);
-      // right to left, the next card is to the left
-      const forward = isRtl() ? 'ArrowLeft' : 'ArrowRight', back = isRtl() ? 'ArrowRight' : 'ArrowLeft';
-      if (e.key === forward) { e.preventDefault(); next(); }
-      else if (e.key === back) { e.preventDefault(); prev(); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
       else if (e.key === ' ' && !onControl) { e.preventDefault(); next(); } // a focused button handles its own space
     };
     window.addEventListener('keydown', onKey);
@@ -225,7 +223,7 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
     gesture.current = null;
     if (!g) return;
     const dx = e.clientX - g.x, dy = e.clientY - g.y, dt = performance.now() - g.t;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { suppress.current = true; if ((dx < 0) !== isRtl()) next(); else prev(); }
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { suppress.current = true; if (dx < 0) next(); else prev(); }
     else if (dy > 100 && dy > Math.abs(dx) && !screen.current?.classList.contains('scrolls')) { suppress.current = true; onBack(); }
     else if (dt >= 400) suppress.current = true; // a hold only pauses
   };
@@ -233,9 +231,7 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
     if (suppress.current) { suppress.current = false; return; }
     if (onControl(e)) return;
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    // the narrow third at the start edge goes back: the left in English, the right in Kurdish
-    const fromStart = isRtl() ? r.right - e.clientX : e.clientX - r.left;
-    if (fromStart > r.width / 3) next(); else prev();
+    if (e.clientX - r.left > r.width / 3) next(); else prev();
   };
 
   const color = COLOR[card.kind];

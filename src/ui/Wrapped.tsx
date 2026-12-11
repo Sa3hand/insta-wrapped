@@ -51,7 +51,7 @@ export function Wrapped({ cards, username, period, onOpen, shot }: Props) {
       </ul>
       <footer class="wrapped-cta">
         <span class="cta-text">{site ? <><span>{t('final.makeYours')}</span><b dir="ltr">{site}</b></> : <b>{t('final.madeWith')}</b>}</span>
-        <svg class="flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </footer>
     </article>
   );

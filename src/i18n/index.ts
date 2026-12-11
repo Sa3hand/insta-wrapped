@@ -11,11 +11,12 @@ export const lang = signal<Lang>('en');
 
 export const isRtl = (): boolean => lang.value === 'ckb';
 
-// Kurdish reads right to left: the whole page flips, and saved images with it
+// The layout stays the English one in both languages; only the words change.
+// Kurdish lines still read right to left inside their boxes (see theme.css).
 effect(() => {
   if (typeof document === 'undefined') return;
   document.documentElement.lang = lang.value;
-  document.documentElement.dir = lang.value === 'ckb' ? 'rtl' : 'ltr';
+  document.documentElement.dir = 'ltr';
 });
 
 /** A line as written, marks and all. English pairs are [one, many]; Kurdish keeps one form after a number. */
