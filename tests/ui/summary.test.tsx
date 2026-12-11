@@ -77,18 +77,9 @@ describe('Summary', () => {
     expect(screen.getByRole('button', { name: /^Most-liked account/ })).toHaveTextContent('23% more than 2020');
   });
 
-  it('offers to copy the site link only when opened from the site', async () => {
-    const write = vi.fn(async () => {});
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText: write }, configurable: true });
-    const { unmount } = render(<Summary cards={cards} username="u" period={{ kind: 'all' }} years={[2021]} problems={[]} onOpen={nothing} onPeriod={nothing} onLoadAnother={nothing} />);
-    expect(screen.queryByRole('button', { name: 'Copy link' })).toBeNull(); // the tests run on localhost
-    unmount();
-    vi.stubGlobal('location', { protocol: 'https:', hostname: 'friend.github.io', pathname: '/insta-wrapped/' });
+  it('has no copy-link button (the owner left it out)', () => {
     render(<Summary cards={cards} username="u" period={{ kind: 'all' }} years={[2021]} problems={[]} onOpen={nothing} onPeriod={nothing} onLoadAnother={nothing} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
-    expect(await screen.findByText('Link copied')).toBeInTheDocument();
-    expect(write).toHaveBeenCalledWith('https://friend.github.io/insta-wrapped');
-    vi.unstubAllGlobals();
+    expect(screen.queryByRole('button', { name: 'Copy link' })).toBeNull();
   });
 
   it('says so when a period has no cards', () => {
