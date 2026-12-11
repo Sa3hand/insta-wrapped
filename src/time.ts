@@ -36,3 +36,11 @@ export function periodDays(p: Period, firstMs: number, exportMs: number): number
   }
   return Math.max(1, to - from + 1);
 }
+
+/** The longest run of consecutive local days with at least one of the moments. */
+export function longestRun(ms: number[]): number {
+  const days = [...new Set(ms.map(t => Date.parse(localDayKey(t)) / 86_400_000))].sort((a, b) => a - b);
+  let best = 0, run = 0;
+  days.forEach((day, i) => { run = i > 0 && day - days[i - 1] === 1 ? run + 1 : 1; best = Math.max(best, run); });
+  return best;
+}

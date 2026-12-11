@@ -50,9 +50,20 @@ describe('buildDeck', () => {
       threads: [{ id: 't', title: 'x', participants: ['x', 'Me'], isGroup: false, messages: [msg(local(2021, 1, 6), 'Me'), msg(local(2021, 1, 6), 'x')] }],
     });
     const card = buildDeck(d, { kind: 'year', year: 2021 })[0];
-    expect(card).toMatchObject({ kind: 'opener', total: 6, likes: 2, messages: 1 });
+    expect(card).toMatchObject({ kind: 'opener', total: 6, likes: 2, messages: 1, streak: 6 });
     expect(card.kind === 'opener' && card.perDay).toBe(0); // 6 in a year rounds to 0.0
     expect(buildDeck(makeData({}), { kind: 'all' }).map(c => c.kind)).not.toContain('opener');
+  });
+  it('counts the most days in a row with something you did, any kind, inside the period', () => {
+    const d = makeData({
+      likes: [post(local(2021, 1, 1), 'u'), post(local(2021, 1, 2, 23, 59), 'u'), post(local(2021, 1, 9), 'u'), post(local(2020, 12, 31), 'u')],
+      saves: [post(local(2021, 1, 3), 'u')], comments: [{ ts: local(2021, 1, 10) }],
+      threads: [{ id: 't', title: 'x', participants: ['x', 'Me'], isGroup: false, messages: [
+        msg(local(2021, 1, 4), 'Me'), msg(local(2021, 1, 11), 'x'), msg(local(2021, 1, 11), 'x')] }],
+    });
+    // Jan 1-4 in a row (like, like, save, message); Dec 31 is last year; Jan 11 was only them talking
+    expect(buildDeck(d, { kind: 'year', year: 2021 })[0]).toMatchObject({ kind: 'opener', streak: 4 });
+    expect(buildDeck(d, { kind: 'all' })[0]).toMatchObject({ kind: 'opener', streak: 5 });
   });
   it('pairs reply speed with words typed, and calls with firsts and streaks, only when both of a pair are there', () => {
     const t = (sec: number) => ({ id: 't', title: 'x', participants: ['x', 'Me'], isGroup: false, messages: [

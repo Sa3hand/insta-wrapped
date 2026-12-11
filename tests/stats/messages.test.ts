@@ -1,6 +1,6 @@
 import type { Message, Thread } from '../../src/model';
 import {
-  calls, compareWords, countWords, emojiReactions, friendship, isSystemLine, reelBuddies, replySpeed, topPeople, words, yourYears,
+  calls, compareWords, countWords, emojiReactions, friendship, isSystemLine, reelBuddies, replySpeed, topPeople, topWords, words, yourYears,
 } from '../../src/stats/messages';
 import type { Period } from '../../src/time';
 import { local, makeData, msg, post } from '../fixtures/data';
@@ -151,5 +151,50 @@ describe('yourYears', () => {
   it('is All time only, with at least 2 years', () => {
     expect(yourYears(dy, y)).toBeNull();
     expect(yourYears(makeData({ threads: [thread('h', 'هێڤی', ['هێڤی', 'Me'], [msg(local(2021, 1, 1), 'Me')])] }), ALL)).toBeNull();
+  });
+});
+
+describe('topWords', () => {
+  const said = (texts: string[], extra: Partial<Message> = {}) => texts.map((text, i) => msg(local(2021, 3, 1, 10, i), 'Me', { text, ...extra }));
+  const chat = (msgs: Message[]) => makeData({ threads: [thread('w1', 'Dana', ['Dana', 'Me'], msgs)] });
+
+  it('ranks the words I sent most, top 5, with counts', () => {
+    const c = topWords(chat(said([
+      'wallah wallah shi', 'shi shi bro', 'wallah bro shi', 'bro', 'yalla yalla yalla', 'nice nice nice', 'sure sure sure',
+    ])), y)!;
+    expect(c).toEqual({ kind: 'topWords', top: [
+      { name: 'shi', count: 4 }, { name: 'bro', count: 3 }, { name: 'nice', count: 3 }, { name: 'sure', count: 3 }, { name: 'wallah', count: 3 },
+    ] });
+  });
+  it('leaves out filler words, numbers, single letters, and words that only differ in case', () => {
+    const c = topWords(chat(said(['The the THE and you I a 22 22 22 x x x', 'Bro bro BRO', 'ok ok ok', 'و و و في في في', 'من من من', 'لە لە لە بۆ بۆ بۆ', 'xo xo xo'])), y)!;
+    expect(c.top.map(t => t.name)).toEqual(['bro', 'ok', 'xo']);
+  });
+  it('counts every way of laughing as one word', () => {
+    const c = topWords(chat(said(['hahaha', 'hahah', 'HAHAHAHA', 'ههههه', 'هههه', 'ههه', 'ok ok ok'])), y)!;
+    expect(c.top).toEqual([{ name: 'haha', count: 3 }, { name: 'ok', count: 3 }, { name: 'هههه', count: 3 }]);
+  });
+  it("only reads my own typed messages: not theirs, shares, calls or 'Liked a message'", () => {
+    const theirs = ['bro bro bro', 'bro bro bro'].map((text, i) => msg(local(2021, 3, 2, 10, i), 'Dana', { text }));
+    const c = topWords(chat([
+      ...theirs, ...said(['ok ok ok', 'yo yo yo', 'hey hey hey']),
+      ...said(['Liked a message', 'Liked a message', 'Liked a message']),
+      msg(local(2021, 3, 3), 'Me', { text: 'reel reel reel', shareLink: 'https://www.instagram.com/reel/1/' }),
+    ]), y)!;
+    expect(c.top.map(t => t.name)).toEqual(['hey', 'ok', 'yo']);
+  });
+  it("doesn't count Instagram's (edited) mark, in top words or in words typed", () => {
+    const d2 = chat(said(['ok (edited)', 'ok yo (edited)', 'ok yo hi', 'yo hi (edited)', 'hi']));
+    expect(topWords(d2, y)!.top.map(t => t.name)).toEqual(['hi', 'ok', 'yo']);
+    expect(words(d2, y)!.total).toBe(9);
+  });
+  it('leaves out Kurdish filler typed in Latin letters', () => {
+    const c = topWords(chat(said(['ba la har awa aw bas niya mn agar bw ta haya enja esa yan', 'ba la har awa aw bas niya mn agar bw ta haya enja esa yan',
+      'ba la har awa aw bas niya mn agar bw ta haya enja esa yan kaka', 'kaka kaka wallah wallah wallah bro bro bro'])), y)!;
+    expect(c.top.map(t => t.name)).toEqual(['bro', 'kaka', 'wallah']);
+  });
+  it('is skipped when fewer than three words were used three times', () => {
+    expect(topWords(chat(said(['ok ok ok', 'bro bro bro', 'hey hey'])), y)).toBeNull();
+    expect(topWords(chat(said(['ok ok ok', 'bro bro bro', 'hey hey hey'])), { kind: 'year', year: 2020 })).toBeNull();
   });
 });

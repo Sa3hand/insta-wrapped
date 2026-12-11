@@ -70,7 +70,7 @@ function openSound(card: Card): Sound | null {
     case 'emoji': {
       return soundOfEmoji(card.topEmoji[0]?.name ?? card.topReactions[0]?.name ?? '');
     }
-    case 'words': return 'typing';
+    case 'words': case 'topWords': return 'typing';
     case 'reelBuddies': case 'reelPace': return 'reel';
     case 'saves': case 'type': case 'years': case 'friendship': return 'paper';
     case 'ownMedia': return 'shutter';
@@ -249,6 +249,8 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
           ? <Wallpaper key={index} words={card.top.slice(0, 5).map(t => `#${t.name}`)} />
           : card.kind === 'mostLiked'
           ? <Wallpaper key={index} words={card.top.slice(0, 3).map(t => `@${t.name}`)} />
+          : card.kind === 'topWords'
+          ? <Wallpaper key={index} words={card.top.map(t => t.name)} />
           : <Ambient key={index} motif={card.kind} symbols={motifFor(card)} count={card.kind === 'opener' ? 24 : undefined} />}
         <div class="progress" aria-hidden="true">
           {cards.map((_, i) => {

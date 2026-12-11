@@ -24,7 +24,7 @@ using the internet.
 - The page carries a Content-Security-Policy with `connect-src 'none'`: the browser stops it from
   sending or fetching anything. You can check in your browser's developer tools (Network tab).
 - Nothing is stored. Close the tab, or press **Load another export**, and it's gone.
-- Your messages are only counted. Their text is never shown or kept.
+- Your messages are only counted. The one exception is your five most-said single words, shown on your own screen; a whole message is never shown or kept.
 
 ## For developers
 

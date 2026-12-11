@@ -11,7 +11,11 @@ export interface TopicsCard { kind: 'topics'; top: Ranked }
 export interface TalkCard { kind: 'talk'; reply: ReplySpeedCard; words: WordsCard }
 export interface TogetherCard { kind: 'together'; friendship: FriendshipCard; calls: CallsCard }
 export interface OddsCard { kind: 'odds'; tiles: { icon: string; value: number; label: string }[] }
-export interface OpenerCard { kind: 'opener'; total: number; perDay: number; likes: number; messages: number }
+export interface OpenerCard {
+  kind: 'opener'; total: number; perDay: number; likes: number; messages: number;
+  /** The most days in a row with something you did: a like, save, comment, story reaction or message. */
+  streak: number;
+}
 export interface SavesCard { kind: 'saves'; total: number; topAccounts: Ranked; collections?: Ranked }
 export interface CommentsCard { kind: 'comments'; total: number; withOwner: number; topAccounts: Ranked }
 export interface NotInterestedCard { kind: 'notInterested'; total: number }
@@ -31,6 +35,7 @@ export interface FriendshipCard {
   kind: 'friendship'; people: { name: string; firstMessage: string; longestStreak: number }[];
   firstLike?: { day: string; name: string }; firstSent?: { day: string; name: string };
 }
+export interface TopWordsCard { kind: 'topWords'; top: Ranked }
 export interface WordsCard { kind: 'words'; total: number; perMessage: number; compare: string }
 export interface YearsCard { kind: 'years'; years: { year: number; name: string; sent: number }[] }
 
@@ -53,7 +58,7 @@ export interface TypeCard { kind: 'type'; name: string; line: string; axes?: Typ
 export interface RoastCard { kind: 'roast'; lines: string[] }
 
 export type Card = (
-  | OpenerCard | OddsCard | TalkCard | TogetherCard | MostLikedCard | TopPeopleCard | ReelBuddiesCard | ReplySpeedCard | CallsCard | EmojiCard | WordsCard | FriendshipCard
+  | OpenerCard | OddsCard | TalkCard | TogetherCard | MostLikedCard | TopPeopleCard | ReelBuddiesCard | ReplySpeedCard | CallsCard | EmojiCard | WordsCard | TopWordsCard | FriendshipCard
   | YearsCard | ReelPaceCard | ClockCard | TopicsCard | SavesCard | CommentsCard | NotInterestedCard | StoriesCard
   | OwnMediaCard | FollowsCard | TypeCard | RoastCard
 ) & { delta?: string; fact?: string; /** a roast line about this card, shown in place of the fact */ roast?: string };

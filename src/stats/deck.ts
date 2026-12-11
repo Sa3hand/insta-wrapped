@@ -3,7 +3,7 @@ import { localYear, periodDays, type Period } from '../time';
 import { formatDuration, formatNumber } from '../format';
 import { funFact, hourLabel, iso } from './facts';
 import { comments, mostLiked, notInterested, reelPace, saves, topics } from './likes';
-import { calls, emojiReactions, friendship, reelBuddies, replySpeed, topPeople, words, yourYears } from './messages';
+import { calls, emojiReactions, friendship, reelBuddies, replySpeed, topPeople, topWords, words, yourYears } from './messages';
 import { clock, follows, ownMedia, storiesReacted } from './other';
 import { opener } from './opener';
 import { instaType, ROAST_FALLBACK, roastNotes } from './persona';
@@ -15,7 +15,7 @@ type Maker = (d: ExportData, p: Period) => Card | null;
 /** The deck's fixed order. */
 const MAKERS: [CardKind, Maker][] = [
   ['opener', opener], ['mostLiked', mostLiked], ['topPeople', topPeople], ['reelBuddies', reelBuddies], ['replySpeed', replySpeed],
-  ['calls', calls], ['emoji', emojiReactions], ['words', words], ['friendship', friendship], ['years', yourYears],
+  ['calls', calls], ['emoji', emojiReactions], ['words', words], ['topWords', topWords], ['friendship', friendship], ['years', yourYears],
   ['reelPace', reelPace], ['clock', clock], ['topics', topics], ['saves', saves], ['comments', comments],
   ['notInterested', notInterested], ['stories', storiesReacted], ['ownMedia', ownMedia], ['follows', follows],
   ['type', instaType],
@@ -23,7 +23,7 @@ const MAKERS: [CardKind, Maker][] = [
 
 export const TITLES: Record<CardKind, string> = {
   opener: 'In your year you…', odds: 'Odds & ends', talk: 'How you talk', together: 'Your longest streak', mostLiked: 'Most-liked account', topPeople: 'Top 5 people you message', reelBuddies: 'Reel buddies',
-  replySpeed: 'Reply speed', calls: 'Calls', emoji: 'Emoji & reactions', words: 'Words you typed',
+  replySpeed: 'Reply speed', calls: 'Calls', emoji: 'Emoji & reactions', words: 'Words you typed', topWords: "Words you couldn't stop saying",
   friendship: 'Firsts & streaks', years: 'Your years', reelPace: 'Reel pace', clock: 'Your Instagram clock',
   topics: 'Your topics', saves: 'Saves', comments: 'Comments', notInterested: '"Show me less"', stories: 'Stories',
   ownMedia: 'Your posts & stories', follows: 'Follows', type: 'Your Instagram type', roast: 'Roast',
@@ -159,6 +159,7 @@ export function tile(c: Card): Tile | null {
     case 'comments': return t(TITLES.comments, n(c.total), `${plural(c.total, 'comment')} you left`);
     case 'calls': return t(TITLES.calls, n(c.count), `${formatDuration(c.totalSec)} in all`);
     case 'words': return t(TITLES.words, n(c.total), 'in your messages');
+    case 'topWords': return t('Your word', iso(c.top[0].name), `${n(c.top[0].count)} ${plural(c.top[0].count, 'time')}`);
     case 'emoji': {
       const [top, verb] = c.topEmoji[0] ? [c.topEmoji[0], 'used'] : [c.topReactions[0], 'reacted with'];
       return t('Your emoji', top.name, `${verb} ${n(top.count)} ${plural(top.count, 'time')}`);

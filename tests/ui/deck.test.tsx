@@ -106,6 +106,25 @@ describe('Deck', () => {
     expect(screen.getByText('x')).toBeInTheDocument();
   });
 
+  it('shows your most-said words with how many times, the first one big', () => {
+    const card: Card = { kind: 'topWords', top: [{ name: 'bro', count: 217 }, { name: 'kaka', count: 53 }, { name: 'yo', count: 1 }] };
+    render(<Deck cards={[card]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    expect(heading("Words you couldn't stop saying")).toBeInTheDocument();
+    expect(screen.getByText('bro')).toHaveClass('hero');
+    expect(screen.getByText(/Your most-said word/)).toHaveTextContent(/times\. Your most-said word\.$/);
+    expect(screen.getByText('kaka').closest('li')).toHaveTextContent('53times');
+    expect(screen.getByText('yo').closest('li')).toHaveTextContent('1time');
+  });
+
+  it('shows your longest run of days in a row on the opener, from 3 days', () => {
+    const opener = (streak: number): Card => ({ kind: 'opener', total: 900, perDay: 3, likes: 900, messages: 0, streak });
+    const r = render(<Deck cards={[opener(41)]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    expect(screen.getByText('🔥 41 days in a row')).toBeInTheDocument();
+    r.unmount();
+    render(<Deck cards={[opener(2)]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    expect(screen.queryByText(/in a row/)).toBeNull();
+  });
+
   it('shows every kind of card under its own title', () => {
     const d = makeData({
       likes: [post(local(2021, 1, 1), 'https://www.instagram.com/reel/1/', 'a', ['tailor'])],
@@ -119,18 +138,19 @@ describe('Deck', () => {
         msg(local(2020, 5, 1), 'Me', { text: 'old' }),
         msg(local(2021, 1, 1, 10), 'هێڤی', { text: 'hi' }),
         msg(local(2021, 1, 1, 10, 1), 'Me', { text: 'hey 😂', reactions: [{ emoji: '❤️', actor: 'Me' }] }),
+        msg(local(2021, 1, 1, 10, 2), 'Me', { text: 'yo yo yo bro bro bro ok ok ok' }),
         msg(local(2021, 1, 2), 'Me', { shareLink: 'https://www.instagram.com/reel/9/' }),
         msg(local(2021, 1, 3), 'هێڤی', { callSeconds: 60 }),
       ] }],
     });
     const cards = buildDeck(d, { kind: 'all' });
-    expect(cards).toHaveLength(15); // the opener; Odds & ends; How you talk; Time together; the roast spread over the cards;
+    expect(cards).toHaveLength(16); // the opener; Odds & ends; How you talk; Time together; the roast spread over the cards;
     render(<Deck cards={cards} startIndex={0} seed={0} onDone={() => {}} onBack={() => {}} />);
     for (const [i, c] of cards.entries()) {
       const skip = screen.queryByRole('button', { name: 'Just show me' });
       if (skip) fireEvent.click(skip);
       expect(heading(TITLES[c.kind])).toBeInTheDocument();
-      expect(screen.getByText(`${i + 1} of 15`)).toBeInTheDocument();
+      expect(screen.getByText(`${i + 1} of 16`)).toBeInTheDocument();
       key('ArrowRight');
     }
   });

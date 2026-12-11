@@ -453,6 +453,7 @@ li[data-state="now"] .dot::after { content: ''; width: 12px; height: 12px; borde
 .opener { text-align: center; margin-block: auto; display: grid; justify-items: center; gap: var(--s3); }
 .opener .big-yellow { color: var(--yellow); font-size: 72px; }
 .opener .lead { color: var(--fg-2); max-width: 30ch; }
+.opener-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); }
 .card.bg-night .note { align-self: stretch; }
 
 /* ===== Easier on the eyes (2026-12-11): deep card colours, a soft shading layer, the reference layout ===== */
@@ -508,6 +509,7 @@ li[data-state="now"] .dot::after { content: ''; width: 12px; height: 12px; borde
                               box-shadow: 0 2px 8px rgba(0,0,0,.2); font-size: 18px; }
 .card .note .says { letter-spacing: .12em; text-transform: uppercase; font-size: 10px; color: #8A8598; }
 .wallpaper { opacity: .1; }
+.bg-sky .wallpaper { opacity: .06; } /* short words pack tighter than @names, so the top-words wall sits quieter */
 .card .screen > .chip, .card .screen > .btn.skip, .card .screen .opener .chip { align-self: center; }
 .card .screen .choices { width: 100%; justify-items: center; }
 

@@ -24,11 +24,12 @@ import { view as stories } from './stories';
 import { view as topics } from './topics';
 import { Guess, view as topPeople } from './topPeople';
 import { view as type } from './type';
+import { view as topWords } from './topWords';
 import { view as words } from './words';
 import { view as years } from './years';
 
 const VIEWS: { [K in CardKind]: (c: Extract<Card, { kind: K }>, ctx: Ctx) => View } = {
-  opener, odds, talk, together, mostLiked, topPeople, reelBuddies, replySpeed, calls, emoji, words, friendship, years, reelPace, clock,
+  opener, odds, talk, together, mostLiked, topPeople, reelBuddies, replySpeed, calls, emoji, words, topWords, friendship, years, reelPace, clock,
   topics, saves, comments, notInterested, stories, ownMedia, follows, type, roast,
 };
 
@@ -45,7 +46,7 @@ export const CLASSIC = new Set<CardKind>(['replySpeed', 'calls', 'words', 'frien
 export const COLOR: Record<CardKind, keyof typeof HEX> = {
   opener: 'red', odds: 'light', talk: 'light', together: 'peach', mostLiked: 'violet', comments: 'red', calls: 'red', roast: 'red',
   topPeople: 'yellow', words: 'yellow', years: 'yellow',
-  reelPace: 'night', reelBuddies: 'blush', stories: 'air',
+  reelPace: 'night', reelBuddies: 'blush', stories: 'air', topWords: 'sky',
   clock: 'light', replySpeed: 'violet', type: 'violet', notInterested: 'violet',
   saves: 'peach', emoji: 'peach', topics: 'peach', friendship: 'peach',
   follows: 'cream', ownMedia: 'cream',

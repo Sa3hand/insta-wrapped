@@ -3,7 +3,7 @@ import type { Card, CardKind } from '../stats/types';
 /** What drifts behind each card. Calm, no hours, nothing that mocks. */
 const MOTIFS: Record<CardKind | 'ready', string[]> = {
   opener: ['❤️', '♥', '💗', '💖', '💕', '♥', '💘', '❤️'], talk: ['💬', '⚡', '✍️'], together: ['🔥', '📞', '🤝'], odds: ['🧾', '✨', '🧾'], mostLiked: ['♥', '❤️', '♥', '💗'], topPeople: ['💬', '✉️', '💬'], reelBuddies: ['🎞️', '▶', '🔁'], replySpeed: ['⚡', '💬', '⚡'],
-  calls: ['📞', '〰', '📞'], emoji: ['✨'], words: ['✍️', 'Aa', '…'], friendship: ['🔥', '🤝', '✨'], years: ['✨', '⭐', '📅'],
+  calls: ['📞', '〰', '📞'], emoji: ['✨'], words: ['✍️', 'Aa', '…'], topWords: ['💬', 'Aa', '🗯️'], friendship: ['🔥', '🤝', '✨'], years: ['✨', '⭐', '📅'],
   reelPace: ['▶', '🎞️', '▶'], clock: ['⏱️', '●', '◌'], topics: ['#', '#', '🏷️'], saves: ['🔖', '📌', '🔖'], comments: ['💬', '🗨️', '💬'],
   notInterested: ['🙈', '✋', '🙈'], stories: ['◯', '⭕', '✨'], ownMedia: ['📸', '🖼️', '✨'], follows: ['➕', '👋', '➕'],
   type: ['✨', '⭐', '💫'], roast: ['🔥', '🌶️', '🔥'], ready: ['✨', '♥', '▶', '⭐'],

@@ -24,6 +24,9 @@ describe('deck sounds', () => {
     expect(opens({ kind: 'replySpeed', yourMedianSec: 45 })).toEqual(['zap']);
     expect(opens({ kind: 'replySpeed', yourMedianSec: 3600 })).toEqual(['bubble']);
   });
+  it('types for your most-said words', () => {
+    expect(opens({ kind: 'topWords', top: [{ name: 'bro', count: 9 }, { name: 'yo', count: 5 }, { name: 'ok', count: 3 }] })).toEqual(['typing']);
+  });
   it('rings for calls', () => {
     expect(opens({ kind: 'calls', count: 3, missed: 0, totalSec: 60, longest: { name: 'a', sec: 30 } })).toEqual(['ring']);
   });

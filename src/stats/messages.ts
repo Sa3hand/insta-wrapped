@@ -1,8 +1,9 @@
 import type { ExportData, Message, Thread } from '../model';
-import { inPeriod, localDayKey, localYear, type Period } from '../time';
+import { inPeriod, localDayKey, localYear, longestRun, type Period } from '../time';
 import { rank, round1, tally } from './rank';
+import { STOPWORDS } from './stopwords';
 import type {
-  CallsCard, EmojiCard, FriendshipCard, ReelBuddiesCard, ReplySpeedCard, TopPeopleCard, WordsCard, YearsCard,
+  CallsCard, EmojiCard, FriendshipCard, ReelBuddiesCard, ReplySpeedCard, TopPeopleCard, TopWordsCard, WordsCard, YearsCard,
 } from './types';
 
 const SIX_HOURS = 6 * 3600 * 1000;
@@ -86,12 +87,7 @@ export function emojiReactions(d: ExportData, p: Period): EmojiCard | null {
 }
 
 /** The longest run of consecutive local days with at least one message. */
-function longestStreak(msgs: Message[]): number {
-  const days = [...new Set(msgs.map(m => Date.parse(localDayKey(m.ts)) / 86_400_000))].sort((a, b) => a - b);
-  let best = 0, run = 0;
-  days.forEach((day, i) => { run = i > 0 && day - days[i - 1] === 1 ? run + 1 : 1; best = Math.max(best, run); });
-  return best;
-}
+const longestStreak = (msgs: Message[]): number => longestRun(msgs.map(m => m.ts));
 
 export function friendship(d: ExportData, p: Period): FriendshipCard | null {
   const top = topPeople(d, p)?.people ?? [];
@@ -137,12 +133,22 @@ export function compareWords(total: number): string {
   return `about ${n.toLocaleString('en-US')} page${n === 1 ? '' : 's'}`;
 }
 
+const EDITED = /\s*\(edited\)\s*$/; // Instagram's mark on a message you changed
+
+/** Messages you typed yourself in the period: no shares, media, calls or Instagram's own lines. */
+function* typed(d: ExportData, p: Period): Generator<string> {
+  for (const t of d.threads) for (const m of t.messages) {
+    if (!m.mine || !m.text || m.shareLink || m.hasMedia || m.callSeconds !== undefined || !inPeriod(m.ts, p) || isSystemLine(m.text)) continue;
+    const text = m.text.replace(EDITED, '');
+    if (text) yield text;
+  }
+}
+
 /** Text is counted here and dropped: the card keeps numbers only. */
 export function words(d: ExportData, p: Period): WordsCard | null {
   let total = 0, counted = 0;
-  for (const t of d.threads) for (const m of t.messages) {
-    if (!m.mine || !m.text || m.shareLink || m.hasMedia || m.callSeconds !== undefined || !inPeriod(m.ts, p) || isSystemLine(m.text)) continue;
-    total += countWords(m.text);
+  for (const text of typed(d, p)) {
+    total += countWords(text);
     counted++;
   }
   if (!total) return null;
@@ -164,4 +170,30 @@ export function yourYears(d: ExportData, p: Period): YearsCard | null {
     return { year, name: t.title, sent };
   });
   return years.length >= 2 ? { kind: 'years', years } : null;
+}
+
+const MARKS = /[\u0640\u064B-\u065F\u0670]/g; // Arabic tatweel and vowel marks
+const LINKS = /\S*(?:https?:\/\/|www\.)\S*|@[\w.]+/g;
+
+/** One spelling per word: lower case, no vowel marks, and every laugh as "haha" or "هههه". */
+export function wordKey(segment: string): string | null {
+  const w = segment.toLocaleLowerCase('en-US').replace(MARKS, '');
+  if (/^(?=.*h)(?=.*a)[ah]{4,}$/.test(w) || /^h{3,}$/.test(w)) return 'haha';
+  if (/^ه{3,}$/.test(w)) return 'هههه';
+  if ([...w].length < 2 || /^\p{N}+$/u.test(w) || STOPWORDS.has(w)) return null;
+  return w;
+}
+
+/** Your five most-used words. Single words only: no message is kept or shown. */
+export function topWords(d: ExportData, p: Period): TopWordsCard | null {
+  const counts = new Map<string, number>();
+  for (const text of typed(d, p)) {
+    for (const s of wordSegments.segment(text.replace(LINKS, ' '))) {
+      const key = s.isWordLike ? wordKey(s.segment) : null;
+      if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+  }
+  const top = [...counts].filter(([, c]) => c >= 3).sort(([a, x], [b, y]) => y - x || byName(a, b)).slice(0, 5)
+    .map(([name, count]) => ({ name, count }));
+  return top.length >= 3 ? { kind: 'topWords', top } : null;
 }
