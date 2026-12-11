@@ -5,6 +5,8 @@ class FakeCtx {
   sampleRate = 8000; currentTime = 0; state = 'running'; destination = {};
   constructor() { FakeCtx.made++; }
   resume() { return Promise.resolve(); }
+  static decoded = 0;
+  decodeAudioData(b: ArrayBuffer) { FakeCtx.decoded++; return Promise.resolve({ duration: b.byteLength > 0 ? 1 : 0 }); }
   createBuffer(_c: number, n: number) { return { getChannelData: () => new Float32Array(n) }; }
   private node() { return { connect: (x: unknown) => x, start() {}, stop() {}, frequency: param(), gain: param(), Q: param(), type: '', buffer: null, loop: false }; }
   createBufferSource() { return this.node(); }
@@ -33,7 +35,7 @@ describe('sound', () => {
 
   it('plays every chosen sound once turned on, from one shared context', () => {
     setSound(true);
-    for (const s of ['tap', 'whoosh', 'tick', 'thump', 'pop', 'shutter', 'heartbeat', 'bubble', 'typing', 'buzz', 'paper'] as const) play(s);
+    for (const s of ['tap', 'whoosh', 'tick', 'thump', 'pop', 'shutter', 'heartbeat', 'bubble', 'typing', 'buzz', 'paper', 'giggle', 'laughcry', 'crowd', 'gasp', 'sigh'] as const) play(s);
     expect(FakeCtx.made).toBe(1);
   });
 
@@ -57,5 +59,19 @@ describe('repeats', () => {
     expect(Math.min(...levels)).toBeCloseTo(0.4);
     expect(loudness('tap', now + 11_000 + 20_001)).toBe(1);
     expect(loudness('pop', now)).toBe(1); // each sound tires on its own
+  });
+});
+
+describe('recorded clips', () => {
+  it('decodes the five real recordings once, from inside the page, when audio starts', async () => {
+    FakeCtx.decoded = 0;
+    vi.resetModules();
+    const fresh = await import('../../src/ui/sound');
+    fresh.setSound(true);
+    await new Promise(r => setTimeout(r, 0));
+    expect(FakeCtx.decoded).toBe(5);
+    fresh.setSound(true);
+    await new Promise(r => setTimeout(r, 0));
+    expect(FakeCtx.decoded).toBe(5); // not again
   });
 });

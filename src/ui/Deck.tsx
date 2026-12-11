@@ -43,7 +43,8 @@ const CARD_MS = 8000;
  * character, so a variation selector (☠️ vs ❤️) can't send it to the wrong group. Anything else pops.
  */
 const EMOJI_SOUND: [string, Sound][] = [
-  ['😂🤣😭💀☠😹😆😅😁😄', 'giggle'],
+  ['😭', 'laughcry'],
+  ['😂🤣💀☠😹😆😅😁😄', 'giggle'],
   ['❤♥😍🥰😘💕💖💗💘💞💓😻🫶❣💜💙💚💛🧡🖤🤍', 'heartbeat'],
   ['🔥', 'crackle'],
   ['👏🙌🎉🥳🎊', 'clap'],
@@ -260,7 +261,7 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
           })}
         </div>
         <div key={`${index}-${revealed}`} ref={screen} class={`screen${dir ? ` in-${dir}` : ''}`}
-             onAnimationEnd={e => { if (e.target instanceof Element && e.target.classList.contains('note')) play('pop'); }}
+             onAnimationEnd={e => { if (e.target instanceof Element && e.target.classList.contains('note')) play(e.target.classList.contains('roasted') ? 'crowd' : 'pop'); }}
              onScroll={() => { // reading a long card keeps it from moving on
                setScrolling(true);
                clearTimeout(scrollTimer.current);

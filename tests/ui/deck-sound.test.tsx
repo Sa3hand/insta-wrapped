@@ -34,7 +34,7 @@ describe('deck sounds', () => {
     expect(opens(e('🔥'))).toEqual(['crackle']);
     expect(opens(e('👏'))).toEqual(['clap']);
     expect(opens(e('😮'))).toEqual(['gasp']);
-    expect(opens(e('😭'))).toEqual(['giggle']); // mostly used for laughing (the most-used emoji of 2025)
+    expect(opens(e('😭'))).toEqual(['laughcry']); // laughing so hard you cry (the most-used emoji of 2025)
     expect(opens(e('💀'))).toEqual(['giggle']); // "I'm dead"
     expect(opens(e('🤣'))).toEqual(['giggle']);
     expect(opens(e('🥺'))).toEqual(['sigh']);

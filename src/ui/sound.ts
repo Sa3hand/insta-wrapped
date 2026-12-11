@@ -1,11 +1,12 @@
 import { signal } from '@preact/signals';
+import { CLIPS, type Clip } from './clips';
 
 /**
  * Sound effects, made by the page itself with Web Audio: no files, nothing fetched, no music (no
  * melodies or instruments). On from the start (audio begins with the first tap); nothing is remembered between visits.
  */
 export type Sound = 'tap' | 'whoosh' | 'tick' | 'thump' | 'pop' | 'shutter' | 'heartbeat' | 'bubble' | 'typing' | 'buzz' | 'paper' | 'right' | 'wrong'
-  | 'zap' | 'ring' | 'reel' | 'giggle' | 'crackle' | 'clap' | 'gasp' | 'sigh';
+  | 'zap' | 'ring' | 'reel' | 'giggle' | 'crackle' | 'clap' | 'gasp' | 'sigh' | 'laughcry' | 'crowd';
 
 export const soundOn = signal(true);
 
@@ -39,7 +40,32 @@ function audio(): AudioContext | null {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
   if (ctx.state === 'suspended') void ctx.resume();
+  decodeClips(ctx);
   return ctx;
+}
+
+/** The real recordings, decoded once from inside the page when audio starts. */
+const decoded = new Map<Clip, AudioBuffer>();
+let decoding = false;
+function decodeClips(c: AudioContext) {
+  if (decoding || typeof c.decodeAudioData !== 'function') return;
+  decoding = true;
+  for (const [name, b64] of Object.entries(CLIPS) as [Clip, string][]) {
+    const bytes = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0));
+    void c.decodeAudioData(bytes.buffer).then(buf => decoded.set(name, buf), () => { /* a clip that won't decode stays silent */ });
+  }
+}
+
+function clip(c: AudioContext, t: number, name: Clip, gain = 1) {
+  const buf = decoded.get(name);
+  if (!buf) return;
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  src.playbackRate.value = 0.97 + Math.random() * 0.06; // a touch of variety, never chipmunk
+  const g = c.createGain();
+  g.gain.value = 0.9 * gain * vol;
+  src.connect(g).connect(c.destination);
+  src.start(t);
 }
 
 /** This play's pitch and volume: a little different every time, and quieter for a sound that keeps repeating. */
@@ -154,16 +180,13 @@ export function play(sound: Sound): void {
       for (const at of [0, 0.45]) for (let i = 0; i < 9; i++) noise(c, t + at + i * 0.035, 0.025, 'bandpass', 3200, 6, 0.22);
       break;
     case 'reel': for (let i = 0; i < 5; i++) noise(c, t + i * 0.045, 0.02, 'highpass', 2500, 1, 0.2); break; // film flicking past
-    case 'giggle': // a bouncy "ha-ha-ha-ha": quick blips with a breath of air
-      [0, 0.1, 0.2, 0.3, 0.42].forEach((at, i) => {
-        knock(c, t + at, 0.08, 460 + (i % 2) * 180, 720 + (i % 2) * 220, 0.42);
-        noise(c, t + at, 0.06, 'bandpass', 1600, 1.2, 0.08);
-      });
-      break;
+    case 'giggle': clip(c, t, 'laugh'); break; // a real laugh (😂 🤣 💀)
+    case 'laughcry': clip(c, t, 'laughcry'); break; // laughing so hard it hurts (😭)
+    case 'crowd': clip(c, t, 'crowd', 0.8); break; // a roast lands
     case 'crackle': for (let i = 0; i < 14; i++) noise(c, t + Math.random() * 0.6, 0.015, 'bandpass', 2000 + Math.random() * 3000, 2, 0.12 + Math.random() * 0.15); break;
     case 'clap': [0, 0.2, 0.4].forEach(at => noise(c, t + at, 0.07, 'bandpass', 1300, 1.2, 0.45)); break;
-    case 'gasp': noise(c, t, 0.35, 'bandpass', 900, 0.8, 0.25, 2600); break;
-    case 'sigh': noise(c, t, 0.7, 'bandpass', 1800, 0.9, 0.38, 450); knock(c, t + 0.05, 0.5, 320, 150, 0.25); break;
+    case 'gasp': clip(c, t, 'gasp'); break;
+    case 'sigh': clip(c, t, 'sniffle'); break;
     case 'paper':
       for (let i = 0; i < 6; i++) noise(c, t + i * 0.07 + Math.random() * 0.03, 0.09, 'bandpass', 2500 + Math.random() * 2000, 0.8, 0.1);
       break;
