@@ -37,11 +37,25 @@ export interface DeckProps {
 /** Each card is on screen this long before moving on by itself. */
 const CARD_MS = 8000;
 
-/** Your top emoji's own sound; anything else pops. */
-const EMOJI_SOUND: [RegExp, Sound][] = [
-  [/[😂🤣😆😹]/u, 'giggle'], [/[❤️♥️😍🥰😘💕💖💗💘💞]/u, 'heartbeat'], [/🔥/u, 'crackle'], [/[👏🙌]/u, 'clap'],
-  [/[😮😱😲🤯😳]/u, 'gasp'], [/[😢😭🥺😞💔]/u, 'sigh'],
+/**
+ * Your top emoji's sound, by what people mean with it rather than the face it shows: 😭 and 💀 are
+ * laughing for most people (😭 was the most-used emoji of 2025). Matched on the emoji's first
+ * character, so a variation selector (☠️ vs ❤️) can't send it to the wrong group. Anything else pops.
+ */
+const EMOJI_SOUND: [string, Sound][] = [
+  ['😂🤣😭💀☠😹😆😅😁😄', 'giggle'],
+  ['❤♥😍🥰😘💕💖💗💘💞💓😻🫶❣💜💙💚💛🧡🖤🤍', 'heartbeat'],
+  ['🔥', 'crackle'],
+  ['👏🙌🎉🥳🎊', 'clap'],
+  ['😮😱😲🤯😳👀😯', 'gasp'],
+  ['🥺😢😞💔😔😥😿', 'sigh'],
+  ['👍👌✅💯🤝', 'right'],
+  ['🙄🤦🤷😐😑😒', 'wrong'],
 ];
+const soundOfEmoji = (emoji: string): Sound => {
+  const first = [...emoji][0] ?? '';
+  return EMOJI_SOUND.find(([set]) => [...set].includes(first))?.[1] ?? 'pop';
+};
 
 /** Each card's own sound as it opens, so moving on never sounds the same twice. The top-5 card has its suspense instead. */
 function openSound(card: Card): Sound | null {
@@ -53,8 +67,7 @@ function openSound(card: Card): Sound | null {
     case 'together': return 'ring';
     case 'calls': return 'ring';
     case 'emoji': {
-      const top = card.topEmoji[0]?.name ?? card.topReactions[0]?.name ?? '';
-      return EMOJI_SOUND.find(([re]) => re.test(top))?.[1] ?? 'pop';
+      return soundOfEmoji(card.topEmoji[0]?.name ?? card.topReactions[0]?.name ?? '');
     }
     case 'words': return 'typing';
     case 'reelBuddies': case 'reelPace': return 'reel';

@@ -34,7 +34,15 @@ describe('deck sounds', () => {
     expect(opens(e('🔥'))).toEqual(['crackle']);
     expect(opens(e('👏'))).toEqual(['clap']);
     expect(opens(e('😮'))).toEqual(['gasp']);
-    expect(opens(e('😭'))).toEqual(['sigh']);
+    expect(opens(e('😭'))).toEqual(['giggle']); // mostly used for laughing (the most-used emoji of 2025)
+    expect(opens(e('💀'))).toEqual(['giggle']); // "I'm dead"
+    expect(opens(e('🤣'))).toEqual(['giggle']);
+    expect(opens(e('🥺'))).toEqual(['sigh']);
+    expect(opens(e('👍'))).toEqual(['right']);
+    expect(opens(e('🙄'))).toEqual(['wrong']);
+    expect(opens(e('🎉'))).toEqual(['clap']);
+    expect(opens(e('👀'))).toEqual(['gasp']);
+    expect(opens(e('☠️'))).toEqual(['giggle']); // not mistaken for a heart by its variation selector
     expect(opens(e('🦄'))).toEqual(['pop']);
   });
   it('plays the clock graph as a sweep of ticks, one per hour as loud as its bar', () => {

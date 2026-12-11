@@ -154,11 +154,16 @@ export function play(sound: Sound): void {
       for (const at of [0, 0.45]) for (let i = 0; i < 9; i++) noise(c, t + at + i * 0.035, 0.025, 'bandpass', 3200, 6, 0.22);
       break;
     case 'reel': for (let i = 0; i < 5; i++) noise(c, t + i * 0.045, 0.02, 'highpass', 2500, 1, 0.2); break; // film flicking past
-    case 'giggle': [0, 0.08, 0.16, 0.24].forEach((at, i) => knock(c, t + at, 0.06, 420 + (i % 2) * 120, 650 + (i % 2) * 160, 0.22)); break;
+    case 'giggle': // a bouncy "ha-ha-ha-ha": quick blips with a breath of air
+      [0, 0.1, 0.2, 0.3, 0.42].forEach((at, i) => {
+        knock(c, t + at, 0.08, 460 + (i % 2) * 180, 720 + (i % 2) * 220, 0.42);
+        noise(c, t + at, 0.06, 'bandpass', 1600, 1.2, 0.08);
+      });
+      break;
     case 'crackle': for (let i = 0; i < 14; i++) noise(c, t + Math.random() * 0.6, 0.015, 'bandpass', 2000 + Math.random() * 3000, 2, 0.12 + Math.random() * 0.15); break;
     case 'clap': [0, 0.2, 0.4].forEach(at => noise(c, t + at, 0.07, 'bandpass', 1300, 1.2, 0.45)); break;
     case 'gasp': noise(c, t, 0.35, 'bandpass', 900, 0.8, 0.25, 2600); break;
-    case 'sigh': noise(c, t, 0.6, 'bandpass', 1800, 0.9, 0.18, 500); knock(c, t + 0.05, 0.45, 300, 160, 0.12); break;
+    case 'sigh': noise(c, t, 0.7, 'bandpass', 1800, 0.9, 0.38, 450); knock(c, t + 0.05, 0.5, 320, 150, 0.25); break;
     case 'paper':
       for (let i = 0; i < 6; i++) noise(c, t + i * 0.07 + Math.random() * 0.03, 0.09, 'bandpass', 2500 + Math.random() * 2000, 0.8, 0.1);
       break;
