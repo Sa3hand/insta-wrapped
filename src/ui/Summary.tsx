@@ -3,7 +3,7 @@ import type { ExportSource } from '../parse/source';
 import type { Card } from '../stats/types';
 import { periodLabel, type Period } from '../time';
 import { saveCardAsPng } from './saveImage';
-import { canShareFiles, renderAll, shareFiles, zipFiles } from './share';
+import { canShareFiles, renderAll, shareFiles, siteAddress, zipFiles } from './share';
 import { play } from './sound';
 import { Offscreen, Shots } from './Shots';
 import { Toast, useToast } from './Toast';
@@ -62,6 +62,9 @@ export function Summary({ cards, username, period, years, problems, source, onOp
   };
 
   const busy = progress !== null || snap;
+  const site = siteAddress(location);
+  const copy = () => navigator.clipboard.writeText(`https://${site}`)
+    .then(() => showToast('Link copied'), () => showToast("The link couldn't be copied."));
   return (
     <main class="page bg-night summary">
       {cards.length > 0 ? (
@@ -76,6 +79,7 @@ export function Summary({ cards, username, period, years, problems, source, onOp
         <div class="pick">
           <button type="button" class="btn primary wide" disabled={busy} onClick={() => setSnap(true)}>Save this image</button>
           <button type="button" class="btn wide" onClick={() => onOpen(0)}>See all cards again</button>
+          {site && <button type="button" class="btn wide" onClick={copy}>Copy link</button>}
           {ready ? (
             <>
               <button type="button" class="btn wide" onClick={() => share(ready)}>Share {ready.length} images</button>
