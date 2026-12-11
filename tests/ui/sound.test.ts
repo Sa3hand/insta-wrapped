@@ -35,7 +35,7 @@ describe('sound', () => {
 
   it('plays every chosen sound once turned on, from one shared context', () => {
     setSound(true);
-    for (const s of ['tap', 'whoosh', 'tick', 'thump', 'pop', 'shutter', 'heartbeat', 'bubble', 'typing', 'buzz', 'paper', 'giggle', 'laughcry', 'crowd', 'gasp', 'sigh'] as const) play(s);
+    for (const s of ['tap', 'whoosh', 'tick', 'thump', 'pop', 'shutter', 'heartbeat', 'bubble', 'typing', 'buzz', 'paper', 'giggle', 'laughcry', 'gasp', 'sigh'] as const) play(s);
     expect(FakeCtx.made).toBe(1);
   });
 
@@ -63,15 +63,15 @@ describe('repeats', () => {
 });
 
 describe('recorded clips', () => {
-  it('decodes the five real recordings once, from inside the page, when audio starts', async () => {
+  it('decodes the four real recordings once, from inside the page, when audio starts', async () => {
     FakeCtx.decoded = 0;
     vi.resetModules();
     const fresh = await import('../../src/ui/sound');
     fresh.setSound(true);
     await new Promise(r => setTimeout(r, 0));
-    expect(FakeCtx.decoded).toBe(5);
+    expect(FakeCtx.decoded).toBe(4);
     fresh.setSound(true);
     await new Promise(r => setTimeout(r, 0));
-    expect(FakeCtx.decoded).toBe(5); // not again
+    expect(FakeCtx.decoded).toBe(4); // not again
   });
 });

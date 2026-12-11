@@ -6,7 +6,7 @@ import { CLIPS, type Clip } from './clips';
  * melodies or instruments). On from the start (audio begins with the first tap); nothing is remembered between visits.
  */
 export type Sound = 'tap' | 'whoosh' | 'tick' | 'thump' | 'pop' | 'shutter' | 'heartbeat' | 'bubble' | 'typing' | 'buzz' | 'paper' | 'right' | 'wrong'
-  | 'zap' | 'ring' | 'reel' | 'giggle' | 'crackle' | 'clap' | 'gasp' | 'sigh' | 'laughcry' | 'crowd';
+  | 'zap' | 'ring' | 'reel' | 'giggle' | 'crackle' | 'clap' | 'gasp' | 'sigh' | 'laughcry';
 
 export const soundOn = signal(true);
 
@@ -182,7 +182,6 @@ export function play(sound: Sound): void {
     case 'reel': for (let i = 0; i < 5; i++) noise(c, t + i * 0.045, 0.02, 'highpass', 2500, 1, 0.2); break; // film flicking past
     case 'giggle': clip(c, t, 'laugh'); break; // a real laugh (😂 🤣 💀)
     case 'laughcry': clip(c, t, 'laughcry'); break; // laughing so hard it hurts (😭)
-    case 'crowd': clip(c, t, 'crowd', 0.8); break; // a roast lands
     case 'crackle': for (let i = 0; i < 14; i++) noise(c, t + Math.random() * 0.6, 0.015, 'bandpass', 2000 + Math.random() * 3000, 2, 0.12 + Math.random() * 0.15); break;
     case 'clap': [0, 0.2, 0.4].forEach(at => noise(c, t + at, 0.07, 'bandpass', 1300, 1.2, 0.45)); break;
     case 'gasp': clip(c, t, 'gasp'); break;

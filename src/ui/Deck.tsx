@@ -261,7 +261,7 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
           })}
         </div>
         <div key={`${index}-${revealed}`} ref={screen} class={`screen${dir ? ` in-${dir}` : ''}`}
-             onAnimationEnd={e => { if (e.target instanceof Element && e.target.classList.contains('note')) play(e.target.classList.contains('roasted') ? 'crowd' : 'pop'); }}
+             onAnimationEnd={e => { if (e.target instanceof Element && e.target.classList.contains('note')) play('pop'); }}
              onScroll={() => { // reading a long card keeps it from moving on
                setScrolling(true);
                clearTimeout(scrollTimer.current);

@@ -65,14 +65,13 @@ Never commit a real export, or numbers or names from one.
 
 ## Sound credits
 
-Most sounds are made by the page itself. Five short clips are real recordings, all CC0 (public domain),
+Most sounds are made by the page itself. Four short clips are real recordings, all CC0 (public domain),
 cut to about 1.5 seconds each and kept inside the page:
 
 - Laugh: [klaugh](https://freesound.org/people/Charliefarley/sounds/33876/) by Charliefarley (Freesound)
 - Laughing so hard it hurts: [Delirious laughter #12](https://bigsoundbank.com/delirious-laughter-12-s2102.html) (BigSoundBank)
 - Gasp: [Gasp](https://freesound.org/people/Dvideoguy/sounds/207779/) by Dvideoguy (Freesound)
 - Sniffles: [Sniffles](https://freesound.org/people/ThunderQuads/sounds/467203/) by ThunderQuads (Freesound)
-- Audience laughing: [Audience laughing](https://freesound.org/people/Soundeffects4You/sounds/231258/) by Soundeffects4You (Freesound)
 
 ## License
 
