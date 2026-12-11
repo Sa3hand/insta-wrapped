@@ -22,6 +22,7 @@ export const FACT_TEMPLATES = [
   "That's {n} saves a week.",
   "That's one every hour, all year.",
   "That's one every {n} minutes, all year.",
+  "That's one every {n} hours, all year.",
 ];
 
 type FactCard = OpenerCard | TopPeopleCard | ClockCard | ReelPaceCard | CallsCard | MostLikedCard | SavesCard;
@@ -33,7 +34,9 @@ export function funFact(card: Card | { kind: string; [key: string]: unknown }, p
     case 'opener': {
       if (c.total < periodDays) return null; // under one a day says little
       const min = Math.round((periodDays * 1440) / c.total);
-      return min === 60 ? "That's one every hour, all year." : `That's one every ${min} minutes, all year.`;
+      if (min === 60) return "That's one every hour, all year.";
+      if (min > 90) return `That's one every ${Math.round(min / 60)} hours, all year.`;
+      return `That's one every ${min} minutes, all year.`;
     }
     case 'topPeople': {
       const top = c.people[0];

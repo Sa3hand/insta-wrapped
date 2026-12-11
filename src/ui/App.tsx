@@ -120,8 +120,12 @@ export function App() {
         onOpen={index => {
           // the tapped tile grows into its card where the browser can do it
           const start = (document as { startViewTransition?: (f: () => Promise<void>) => unknown }).startViewTransition;
-          if (!start || reducedMotion()) { set({ view: 'deck', index }); return; }
-          start.call(document, () => { set({ view: 'deck', index }); return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))); });
+          if (!start || reducedMotion() || document.hidden) { set({ view: 'deck', index }); return; }
+          // open the card once, whether the transition runs or never gets going (a hidden or busy page)
+          let opened = false;
+          const openIt = () => { if (!opened) { opened = true; set({ view: 'deck', index }); } };
+          const fallback = setTimeout(openIt, 400);
+          start.call(document, () => { clearTimeout(fallback); openIt(); return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))); });
         }}
         onPeriod={period => set({ period, index: 0 })}
         onLoadAnother={loadAnother}

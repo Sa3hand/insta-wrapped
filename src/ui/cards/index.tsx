@@ -33,7 +33,8 @@ const VIEWS: { [K in CardKind]: (c: Extract<Card, { kind: K }>, ctx: Ctx) => Vie
  * Each kind keeps its colour in every period (docs/look.md). The six the final page shows first
  * (mostLiked, topPeople, reelPace, clock, saves, follows) each have a different one.
  */
-export const HEX = { night: '#120F1F', red: '#FF4D6D', yellow: '#F4F14A', sky: '#38C8F5', violet: '#7C3AED', peach: '#FFC4A8', cream: '#FFF6E3' } as const;
+/** Card backgrounds: deep tones that are easy to look at for a whole deck (also the phone's browser bar). */
+export const HEX = { night: '#120F1F', red: '#C42A51', yellow: '#0E7A5F', sky: '#1A6FB5', violet: '#6D33D6', peach: '#B8430F', cream: '#2E2A4A' } as const;
 
 export const COLOR: Record<CardKind, keyof typeof HEX> = {
   opener: 'night', mostLiked: 'red', comments: 'red', calls: 'red', roast: 'red',

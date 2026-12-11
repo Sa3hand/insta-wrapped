@@ -231,6 +231,8 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
                onPointerCancel={() => { setHolding(false); gesture.current = null; settle(); }}>
         {card.kind === 'topics'
           ? <Wallpaper key={index} words={card.top.slice(0, 5).map(t => `#${t.name}`)} />
+          : card.kind === 'mostLiked'
+          ? <Wallpaper key={index} words={card.top.slice(0, 3).map(t => `@${t.name}`)} />
           : <Ambient key={index} motif={card.kind} symbols={motifFor(card)} />}
         <div class="progress" aria-hidden="true">
           {cards.map((_, i) => {

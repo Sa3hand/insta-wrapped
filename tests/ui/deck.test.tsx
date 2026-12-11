@@ -309,7 +309,7 @@ describe('moving backgrounds', () => {
   };
 
   it('gives each card its own drifting motif, hidden from screen readers', () => {
-    const liked = ambient({ kind: 'mostLiked', top: [{ name: 'a', count: 3 }], total: 3 })!;
+    const liked = ambient({ kind: 'comments', total: 3, withOwner: 3, topAccounts: [] })!;
     const saved = ambient({ kind: 'saves', total: 3, topAccounts: [] })!;
     expect(liked.hidden).toBe('true');
     expect(liked.items.length).toBeGreaterThanOrEqual(10);
@@ -412,7 +412,7 @@ describe('story player', () => {
 describe('premium details', () => {
   it("tints the phone's browser bar with the card's colour", () => {
     render(<Deck cards={[type]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
-    expect(document.querySelector('meta[name="theme-color"]')).toHaveAttribute('content', '#7C3AED');
+    expect(document.querySelector('meta[name="theme-color"]')).toHaveAttribute('content', '#6D33D6');
   });
 
   it('pauses when the window loses focus and shows it', () => {
@@ -475,5 +475,12 @@ describe('opener card', () => {
     expect(screen.getByLabelText('47,882')).toBeInTheDocument();
     expect(screen.getByText(/~131 a day/)).toBeInTheDocument();
     expect(screen.getByText(/30,000 likes/)).toBeInTheDocument();
+  });
+});
+
+describe('easier on the eyes', () => {
+  it('tiles your most-liked names behind that card', () => {
+    const { container } = render(<Deck cards={[{ kind: 'mostLiked', top: [{ name: 'acct.one', count: 3 }, { name: 'acct.two', count: 2 }], total: 5 }]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    expect(container.querySelector('.wallpaper')!.textContent).toContain('@acct.one');
   });
 });

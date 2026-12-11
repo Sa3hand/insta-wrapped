@@ -46,6 +46,7 @@ describe('opener fact', () => {
   it('says how often that is', () => {
     expect(funFact({ kind: 'opener', total: 365 * 24, perDay: 24, likes: 0, messages: 0 }, 365)).toBe("That's one every hour, all year.");
     expect(funFact({ kind: 'opener', total: 47882, perDay: 131, likes: 0, messages: 0 }, 365)).toBe("That's one every 11 minutes, all year.");
+    expect(funFact({ kind: 'opener', total: 767, perDay: 2, likes: 0, messages: 0 }, 365)).toBe("That's one every 11 hours, all year.");
     expect(funFact({ kind: 'opener', total: 3, perDay: 0, likes: 0, messages: 0 }, 365)).toBeNull();
   });
 });

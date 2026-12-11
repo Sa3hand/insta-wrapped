@@ -454,3 +454,59 @@ li[data-state="now"] .dot::after { content: ''; width: 12px; height: 12px; borde
 .opener .big-yellow { color: var(--yellow); font-size: 72px; }
 .opener .lead { color: var(--fg-2); max-width: 30ch; }
 .card.bg-night .note { align-self: stretch; }
+
+/* ===== Easier on the eyes (2026-12-11): deep card colours, a soft shading layer, the reference layout ===== */
+:root { --deep-red: #C42A51; --deep-green: #0E7A5F; --deep-blue: #1A6FB5; --deep-violet: #6D33D6; --deep-orange: #B8430F; --deep-ink: #2E2A4A; }
+.bg-red, .bg-yellow, .bg-sky, .bg-violet, .bg-peach, .bg-cream {
+  --fg: var(--cream); --fg-2: rgba(255,246,227,.78); --track: rgba(255,246,227,.25); --bar: rgba(255,246,227,.35); --hl: var(--yellow);
+  color: var(--fg); }
+.bg-red    { background-color: var(--deep-red);    --on-fg: var(--deep-red); }
+.bg-yellow { background-color: var(--deep-green);  --on-fg: var(--deep-green); }
+.bg-sky    { background-color: var(--deep-blue);   --on-fg: var(--deep-blue); }
+.bg-violet { background-color: var(--deep-violet); --on-fg: var(--deep-violet); }
+.bg-peach  { background-color: var(--deep-orange); --on-fg: var(--deep-orange); }
+.bg-cream  { background-color: var(--deep-ink);    --on-fg: var(--deep-ink); }
+/* the final page's tiles, the ready-screen fan and the start sample keep the bright colours */
+.wtile.bg-red, .fan-card.bg-red, .sample.bg-red { background-color: var(--red); }
+.wtile.bg-yellow, .fan-card.bg-yellow, .sample.bg-yellow { background-color: var(--yellow); }
+.wtile.bg-sky, .fan-card.bg-sky, .sample.bg-sky { background-color: var(--sky); }
+.wtile.bg-peach, .fan-card.bg-peach, .sample.bg-peach { background-color: var(--peach); }
+.wtile.bg-cream, .fan-card.bg-cream, .sample.bg-cream { background-color: var(--cream); }
+.wtile.bg-violet, .fan-card.bg-violet, .sample.bg-violet { background-color: var(--violet); }
+.wtile:not(.bg-violet), .fan-card:not(.bg-violet), .sample:not(.bg-violet) { --fg: var(--ink); --fg-2: var(--ink-2); --on-fg: var(--cream); color: var(--ink); }
+/* the layer: a faint glow at the top, a soft shade at the bottom */
+.card::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(120% 60% at 50% 0%, rgba(255,255,255,.09), transparent 60%), linear-gradient(180deg, transparent 45%, rgba(0,0,0,.28)); }
+
+/* Layout: centred, a spaced small-caps title, the hero in yellow */
+.card .screen { text-align: center; align-items: center; }
+.card .screen > * { max-width: 100%; }
+.card .screen > .topline { align-self: stretch; }
+.card .screen [dir="auto"] { text-align: inherit; }
+.card .screen > h2.label { text-transform: uppercase; letter-spacing: .2em; font-size: 13px; font-weight: 700; color: var(--fg-2); margin-top: auto; }
+.card .hero { color: var(--yellow); }
+.card .lead { color: var(--fg); }
+.card mark { color: var(--ink); }
+/* lists: see-through rounded rows instead of a white sticker */
+.card ol.rows.sticker { background: transparent; box-shadow: none; transform: none; padding: 0; display: grid; gap: var(--s2); width: 100%;
+                        --fg: var(--cream); --fg-2: rgba(255,246,227,.75); color: var(--cream); }
+.card ol.rows.sticker::before { display: none; }
+.card ol.rows li { background: rgba(255,255,255,.13); border-radius: 14px; padding: 0 var(--s4); min-height: 48px; text-align: left; }
+.card ol.rows li + li { border-top: 0; }
+.card ol.rows .rank, .card ol.rows .count span { color: rgba(255,246,227,.7); }
+.card dl.facts.sticker { background: rgba(255,255,255,.13); box-shadow: none; transform: none; border-radius: 14px; width: 100%; text-align: left;
+                         --fg: var(--cream); color: var(--cream); }
+.card dl.facts.sticker::before { display: none; }
+.card .facts dt { color: rgba(255,246,227,.7); }
+.card .facts > div + div { border-top-color: rgba(255,255,255,.12); }
+/* "Wrapped says": a speech bubble with a little robot, plain bold text */
+.card .note { align-self: stretch; margin: auto 0 0 44px; text-align: left; transform: none; border-radius: 18px;
+              font: 600 16px/1.35 var(--font); color: var(--ink); }
+.card .note::after { display: none; }
+.card .note.no-tape::before { display: grid; place-items: center; content: '🤖'; position: absolute; left: -44px; bottom: 0; top: auto;
+                              width: 34px; height: 34px; margin: 0; border-radius: 50%; background: var(--white); transform: none;
+                              box-shadow: 0 2px 8px rgba(0,0,0,.2); font-size: 18px; }
+.card .note .says { letter-spacing: .12em; text-transform: uppercase; font-size: 10px; color: #8A8598; }
+.wallpaper { opacity: .1; }
+.card .screen > .chip, .card .screen > .btn.skip, .card .screen .opener .chip { align-self: center; }
+.card .screen .choices { width: 100%; justify-items: center; }
