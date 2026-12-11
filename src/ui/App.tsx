@@ -30,8 +30,9 @@ const OLD_BROWSER = 'This browser is too old to open the export. Update it and t
 
 export function messageFor(e: unknown): string {
   if (e instanceof ExportError) return e.message;
-  if (typeof (globalThis as { DecompressionStream?: unknown }).DecompressionStream === 'undefined') return OLD_BROWSER;
-  if (e instanceof NotAZipError) return NOT_INSTAGRAM;
+  if (e instanceof NotAZipError) {
+    return typeof (globalThis as { DecompressionStream?: unknown }).DecompressionStream === 'undefined' ? OLD_BROWSER : NOT_INSTAGRAM;
+  }
   return UNREADABLE;
 }
 

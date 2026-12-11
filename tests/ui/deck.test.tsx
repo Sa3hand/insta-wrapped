@@ -426,6 +426,28 @@ describe('premium details', () => {
   it('rolls each digit on its own strip, keeping the real digits as the text', () => {
     reduce(true);
     const { container } = render(<CountUp value={1284} />);
-    expect([...container.querySelectorAll('.dg')].map(d => (d as HTMLElement).style.getPropertyValue('--d'))).toEqual(['1', '2', '8', '4']);
+    expect([...container.querySelectorAll('.dg')].map(d => (d as HTMLElement).style.getPropertyValue('--digit'))).toEqual(['1', '2', '8', '4']);
+  });
+});
+
+describe('review fixes', () => {
+  const liked: Card = { kind: 'mostLiked', top: [{ name: 'a', count: 3 }], total: 3 };
+  const saves: Card = { kind: 'saves', total: 3, topAccounts: [] };
+  it('a tap after a swipe with no click still works', () => {
+    const { container } = render(<Deck cards={[liked, saves, roast]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    const card = container.querySelector('.card')!;
+    vi.spyOn(performance, 'now').mockReturnValueOnce(0).mockReturnValueOnce(100);
+    fireEvent.pointerDown(card, { clientX: 200, clientY: 300 });
+    fireEvent.pointerUp(card, { clientX: 60, clientY: 300 }); // a touch swipe: browsers send no click after it
+    expect(heading('Saves')).toBeInTheDocument();
+    fireEvent.pointerDown(card, { clientX: 300, clientY: 300 });
+    fireEvent.pointerUp(card, { clientX: 300, clientY: 300 });
+    fireEvent.click(card, { clientX: 300, clientY: 300 });
+    expect(heading('Roast')).toBeInTheDocument();
+  });
+  it('pauses while a card is being scrolled', () => {
+    const { container } = render(<Deck cards={[liked, saves]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    fireEvent.scroll(container.querySelector('.screen')!);
+    expect(container.querySelector('.card')).toHaveClass('paused');
   });
 });

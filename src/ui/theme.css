@@ -351,8 +351,8 @@ li[data-state="now"] .dot::after { content: ''; width: 12px; height: 12px; borde
                       animation: seg-fill linear forwards; }
 @keyframes seg-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .paused .progress i.now > i, .paused .ambient span, .paused .wallpaper p { animation-play-state: paused; }
-.card { touch-action: pinch-zoom; }          /* swipes are ours; pinch-zoom stays the browser's */
-.card .screen.scrolls { touch-action: pan-y; } /* a tall card still scrolls */
+.card, .card .screen { touch-action: pinch-zoom; } /* swipes are ours; pinch-zoom stays the browser's. The screen scrolls, so it needs it too */
+.card .screen.scrolls { touch-action: pan-y pinch-zoom; } /* a tall card still scrolls */
 .topline-end { display: flex; align-items: center; gap: var(--s2); }
 .btn.icon-only.small { width: 40px; min-height: 40px; border-width: 1.5px; }
 .btn.small svg { width: 18px; height: 18px; }
@@ -412,7 +412,7 @@ li[data-state="now"] .dot::after { content: ''; width: 12px; height: 12px; borde
 .dg { display: inline-block; position: relative; height: 1.1em; overflow: hidden; vertical-align: top; }
 .dg-real { visibility: hidden; }
 .dg::before { content: '0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9'; white-space: pre; position: absolute; left: 0; top: 0;
-              line-height: 1.1em; transform: translateY(calc(var(--d) * -1.1em)); transition: transform 160ms cubic-bezier(.215,.61,.355,1); }
+              line-height: 1.1em; transform: translateY(calc(var(--digit) * -1.1em)); transition: transform 160ms cubic-bezier(.215,.61,.355,1); }
 /* 6 a fine paper grain, drawn in CSS so saved images keep it */
 .bg-red, .bg-yellow, .bg-sky, .bg-violet, .bg-peach, .bg-cream {
   background-image: radial-gradient(rgba(18,15,31,.07) .6px, transparent .9px); background-size: 4px 4px; }

@@ -34,7 +34,7 @@ export function CountUp({ value }: { value: number }) {
   return (
     <span class="num roll" role="img" aria-label={fmt(value)}>
       {[...text].map((ch, i) => (/\d/.test(ch)
-        ? <span key={text.length - i} class="dg" style={{ '--d': ch }}><span class="dg-real">{ch}</span></span>
+        ? <span key={text.length - i} class="dg" style={{ '--digit': ch }}><span class="dg-real">{ch}</span></span>
         : ch))}
     </span>
   );

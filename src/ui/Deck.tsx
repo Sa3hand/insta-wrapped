@@ -69,6 +69,8 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
   const [hidden, setHidden] = useState(false);
   const gesture = useRef<{ x: number; y: number; t: number } | null>(null);
   const suppress = useRef(false); // the click that ends a swipe or a hold
+  const [scrolling, setScrolling] = useState(false);
+  const scrollTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const go = (to: number) => {
     if (to > last) { onDone(); return; }
@@ -152,6 +154,7 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
 
   const onControl = (e: Event) => e.target instanceof Element && !!e.target.closest(CONTROLS);
   const down = (e: PointerEvent) => {
+    suppress.current = false; // touch browsers send no click after a swipe or a long press
     if (onControl(e)) return;
     gesture.current = { x: e.clientX, y: e.clientY, t: performance.now() };
     try { (e.currentTarget as Element).setPointerCapture?.(e.pointerId); } catch { /* the pointer is already gone */ }
@@ -198,7 +201,7 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
   };
   return (
     <div class={`deck bg-${color}`}>
-      <article class={`card bg-${color}${paused || holding || hidden ? ' paused' : ''}${holding ? ' holding' : ''}`} onClick={tap}
+      <article class={`card bg-${color}${paused || holding || hidden || scrolling ? ' paused' : ''}${holding ? ' holding' : ''}`} onClick={tap}
                onPointerDown={down} onPointerMove={move} onPointerUp={up}
                onPointerCancel={() => { setHolding(false); gesture.current = null; settle(); }}>
         {card.kind === 'topics'
@@ -215,7 +218,12 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
           })}
         </div>
         <div key={`${index}-${revealed}`} ref={screen} class={`screen${dir ? ` in-${dir}` : ''}`}
-             onAnimationEnd={e => { if (e.target instanceof Element && e.target.classList.contains('note')) play('pop'); }}>
+             onAnimationEnd={e => { if (e.target instanceof Element && e.target.classList.contains('note')) play('pop'); }}
+             onScroll={() => { // reading a long card keeps it from moving on
+               setScrolling(true);
+               clearTimeout(scrollTimer.current);
+               scrollTimer.current = setTimeout(() => setScrolling(false), 2000);
+             }}>
           <div class="topline">
             <span class="tag">{label}</span>
             <span class="topline-end">

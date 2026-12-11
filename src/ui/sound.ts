@@ -81,7 +81,7 @@ function buzz(c: AudioContext, t: number) {
   }
 }
 
-let lastTick = 0;
+let lastTick = 0, lastThump = 0;
 
 export function play(sound: Sound): void {
   if (!soundOn.value) return;
@@ -98,7 +98,13 @@ export function play(sound: Sound): void {
       noise(c, t, 0.008, 'highpass', 5000, 1, 0.12);
       break;
     }
-    case 'thump': knock(c, t, 0.25, 120, 45, 0.6); break;
+    case 'thump': {
+      const now = performance.now();
+      if (now - lastThump < 150) return; // several numbers landing together make one thump
+      lastThump = now;
+      knock(c, t, 0.25, 120, 45, 0.6);
+      break;
+    }
     case 'pop': knock(c, t, 0.09, 650, 180, 0.3); break;
     case 'shutter': noise(c, t, 0.03, 'bandpass', 2500, 1.5, 0.5); noise(c, t + 0.07, 0.04, 'bandpass', 1800, 1.5, 0.4); break;
     case 'heartbeat': knock(c, t, 0.14, 90, 50, 0.7); knock(c, t + 0.18, 0.16, 80, 45, 0.55); break;
