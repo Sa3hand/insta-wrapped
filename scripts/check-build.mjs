@@ -10,7 +10,12 @@ const html = readFileSync('dist/index.html', 'utf8');
 if (!html.includes('http-equiv="Content-Security-Policy"')) fail('there is no Content-Security-Policy meta tag');
 if (!html.includes("connect-src 'none'")) fail("the Content-Security-Policy doesn't say connect-src 'none'");
 
+// the policy must be in force before any script runs
+const csp = html.indexOf('http-equiv="Content-Security-Policy"'), firstScript = html.search(/<script/i);
+if (firstScript !== -1 && csp > firstScript) fail('the Content-Security-Policy comes after a script');
+
 const banned = [
+  [/<(?:img|source|iframe|video|audio)[^>]+\b(?:src|srcset|poster)=["']?https?:/i, 'media loaded from a site'],
   [/<script[^>]+\bsrc=/i, 'a script loaded from a file'],
   [/<link[^>]+\bhref=(?!["']?data:)/i, 'a link to a file or site'],
   [/url\(\s*['"]?https?:/i, 'a CSS url() pointing at a site'],

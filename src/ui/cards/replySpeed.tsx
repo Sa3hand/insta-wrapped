@@ -1,5 +1,5 @@
 import type { ReplySpeedCard } from '../../stats/types';
-import { formatDuration } from '../format';
+import { formatDuration } from '../../format';
 import { Facts, HeroText, Name, type View } from './parts';
 
 export function view(c: ReplySpeedCard): View {

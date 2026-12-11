@@ -1,6 +1,6 @@
 import type { StoryKind } from '../../model';
 import type { StoriesCard } from '../../stats/types';
-import { formatDay } from '../format';
+import { formatDay } from '../../format';
 import { HeroCount, n, NameList, Rows, s, type Unit, type View } from './parts';
 
 const KINDS: [StoryKind, Unit][] = [

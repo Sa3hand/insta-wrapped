@@ -95,7 +95,7 @@ export function Summary({ cards, username, period, years, problems, source, onOp
       <h2 class="label">Switch year</h2>
       <YearChoices years={years} period={period} onPeriod={onPeriod} disabled={busy} />
       <Problems files={problems} />
-      <button type="button" class="btn wide quiet" onClick={onLoadAnother}>Load another export</button>
+      <button type="button" class="btn wide quiet" disabled={busy} onClick={onLoadAnother}>Load another export</button>
       <Toast text={toast} />
       {progress && <Shots cards={cards} label={label} source={source} onReady={save} />}
       {snap && <Offscreen onReady={saveSnap}><Wrapped cards={cards} username={username} period={period} shot /></Offscreen>}

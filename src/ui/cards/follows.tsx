@@ -1,5 +1,5 @@
 import type { FollowsCard } from '../../stats/types';
-import { formatDay } from '../format';
+import { formatDay } from '../../format';
 import { Facts, HeroCount, n, Name, s, type View } from './parts';
 
 const SHOWN = 5;

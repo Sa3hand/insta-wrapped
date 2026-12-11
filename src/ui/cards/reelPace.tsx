@@ -1,6 +1,6 @@
 import type { ReelPaceCard } from '../../stats/types';
 import { Bars } from '../charts/Bars';
-import { formatDay, formatMonth } from '../format';
+import { formatDay, formatMonth } from '../../format';
 import { CountUp } from '../motion';
 import { Facts, n, s, type View } from './parts';
 

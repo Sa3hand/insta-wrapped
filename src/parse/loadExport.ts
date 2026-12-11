@@ -150,7 +150,7 @@ export async function loadExport(
   const parsed = await parseThreads(src, personalName, (path, ok) => {
     if (!ok) d.problems.push(path.slice('your_instagram_activity/messages/'.length));
     onProgress?.(++done, total, 'messages');
-  });
+  }, d.username || undefined);
   d.threads = parsed.threads;
   d.me = parsed.me || personalName || d.username;
 

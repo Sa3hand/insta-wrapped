@@ -1,4 +1,4 @@
-import { formatDay, formatDuration, formatNumber } from '../../src/ui/format';
+import { formatDay, formatDuration, formatNumber } from '../../src/format';
 
 describe('format', () => {
   it('formats durations', () => {
@@ -15,7 +15,7 @@ describe('format', () => {
 
 describe('months', () => {
   it('formats a month key', async () => {
-    const { formatMonth } = await import('../../src/ui/format');
+    const { formatMonth } = await import('../../src/format');
     expect(formatMonth('2021-05')).toBe('May 2021');
   });
 });

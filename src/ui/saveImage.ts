@@ -39,6 +39,7 @@ function inlineMedia(node: HTMLElement, ratio: number): void {
     const nh = isImg ? m.naturalHeight : (m as HTMLVideoElement).videoHeight;
     const w = m.clientWidth, h = m.clientHeight;
     if (!nw || !nh || !w || !h) continue;
+    try { // one picture the browser won't draw is left as it is; it mustn't fail the whole image
     const c = document.createElement('canvas');
     c.width = Math.round(w * ratio); c.height = Math.round(h * ratio);
     const ctx = c.getContext('2d');
@@ -50,6 +51,7 @@ function inlineMedia(node: HTMLElement, ratio: number): void {
     img.alt = isImg ? m.alt : m.getAttribute('aria-label') ?? '';
     img.src = c.toDataURL('image/jpeg', 0.9);
     m.replaceWith(img);
+    } catch { /* keep the original */ }
   }
 }
 

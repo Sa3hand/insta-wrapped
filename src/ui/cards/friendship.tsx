@@ -1,5 +1,5 @@
 import type { FriendshipCard } from '../../stats/types';
-import { formatDay } from '../format';
+import { formatDay } from '../../format';
 import { HeroName, n, Name, s, type View } from './parts';
 
 export function view(c: FriendshipCard): View {

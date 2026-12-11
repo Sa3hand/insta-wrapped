@@ -1,5 +1,5 @@
 import { useSignal } from '@preact/signals';
-import { useMemo, useRef } from 'preact/hooks';
+import { useEffect, useMemo, useRef } from 'preact/hooks';
 import type { ExportData } from '../model';
 import { ExportError, loadExport } from '../parse/loadExport';
 import { folderSource } from '../parse/folderSource';
@@ -26,9 +26,11 @@ export type AppState =
 
 const NOT_INSTAGRAM = new ExportError('not-instagram').message;
 const UNREADABLE = "This file couldn't be read. Download your export from Instagram again and try once more.";
+const OLD_BROWSER = 'This browser is too old to open the export. Update it and try again.';
 
-function messageFor(e: unknown): string {
+export function messageFor(e: unknown): string {
   if (e instanceof ExportError) return e.message;
+  if (typeof (globalThis as { DecompressionStream?: unknown }).DecompressionStream === 'undefined') return OLD_BROWSER;
   if (e instanceof NotAZipError) return NOT_INSTAGRAM;
   return UNREADABLE;
 }
@@ -36,6 +38,13 @@ function messageFor(e: unknown): string {
 export function App() {
   const state = useSignal<AppState>({ screen: 'start' });
   const mouse = useMemo(hasMouse, []);
+  // a file dropped anywhere but the drop zone mustn't replace the page (and lose a loaded export)
+  useEffect(() => {
+    const stop = (e: DragEvent) => e.preventDefault();
+    window.addEventListener('dragover', stop);
+    window.addEventListener('drop', stop);
+    return () => { window.removeEventListener('dragover', stop); window.removeEventListener('drop', stop); };
+  }, []);
   const decks = useRef(new Map<string, Card[]>()); // one deck per period, built when first opened
   const memories = useRef(new Map<string, DeckMemory>()); // revealed guesses and spent confetti, per period
 

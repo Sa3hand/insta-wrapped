@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import type { ExportSource } from '../../parse/source';
 import type { Ranked } from '../../stats/rank';
-import { formatNumber } from '../format';
+import { formatNumber } from '../../format';
 import { CountUp } from '../motion';
 
 export interface Ctx { source?: ExportSource }

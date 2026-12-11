@@ -16,7 +16,7 @@ export function view(c: EmojiCard): View {
       <>
         <Rows items={c.topEmoji.slice(1)} from={2} unit={['time', 'times']} />
         {c.topEmoji.length > 0 && c.topReactions.length > 0 && (
-          <p class="sticker no-tape chip tilt-l">Reactions you gave: <NameList items={c.topReactions.slice(0, 3)} /></p>
+          <p class="sticker no-tape chip tilt-l">Reactions you gave: <NameList items={c.topReactions.slice(0, 5)} /></p>
         )}
         <p class="meta">{n(c.emojiTotal)} emoji typed, {n(c.reactionTotal)} {s(c.reactionTotal, 'reaction')} given.</p>
       </>

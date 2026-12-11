@@ -32,7 +32,7 @@ export function CountUp({ value }: { value: number }) {
   const text = fmt(shown);
   // each digit sits on its own strip of 0–9 that rolls to it; the real digits stay as the text
   return (
-    <span class="num roll" aria-label={fmt(value)}>
+    <span class="num roll" role="img" aria-label={fmt(value)}>
       {[...text].map((ch, i) => (/\d/.test(ch)
         ? <span key={text.length - i} class="dg" style={{ '--d': ch }}><span class="dg-real">{ch}</span></span>
         : ch))}

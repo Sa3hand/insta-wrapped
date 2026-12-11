@@ -24,6 +24,13 @@ function inbox() {
   });
 }
 
+describe('who is me', () => {
+  it('uses your username to break a tie when your profile has no name', async () => {
+    const src = memorySource({ [`${IN}/z_1/message_1.json`]: file('Friend', ['Friend', 'made.up'], [{ sender: 'made.up', ms: 1, content: 'hi' }]) });
+    expect((await parseThreads(src, undefined, undefined, 'made.up')).me).toBe('made.up');
+  });
+});
+
 describe('parseThreads', () => {
   it('merges message files of one thread in time order', async () => {
     const { threads } = await parseThreads(inbox());

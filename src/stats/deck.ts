@@ -1,6 +1,6 @@
 import type { ExportData } from '../model';
 import { localYear, periodDays, type Period } from '../time';
-import { formatDuration, formatNumber } from '../ui/format';
+import { formatDuration, formatNumber } from '../format';
 import { funFact, hourLabel, iso } from './facts';
 import { comments, mostLiked, notInterested, reelPace, saves, topics } from './likes';
 import { calls, emojiReactions, friendship, reelBuddies, replySpeed, topPeople, words, yourYears } from './messages';

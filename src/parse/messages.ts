@@ -28,14 +28,15 @@ function messageOf(m: Obj): Omit<Message, 'mine'> | null {
   };
 }
 
-/** The person in the most threads. A tie goes to the personal-info name if it's tied, else the alphabetically first. */
-function whoIsMe(threads: { participants: string[] }[], personalName?: string): string {
+/** The person in the most threads. A tie goes to your profile name, then your username (what accounts without a name show as), else the alphabetically first. */
+function whoIsMe(threads: { participants: string[] }[], personalName?: string, username?: string): string {
   const counts = new Map<string, number>();
   for (const t of threads) for (const p of new Set(t.participants)) counts.set(p, (counts.get(p) ?? 0) + 1);
   const best = Math.max(0, ...counts.values());
   const tied = [...counts].filter(([, n]) => n === best).map(([name]) => name).sort();
   if (!tied.length) return personalName ?? '';
-  return personalName && tied.includes(personalName) ? personalName : tied[0];
+  if (personalName && tied.includes(personalName)) return personalName;
+  return username && tied.includes(username) ? username : tied[0];
 }
 
 /**
@@ -46,6 +47,7 @@ export async function parseThreads(
   src: ExportSource,
   personalName?: string,
   onFile?: (path: string, ok: boolean) => void,
+  username?: string,
 ): Promise<{ threads: Thread[]; me: string }> {
   const raw = new Map<string, { title: string; participants: string[]; messages: Omit<Message, 'mine'>[] }>();
   const files = src.paths.filter(p => INBOX.test(p)).sort();
@@ -65,7 +67,7 @@ export async function parseThreads(
     }
   }
 
-  const me = whoIsMe([...raw.values()], personalName);
+  const me = whoIsMe([...raw.values()], personalName, username);
   const threads: Thread[] = [...raw].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([id, t]) => ({
     id,
     title: t.title || t.participants.filter(p => p !== me).join(', '),

@@ -3,7 +3,7 @@ import type { OwnMedia } from '../../model';
 import type { ExportSource } from '../../parse/source';
 import type { OwnMediaCard } from '../../stats/types';
 import { localDayKey } from '../../time';
-import { formatDay } from '../format';
+import { formatDay } from '../../format';
 import { mediaUrl } from '../media';
 import { reducedMotion, Still } from '../motion';
 import { HeroCount, n, s, type Ctx, type View } from './parts';

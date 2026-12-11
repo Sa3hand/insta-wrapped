@@ -1,5 +1,5 @@
 import type { CallsCard } from '../../stats/types';
-import { formatDuration } from '../format';
+import { formatDuration } from '../../format';
 import { Facts, HeroCount, n, Name, s, type View } from './parts';
 
 export function view(c: CallsCard): View {

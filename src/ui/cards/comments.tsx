@@ -11,7 +11,9 @@ export function view(c: CommentsCard): View {
         <p class="meta">
           {c.withOwner >= c.total
             ? 'Counted from all your comments.'
-            : `Counted from the ${pct}% of comments where Instagram recorded the account.`}
+            : pct < 1
+              ? 'Counted from the few comments where Instagram recorded the account.'
+              : `Counted from the ${pct}% of comments where Instagram recorded the account.`}
         </p>
       </>
     ),
