@@ -3,6 +3,8 @@ import type { Card } from '../stats/types';
 import { periodLabel, type Period } from '../time';
 import { Ambient } from './Ambient';
 import { COLOR } from './cards';
+import { play } from './sound';
+import { SoundToggle } from './SoundToggle';
 import { Problems, YearChoices } from './Years';
 
 interface Props {
@@ -26,7 +28,7 @@ export function ReadyScreen({ username, cards, years, period, problems, onPeriod
   return (
     <main class="page bg-night ready">
       <Ambient motif="ready" />
-      {username && <span class="handle" dir="ltr">@{username}</span>}
+      <div class="ready-top">{username && <span class="handle" dir="ltr">@{username}</span>}<SoundToggle /></div>
       <p class="kicker">Your {label} on Instagram</p>
       {peek.length > 0 && (
         <div class="fan" aria-hidden="true">
@@ -55,7 +57,7 @@ export function ReadyScreen({ username, cards, years, period, problems, onPeriod
       <Problems files={problems} />
       <div class="pick">
         {cards.length > 0 && (
-          <button type="button" class="btn primary wide play" onClick={onPlay}>
+          <button type="button" class="btn primary wide play" onClick={() => { play('whoosh'); onPlay(); }}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>Play my Wrapped
           </button>
         )}

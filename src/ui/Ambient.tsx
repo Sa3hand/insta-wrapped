@@ -44,3 +44,13 @@ export function Ambient({ motif, symbols }: { motif: string; symbols?: string[] 
     </div>
   );
 }
+
+/** Your own top hashtags, tiled faintly behind the topics card. They come from your likes, never from messages. */
+export function Wallpaper({ words }: { words: string[] }) {
+  const line = Array.from({ length: 6 }, () => words).flat().join('   ');
+  return (
+    <div class="wallpaper" aria-hidden="true">
+      {Array.from({ length: 16 }, (_, i) => <p key={i} dir="auto" style={{ '--o': `${(i % 3) * -48}px` }}>{line}</p>)}
+    </div>
+  );
+}

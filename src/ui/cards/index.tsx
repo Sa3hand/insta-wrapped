@@ -63,7 +63,7 @@ export function CardView({ card, source, revealed = true, choices, result, onRev
       {v.hero}
       {card.delta && <p class="sticker no-tape chip tilt-l num">{card.delta}</p>}
       {v.body}
-      {note && <p class="sticker no-tape note tilt-r">{note}</p>}
+      {note && <p class="sticker no-tape note tilt-r"><span class="says">Wrapped says</span><span>{note}</span></p>}
     </>
   );
 }

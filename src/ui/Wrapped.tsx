@@ -44,6 +44,7 @@ export function Wrapped({ cards, username, period, onOpen, shot }: Props) {
                 <span class="wtile-label">{t.label}</span>
                 <span class={`wtile-value display${size}`} dir="ltr">{t.value}</span>
                 <span class="wtile-sub">{t.sub}</span>
+                {card.delta && <span class="wtile-delta">{card.delta}</span>}
               </button>
             </li>
           );

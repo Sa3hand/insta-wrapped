@@ -271,7 +271,7 @@ ol.rows.years li { grid-template-columns: 48px minmax(0, 1fr) auto; }
 .screen.in-next { animation: card-in-next 220ms var(--ease); }
 .screen.in-prev { animation: card-in-prev 220ms var(--ease); }
 @keyframes sticker-in { from { opacity: 0; transform: translateY(-8px) rotate(calc(var(--tilt, 0deg) + 3deg)); } }
-.card .sticker { animation: sticker-in 320ms var(--ease) backwards; animation-delay: calc(var(--i, 0) * 80ms); }
+.card .sticker { animation: sticker-in 320ms var(--ease) backwards; animation-delay: var(--d, 0ms); }
 @keyframes sweep { from { background-size: 0% 100%; } }
 .card mark { background: linear-gradient(var(--hl), var(--hl)) no-repeat 0 0 / 100% 100%;
              animation: sweep 300ms var(--ease) backwards; animation-delay: var(--after, 0ms); }
@@ -343,4 +343,56 @@ li[data-state="now"] .dot::after { content: ''; width: 12px; height: 12px; borde
 @media (prefers-reduced-motion: reduce) {
   .ambient { display: none; }
   .spinner, li[data-state="now"] .dot::after, .fan-card, .dot svg { animation: none; }
+}
+
+/* Story player: the current segment fills over the card's time; holding, pausing or a hidden tab stops it. */
+.progress i { position: relative; overflow: hidden; }
+.progress i.now > i { position: absolute; inset: 0; height: 100%; border-radius: inherit; background: var(--fg); transform-origin: left;
+                      animation: seg-fill linear forwards; }
+@keyframes seg-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.paused .progress i.now > i, .paused .ambient span, .paused .wallpaper p { animation-play-state: paused; }
+.card { touch-action: pinch-zoom; }          /* swipes are ours; pinch-zoom stays the browser's */
+.card .screen.scrolls { touch-action: pan-y; } /* a tall card still scrolls */
+.topline-end { display: flex; align-items: center; gap: var(--s2); }
+.btn.icon-only.small { width: 40px; min-height: 40px; border-width: 1.5px; }
+.btn.small svg { width: 18px; height: 18px; }
+.ready-top { display: flex; justify-content: center; align-items: center; gap: var(--s3); }
+
+/* Staged entrances: each piece rises in after the one before (delays set per card). */
+.card .screen > :not(.topline) { animation: rise 260ms cubic-bezier(.215,.61,.355,1) backwards; animation-delay: var(--d, 0ms); }
+.card .screen > .sticker { animation-name: sticker-in; animation-duration: 320ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+/* "Wrapped says": the note as a speech bubble, arriving last. */
+.note { border-radius: 14px; }
+.note .says { display: block; font: 700 11px/1.3 var(--font); color: var(--ink-2); margin-bottom: 2px; }
+
+/* Bars grow up from the baseline, one after another. */
+.card .bars span { transform-origin: bottom; animation: grow 500ms cubic-bezier(.215,.61,.355,1) backwards;
+                   animation-delay: calc(var(--after, 200ms) + var(--k, 0) * 25ms); }
+@keyframes grow { from { transform: scaleY(0); } }
+
+/* Type: your letters pop in one by one, then where you sit on each axis. */
+.code { display: flex; gap: var(--s2); margin-bottom: var(--s3); }
+.code-tile { width: 48px; height: 48px; display: grid; place-items: center; border: 2px solid currentColor; border-radius: 12px;
+             background: rgba(255,255,255,.12); font: 800 26px/1 var(--display-font);
+             animation: tile-pop 260ms cubic-bezier(.215,.61,.355,1) backwards; animation-delay: calc(var(--k, 0) * 250ms); }
+@keyframes tile-pop { from { opacity: 0; transform: scale(.8); } }
+.axes { display: grid; gap: var(--s4); }
+.axis-ends { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+.axis-track { position: relative; height: 4px; border-radius: 2px; background: var(--track); margin-top: var(--s2); }
+.axis-track i { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--fg);
+                box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+
+/* Topics: your own hashtags tiled faintly behind, drifting sideways. */
+.wallpaper { position: absolute; inset: -24px; overflow: hidden; pointer-events: none; z-index: 0; display: grid; align-content: start;
+             gap: var(--s2); opacity: .07; font: 800 24px/1.15 var(--display-font); white-space: nowrap; transform: rotate(-8deg); }
+.wallpaper p { transform: translateX(var(--o)); animation: wall 40s linear infinite; }
+@keyframes wall { to { transform: translateX(calc(var(--o) - 240px)); } }
+
+/* Final page: the year-on-year chip on a tile. */
+.wtile-delta { margin-top: var(--s1); font-size: 11px; font-weight: 700; line-height: 1.25; opacity: .8; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wallpaper p, .code-tile, .card .bars span, .card .screen > :not(.topline) { animation: none; }
 }

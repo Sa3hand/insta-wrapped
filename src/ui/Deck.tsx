@@ -3,7 +3,7 @@ import type { ExportSource } from '../parse/source';
 import { TITLES } from '../stats/deck';
 import type { Card } from '../stats/types';
 import { periodLabel, type Period } from '../time';
-import { Ambient, motifFor } from './Ambient';
+import { Ambient, motifFor, Wallpaper } from './Ambient';
 import { CardView, COLOR } from './cards';
 import { Recover } from './Recover';
 import { hasMouse } from './device';
@@ -13,6 +13,8 @@ import { Burst, reducedMotion } from './motion';
 import { saveCardAsPng } from './saveImage';
 import { cardFileName } from './share';
 import { Shots } from './Shots';
+import { play, vibrate, type Sound } from './sound';
+import { SoundToggle } from './SoundToggle';
 import { Toast, useToast } from './Toast';
 
 /** What a period's deck remembers between openings: revealed guesses, and whether the confetti is spent. */
@@ -31,6 +33,15 @@ export interface DeckProps {
   /** Kept by the app per period, so a revealed card stays revealed and the confetti fires once. */
   memory?: DeckMemory;
 }
+
+/** Each card is on screen this long before moving on by itself. */
+const CARD_MS = 8000;
+
+/** The sound a card makes when it opens; the rest open with the tap that moved to them. */
+const OPEN_SOUND: Partial<Record<Card['kind'], Sound>> = {
+  mostLiked: 'heartbeat', topPeople: 'bubble', reelBuddies: 'bubble', replySpeed: 'bubble', words: 'typing', calls: 'buzz',
+  saves: 'paper', type: 'paper',
+};
 
 /** Taps on these never move the deck. */
 const CONTROLS = 'button, a, input, select, textarea, video, label';
@@ -52,10 +63,17 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
   const mouse = useMemo(hasMouse, []);
   const [shot, setShot] = useState<number | null>(null); // the card being saved as an image
   const [toast, showToast] = useToast();
+  const auto = useMemo(() => !reducedMotion(), []); // under reduced motion nothing moves by itself
+  const [paused, setPaused] = useState(false);
+  const [holding, setHolding] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const gesture = useRef<{ x: number; y: number; t: number } | null>(null);
+  const suppress = useRef(false); // the click that ends a swipe or a hold
 
   const go = (to: number) => {
     if (to > last) { onDone(); return; }
     if (to < 0 || to === index) return;
+    play('tap');
     setDir(to > index ? 'next' : 'prev');
     setIndex(to);
     setBurst(firstBurst(to));
@@ -76,17 +94,35 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  useEffect(() => {
+    const onVis = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
   const card = cards[index];
+  useEffect(() => {
+    const s = OPEN_SOUND[card.kind];
+    if (s) play(s);
+    if (card.kind === 'type') vibrate([30, 60, 30]);
+  }, [index]);
   const choices = card.kind === 'topPeople' ? guessChoices(card.people.map(p => p.name), seed) : null;
   const revealed = !choices || results.has(index);
 
-  // Stickers land one after another; the highlighter sweeps once they have.
+  // The card comes in piece by piece: title, hero, then each sticker; the "Wrapped says" bubble last.
   useLayoutEffect(() => {
     const el = screen.current;
     if (!el) return;
-    const stickers = el.querySelectorAll<HTMLElement>('.sticker');
-    stickers.forEach((st, i) => st.style.setProperty('--i', String(i)));
-    el.style.setProperty('--after', `${320 + stickers.length * 80}ms`);
+    const parts = [...el.children].filter(c => !c.classList.contains('topline')) as HTMLElement[];
+    let d = 0;
+    for (const p of parts) {
+      if (p.classList.contains('note')) d += 300;
+      p.style.setProperty('--d', `${d}ms`);
+      d += 90;
+    }
+    el.style.setProperty('--after', `${d + 200}ms`);
+    // a card taller than the screen scrolls, so it can't also close with a downward swipe
+    el.classList.toggle('scrolls', el.scrollHeight > el.clientHeight + 1);
   }, [index, revealed]);
 
   const reveal = (choice: string | null) => {
@@ -95,10 +131,29 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
     const line = choice === null ? '' : choice === top ? 'You knew it.' : `It's ${top}.`;
     mem.results.set(index, line);
     setResults(new Map(results).set(index, line));
+    play('pop');
+    vibrate(40);
   };
 
+  const onControl = (e: Event) => e.target instanceof Element && !!e.target.closest(CONTROLS);
+  const down = (e: PointerEvent) => {
+    if (onControl(e)) return;
+    gesture.current = { x: e.clientX, y: e.clientY, t: performance.now() };
+    setHolding(true);
+  };
+  const up = (e: PointerEvent) => {
+    setHolding(false);
+    const g = gesture.current;
+    gesture.current = null;
+    if (!g) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y, dt = performance.now() - g.t;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { suppress.current = true; if (dx < 0) next(); else prev(); }
+    else if (dy > 100 && dy > Math.abs(dx) && !screen.current?.classList.contains('scrolls')) { suppress.current = true; onBack(); }
+    else if (dt >= 400) suppress.current = true; // a hold only pauses
+  };
   const tap = (e: MouseEvent) => {
-    if (e.target instanceof Element && e.target.closest(CONTROLS)) return;
+    if (suppress.current) { suppress.current = false; return; }
+    if (onControl(e)) return;
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     if (e.clientX - r.left > r.width / 3) next(); else prev();
   };
@@ -108,18 +163,43 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
   const saveShot = ([node]: HTMLElement[]) => {
     const i = shot!;
     saveCardAsPng(node, cardFileName(period ?? { kind: 'all' }, i, cards[i].kind))
-      .then(() => showToast('Image saved'), () => showToast("The image couldn't be saved. Try again."))
+      .then(() => { play('shutter'); showToast('Image saved'); }, () => showToast("The image couldn't be saved. Try again."))
       .finally(() => setShot(null));
   };
   return (
     <div class={`deck bg-${color}`}>
-      <article class={`card bg-${color}`} onClick={tap}>
-        <Ambient key={index} motif={card.kind} symbols={motifFor(card)} />
+      <article class={`card bg-${color}${paused || holding || hidden ? ' paused' : ''}`} onClick={tap} onPointerDown={down} onPointerUp={up}
+               onPointerCancel={() => { setHolding(false); gesture.current = null; }}>
+        {card.kind === 'topics'
+          ? <Wallpaper key={index} words={card.top.slice(0, 5).map(t => `#${t.name}`)} />
+          : <Ambient key={index} motif={card.kind} symbols={motifFor(card)} />}
         <div class="progress" aria-hidden="true">
-          {cards.map((_, i) => <i key={i} class={i <= index ? 'done' : undefined} />)}
+          {cards.map((_, i) => {
+            const timed = i === index && auto && revealed && shot === null;
+            return (
+              <i key={i} class={i < index ? 'done' : i === index ? (timed ? 'now' : 'now done') : undefined}>
+                {timed && <i key={index} style={{ animationDuration: `${CARD_MS}ms` }} onAnimationEnd={next} />}
+              </i>
+            );
+          })}
         </div>
-        <div key={`${index}-${revealed}`} ref={screen} class={`screen${dir ? ` in-${dir}` : ''}`}>
-          <div class="topline"><span class="tag">{label}</span><span class="num">{index + 1} of {cards.length}</span></div>
+        <div key={`${index}-${revealed}`} ref={screen} class={`screen${dir ? ` in-${dir}` : ''}`}
+             onAnimationEnd={e => { if (e.target instanceof Element && e.target.classList.contains('note')) play('pop'); }}>
+          <div class="topline">
+            <span class="tag">{label}</span>
+            <span class="topline-end">
+              {auto && (
+                <button type="button" class="btn icon-only small" aria-label={paused ? 'Play' : 'Pause'} aria-pressed={paused}
+                        title={paused ? 'Play' : 'Pause'} onClick={() => setPaused(!paused)}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    {paused ? <path d="M8 5.5v13l11-6.5z" fill="currentColor" /> : <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />}
+                  </svg>
+                </button>
+              )}
+              <SoundToggle />
+              <span class="num">{index + 1} of {cards.length}</span>
+            </span>
+          </div>
           <Recover key={index} fallback={<p class="lead">This card couldn't be shown.</p>}>
             <CardView card={card} source={source} revealed={revealed} choices={choices} result={results.get(index)} onReveal={reveal} />
           </Recover>

@@ -14,13 +14,28 @@ const reels = (n: number): Message[] => many(n, i => msg(at(i), 'Me', { shareLin
 describe('instaType', () => {
   it('picks the first type whose rule holds', () => {
     const d = makeData({ likes: likes(200), threads: [{ id: 't', title: 'هێڤی', participants: ['هێڤی', 'Me'], isGroup: false, messages: reels(120) }] });
-    expect(instaType(d, y)).toEqual({ kind: 'type', name: 'The Reel Courier', line: "You don't keep a good reel to yourself." });
+    expect(instaType(d, y)).toMatchObject({ kind: 'type', name: 'The Reel Courier', line: "You don't keep a good reel to yourself." });
   });
   it('checks the thresholds', () => {
     expect(instaType(makeData({ saves: likes(60), likes: likes(100) }), y).name).toBe('The Collector');
     expect(instaType(makeData({ saves: likes(60), likes: likes(130) }), y).name).toBe('The Quiet Scroller');
     expect(instaType(makeData({ comments: many(100, i => ({ ts: at(i) })) }), y).name).toBe('The Commentator');
     expect(instaType(makeData({ likes: likes(1000) }), y).name).toBe('The Double-Tapper');
+  });
+  it('places you on each axis from your real counts, with a letter for each side you lean to', () => {
+    const d = makeData({ likes: likes(300), saves: likes(30), comments: many(20, i => ({ ts: at(i) })),
+      threads: [{ id: 't', title: 'x', participants: ['x', 'Me'], isGroup: false, messages: reels(100) }] });
+    const t = instaType(d, y);
+    expect(t.axes).toEqual([
+      { left: 'Double-tapper', right: 'Talker', pct: 75 },
+      { left: 'Keeper', right: 'Sharer', pct: 23 },
+      { left: 'Quiet', right: 'Out loud', pct: 94 },
+    ]);
+    expect(t.code).toBe('DSQ');
+  });
+  it('leaves out an axis with nothing on either side', () => {
+    expect(instaType(makeData({ likes: likes(10) }), y).axes!.map(a => a.left)).toEqual(['Double-tapper', 'Quiet']);
+    expect(instaType(makeData({}), y).axes).toEqual([]);
   });
   it('falls back to the quiet scroller', () => {
     expect(instaType(makeData({}), y).name).toBe('The Quiet Scroller');

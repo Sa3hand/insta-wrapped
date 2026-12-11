@@ -4,7 +4,7 @@ import { iso } from './facts';
 import { comments, mostLiked, notInterested, saves } from './likes';
 import { reelBuddies, topPeople } from './messages';
 
-import type { RoastCard, TypeCard } from './types';
+import type { RoastCard, TypeAxis, TypeCard } from './types';
 
 /** L likes, S saves, M my sent messages, R my reels sent, C comments, Q story interactions. */
 type Signals = { L: number; S: number; M: number; R: number; C: number; Q: number };
@@ -31,10 +31,24 @@ export const TYPES: { name: string; line: string; rule: (s: Signals) => boolean 
   { name: 'The Quiet Scroller', line: 'You watch more than you say.', rule: () => true },
 ];
 
+/** Each axis weighs two of your real counts; one with nothing on either side is left out. */
+const AXES: { left: string; right: string; of: (s: Signals) => [number, number] }[] = [
+  { left: 'Double-tapper', right: 'Talker', of: s => [s.L, s.M] },
+  { left: 'Keeper', right: 'Sharer', of: s => [s.S, s.R] },
+  { left: 'Quiet', right: 'Out loud', of: s => [s.L + s.S, s.C + s.Q] },
+];
+
 export function instaType(d: ExportData, p: Period): TypeCard {
   const s = signals(d, p);
   const t = TYPES.find(x => x.rule(s))!;
-  return { kind: 'type', name: t.name, line: t.line };
+  const axes: TypeAxis[] = [];
+  for (const a of AXES) {
+    const [l, r] = a.of(s);
+    if (l + r > 0) axes.push({ left: a.left, right: a.right, pct: Math.round((l / (l + r)) * 100) });
+  }
+  // a letter for the side you lean to on each axis
+  const code = axes.map(a => (a.pct >= 50 ? a.left : a.right)[0]).join('');
+  return { kind: 'type', name: t.name, line: t.line, axes, code };
 }
 
 const f = (n: number) => n.toLocaleString('en-US');

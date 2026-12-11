@@ -328,3 +328,83 @@ describe('moving backgrounds', () => {
     expect(vi.mocked(saveCardAsPng).mock.calls[0][0].querySelector('.ambient')).toBeNull();
   });
 });
+
+describe('story player', () => {
+  const liked: Card = { kind: 'mostLiked', top: [{ name: 'a', count: 3 }], total: 3 };
+  const saves: Card = { kind: 'saves', total: 3, topAccounts: [] };
+  const deck = (cards: Card[], extra: Partial<{ onDone(): void; onBack(): void }> = {}) =>
+    render(<Deck cards={cards} startIndex={0} onDone={extra.onDone ?? (() => {})} onBack={extra.onBack ?? (() => {})} />);
+  const timer = (c: Element) => c.querySelector('.progress .now i')!;
+
+  it('moves on by itself when the current segment fills, and the pause button stops it', () => {
+    const { container } = deck([liked, saves, roast]);
+    fireEvent.animationEnd(timer(container));
+    expect(heading('Saves')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(container.querySelector('.card')).toHaveClass('paused');
+    expect(screen.getByRole('button', { name: 'Play' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('waits for the guess before moving on', () => {
+    const { container } = deck([topPeople, roast]);
+    expect(container.querySelector('.progress .now i')).toBeNull();
+  });
+
+  it('never moves by itself under reduced motion', () => {
+    reduce(true);
+    const { container } = deck([liked, saves]);
+    expect(container.querySelector('.progress .now i')).toBeNull();
+  });
+
+  it('swipes left for next, right for back, down to close; holding pauses without moving', () => {
+    const back = vi.fn();
+    const { container } = deck([liked, saves, roast], { onBack: back });
+    const card = container.querySelector('.card')!;
+    const swipe = (dx: number, dy: number, ms = 100) => {
+      vi.spyOn(performance, 'now').mockReturnValueOnce(0).mockReturnValueOnce(ms);
+      fireEvent.pointerDown(card, { clientX: 200, clientY: 300 });
+      fireEvent.pointerUp(card, { clientX: 200 + dx, clientY: 300 + dy });
+      fireEvent.click(card, { clientX: 200 + dx, clientY: 300 + dy });
+    };
+    swipe(-120, 10);
+    expect(heading('Saves')).toBeInTheDocument();
+    swipe(120, 5);
+    expect(heading('Most-liked account')).toBeInTheDocument();
+    swipe(0, 0, 600); // a hold
+    expect(heading('Most-liked account')).toBeInTheDocument();
+    swipe(5, 160);
+    expect(back).toHaveBeenCalledOnce();
+  });
+
+  it('brings a card in piece by piece, the "Wrapped says" bubble last', () => {
+    const { container } = deck([{ ...liked, fact: 'A fact.' }]);
+    const parts = [...container.querySelectorAll<HTMLElement>('.screen > :not(.topline)')];
+    const delays = parts.map(p => parseInt(p.style.getPropertyValue('--d')));
+    expect(delays).toEqual([...delays].sort((a, b) => a - b));
+    const note = parts.at(-1)!;
+    expect(note).toHaveClass('note');
+    expect(note).toHaveTextContent(/^Wrapped saysA fact\.$/);
+  });
+
+  it('shows your type as letters, then sliders for where you sit', () => {
+    const t: Card = { kind: 'type', name: 'The Chatterbox', line: 'x', code: 'TS', axes: [{ left: 'Double-tapper', right: 'Talker', pct: 30 }, { left: 'Keeper', right: 'Sharer', pct: 40 }] };
+    const { container } = deck([t]);
+    expect([...container.querySelectorAll('.code-tile')].map(e => e.textContent)).toEqual(['T', 'S']);
+    const slider = screen.getAllByRole('meter')[0];
+    expect(slider).toHaveAttribute('aria-valuenow', '70');
+    expect(slider).toHaveAccessibleName('70% Talker');
+  });
+
+  it('tiles your top hashtags behind the topics card', () => {
+    const { container } = deck([{ kind: 'topics', top: [{ name: 'food', count: 3 }, { name: 'هونەر', count: 2 }] }]);
+    const wall = container.querySelector('.wallpaper')!;
+    expect(wall).toHaveAttribute('aria-hidden', 'true');
+    expect(wall.textContent).toContain('#food');
+    expect(container.querySelector('.ambient')).toBeNull();
+  });
+
+  it('grows its bars in order', () => {
+    render(<Bars values={[1, 2, 3]} labels={['a', 'b', 'c']} />);
+    expect([...document.querySelectorAll<HTMLElement>('.bars span')].map(b => b.style.getPropertyValue('--k'))).toEqual(['0', '1', '2']);
+  });
+});

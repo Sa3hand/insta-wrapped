@@ -3,7 +3,8 @@ import type { ExportSource } from '../parse/source';
 import type { Card } from '../stats/types';
 import { periodLabel, type Period } from '../time';
 import { saveCardAsPng } from './saveImage';
-import { canShareFiles, renderAll, shareFiles, zipFiles } from './share';
+import { canShareFiles, renderAll, shareFiles, siteAddress, zipFiles } from './share';
+import { play } from './sound';
 import { Offscreen, Shots } from './Shots';
 import { Toast, useToast } from './Toast';
 import { Wrapped } from './Wrapped';
@@ -35,7 +36,7 @@ export function Summary({ cards, username, period, years, problems, source, onOp
   useEffect(() => setReady(null), [label]);
 
   const failed = () => showToast("The cards couldn't be saved. Try again.");
-  const zip = (files: File[]) => zipFiles(files, period).then(name => { setReady(null); showToast(`Saved ${name}`); });
+  const zip = (files: File[]) => zipFiles(files, period).then(name => { setReady(null); play('shutter'); showToast(`Saved ${name}`); });
 
   const save = (nodes: HTMLElement[]) => {
     renderAll(nodes.map((node, i) => ({ node, kind: cards[i].kind })), period, (done, total) => setProgress({ done, total }))
@@ -56,11 +57,14 @@ export function Summary({ cards, username, period, years, problems, source, onOp
 
   const saveSnap = ([node]: HTMLElement[]) => {
     saveCardAsPng(node, `insta-wrapped-${tag}-summary.png`)
-      .then(() => showToast('Image saved'), () => showToast("The image couldn't be saved. Try again."))
+      .then(() => { play('shutter'); showToast('Image saved'); }, () => showToast("The image couldn't be saved. Try again."))
       .finally(() => setSnap(false));
   };
 
   const busy = progress !== null || snap;
+  const site = siteAddress(location);
+  const copy = () => navigator.clipboard.writeText(`https://${site}`)
+    .then(() => showToast('Link copied'), () => showToast("The link couldn't be copied."));
   return (
     <main class="page bg-night summary">
       {cards.length > 0 ? (
@@ -75,6 +79,7 @@ export function Summary({ cards, username, period, years, problems, source, onOp
         <div class="pick">
           <button type="button" class="btn primary wide" disabled={busy} onClick={() => setSnap(true)}>Save this image</button>
           <button type="button" class="btn wide" onClick={() => onOpen(0)}>See all cards again</button>
+          {site && <button type="button" class="btn wide" onClick={copy}>Copy link</button>}
           {ready ? (
             <>
               <button type="button" class="btn wide" onClick={() => share(ready)}>Share {ready.length} images</button>

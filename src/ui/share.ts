@@ -6,10 +6,17 @@ import { download, renderPng } from './saveImage';
 configure({ useWebWorkers: false });
 
 /** The line under a saved image: the site's address when the page comes from it. */
-export function shareFooter(loc: { protocol: string; hostname: string; pathname: string }): string {
-  if (loc.protocol !== 'https:' || loc.hostname === 'localhost' || loc.hostname === '127.0.0.1') return 'Made with Insta Wrapped';
-  const path = loc.pathname.replace(/index\.html$/, '').replace(/\/$/, '');
-  return `Make yours at ${loc.hostname}${path}`;
+type Loc = { protocol: string; hostname: string; pathname: string };
+
+/** The site's address without https://, when the page comes from it; null when opened from a file or this computer. */
+export function siteAddress(loc: Loc): string | null {
+  if (loc.protocol !== 'https:' || loc.hostname === 'localhost' || loc.hostname === '127.0.0.1') return null;
+  return loc.hostname + loc.pathname.replace(/index\.html$/, '').replace(/\/$/, '');
+}
+
+export function shareFooter(loc: Loc): string {
+  const site = siteAddress(loc);
+  return site ? `Make yours at ${site}` : 'Made with Insta Wrapped';
 }
 
 const periodTag = (p: Period) => (p.kind === 'all' ? 'all' : String(p.year));

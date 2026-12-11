@@ -1,0 +1,121 @@
+import { signal } from '@preact/signals';
+
+/**
+ * Sound effects, made by the page itself with Web Audio: no files, nothing fetched, no music (no
+ * melodies or instruments). Off until the person turns it on; nothing is remembered between visits.
+ */
+export type Sound = 'tap' | 'whoosh' | 'tick' | 'thump' | 'pop' | 'shutter' | 'heartbeat' | 'bubble' | 'typing' | 'buzz' | 'paper';
+
+export const soundOn = signal(false);
+
+let ctx: AudioContext | null = null;
+let noiseBuf: AudioBuffer | null = null;
+
+/** Turning it on must happen in a tap: browsers only start audio from one. */
+export function setSound(on: boolean): void {
+  soundOn.value = on;
+  if (on) audio();
+}
+
+function audio(): AudioContext | null {
+  if (!ctx) {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return null;
+    ctx = new Ctx();
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (ctx.state === 'suspended') void ctx.resume();
+  return ctx;
+}
+
+function noise(c: AudioContext, t: number, dur: number, type: BiquadFilterType, f: number, q: number, peak: number, f2?: number) {
+  const s = c.createBufferSource();
+  s.buffer = noiseBuf;
+  s.loop = true;
+  const fl = c.createBiquadFilter();
+  fl.type = type;
+  fl.frequency.setValueAtTime(f, t);
+  if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  fl.Q.value = q;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + Math.min(0.01, dur / 4));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(fl).connect(g).connect(c.destination);
+  s.start(t, Math.random());
+  s.stop(t + dur + 0.05);
+}
+
+/** A short pitched knock (a thump or blip), not a note: it falls or rises in under a quarter second. */
+function knock(c: AudioContext, t: number, dur: number, f: number, f2: number, peak: number) {
+  const o = c.createOscillator();
+  o.frequency.setValueAtTime(f, t);
+  o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(c.destination);
+  o.start(t);
+  o.stop(t + dur + 0.05);
+}
+
+function buzz(c: AudioContext, t: number) {
+  for (const at of [0, 0.55]) {
+    const o = c.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.value = 150;
+    const fl = c.createBiquadFilter();
+    fl.type = 'lowpass';
+    fl.frequency.value = 380;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t + at);
+    g.gain.linearRampToValueAtTime(0.18, t + at + 0.02);
+    g.gain.setValueAtTime(0.18, t + at + 0.38);
+    g.gain.linearRampToValueAtTime(0.0001, t + at + 0.4);
+    o.connect(fl).connect(g).connect(c.destination);
+    o.start(t + at);
+    o.stop(t + at + 0.42);
+  }
+}
+
+let lastTick = 0;
+
+export function play(sound: Sound): void {
+  if (!soundOn.value) return;
+  const c = audio();
+  if (!c) return;
+  const t = c.currentTime + 0.01;
+  switch (sound) {
+    case 'tap': noise(c, t, 0.03, 'highpass', 3000, 1, 0.25); break;
+    case 'whoosh': noise(c, t, 0.42, 'bandpass', 300, 1, 0.4, 2800); break;
+    case 'tick': {
+      const now = performance.now();
+      if (now - lastTick < 55) return; // a count-up asks every frame; keep it a ticking, not a buzz
+      lastTick = now;
+      noise(c, t, 0.008, 'highpass', 5000, 1, 0.12);
+      break;
+    }
+    case 'thump': knock(c, t, 0.25, 120, 45, 0.6); break;
+    case 'pop': knock(c, t, 0.09, 650, 180, 0.3); break;
+    case 'shutter': noise(c, t, 0.03, 'bandpass', 2500, 1.5, 0.5); noise(c, t + 0.07, 0.04, 'bandpass', 1800, 1.5, 0.4); break;
+    case 'heartbeat': knock(c, t, 0.14, 90, 50, 0.7); knock(c, t + 0.18, 0.16, 80, 45, 0.55); break;
+    case 'bubble': knock(c, t, 0.07, 300, 950, 0.3); knock(c, t + 0.12, 0.07, 350, 1100, 0.22); break;
+    case 'typing': {
+      let x = 0;
+      for (let i = 0; i < 8; i++) { x += 0.07 + Math.random() * 0.09; noise(c, t + x, 0.018, 'bandpass', 1800 + Math.random() * 1200, 2, 0.25); }
+      break;
+    }
+    case 'buzz': buzz(c, t); break;
+    case 'paper':
+      for (let i = 0; i < 6; i++) noise(c, t + i * 0.07 + Math.random() * 0.03, 0.09, 'bandpass', 2500 + Math.random() * 2000, 0.8, 0.1);
+      break;
+  }
+}
+
+/** A short buzz on phones that can (Android); it follows the same on/off as sound. */
+export function vibrate(pattern: number | number[]): void {
+  if (soundOn.value && typeof navigator.vibrate === 'function') navigator.vibrate(pattern);
+}

@@ -18,7 +18,7 @@ export function Bars({ values, labels, highlight, peakLabel, summary, short }: P
       <div class="bars" aria-hidden="true" style={`grid-template-columns: repeat(${values.length}, minmax(0, 1fr))`}>
         {values.map((v, i) => (
           <span key={i} class={[i === highlight && 'peak', v > 0 && 'some'].filter(Boolean).join(' ') || undefined}
-                style={{ height: `${max ? (v / max) * 100 : 0}%` }}>
+                style={{ height: `${max ? (v / max) * 100 : 0}%`, '--k': String(i) }}>
             {i === highlight && peakLabel && <b>{peakLabel}</b>}
           </span>
         ))}

@@ -41,7 +41,9 @@ export interface FollowsCard {
   newFollowers: number; notFollowingBack?: string[];
 }
 
-export interface TypeCard { kind: 'type'; name: string; line: string }
+/** pct: how far toward `left`, 0–100, from real counts. */
+export interface TypeAxis { left: string; right: string; pct: number }
+export interface TypeCard { kind: 'type'; name: string; line: string; axes?: TypeAxis[]; code?: string }
 export interface RoastCard { kind: 'roast'; lines: string[] }
 
 export type Card = (

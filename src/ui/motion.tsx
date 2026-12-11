@@ -1,5 +1,6 @@
 import { createContext } from 'preact';
 import { useContext, useEffect, useState } from 'preact/hooks';
+import { play } from './sound';
 
 export const reducedMotion = (): boolean =>
   typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -23,7 +24,7 @@ export function CountUp({ value }: { value: number }) {
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / DURATION);
       setShown(t >= 1 ? value : value * easeOut(t));
-      if (t < 1) frame = requestAnimationFrame(step);
+      if (t < 1) { play('tick'); frame = requestAnimationFrame(step); } else play('thump');
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
