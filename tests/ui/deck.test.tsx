@@ -461,7 +461,7 @@ describe('roast names and the merged follows card', () => {
     expect(container.querySelector('.roast-line')).toHaveTextContent('5,000 messages with هێڤی. At this point just move in together.');
   });
   it('shows "show me less" on the follows card', () => {
-    render(<Deck cards={[{ kind: 'follows', followed: 14, newFollowers: 3, showLess: 1016 } as Card]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
-    expect(screen.getByText(/"show me less"/)).toHaveTextContent('1,016');
+    render(<Deck cards={[{ kind: 'follows', followed: 14, newFollowers: 3, showLess: 4321 } as Card]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    expect(screen.getByText(/"show me less"/)).toHaveTextContent('4,321');
   });
 });
