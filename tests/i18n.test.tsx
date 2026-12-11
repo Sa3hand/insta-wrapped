@@ -3,7 +3,8 @@ import { StartScreen } from '../src/ui/StartScreen';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ckb } from '../src/i18n/ckb';
 import { en, type Id } from '../src/i18n/en';
-import { lang, rich, t } from '../src/i18n';
+import { bare, lang, rich, t } from '../src/i18n';
+import { CountUp } from '../src/ui/motion';
 import { formatDay, formatDuration, formatMonth } from '../src/format';
 import { hourLabel } from '../src/stats/facts';
 import { periodLabel } from '../src/time';
@@ -26,8 +27,8 @@ describe('text', () => {
   });
   it('switches the whole site to Kurdish', () => {
     lang.value = 'ckb';
-    expect(t('deck.count', { i: 3, n: 16 })).toBe('3 لە 16');
-    expect(t('opener.likes', { n: '2' }, 2)).toBe('2 لایک');
+    expect(bare(t('deck.count', { i: 3, n: 16 }))).toBe('3 لە 16');
+    expect(bare(t('opener.likes', { n: '2' }, 2))).toBe('2 لایک');
   });
   it('turns marks into highlight and bold, with parts dropped in where the placeholders are', () => {
     const { container } = render(<p>{rich('follows.showLess', { n: <i>7</i> }, 7)}</p>);
@@ -62,13 +63,13 @@ describe('Kurdish numbers and dates', () => {
     lang.value = 'ckb';
     expect(formatDay('2026-05-08')).toBe('8.5.2026');
     expect(formatMonth('2021-05')).toBe('5.2021');
-    expect(periodLabel({ kind: 'all' })).toBe('هەموو کاتەکان');
+    expect(bare(periodLabel({ kind: 'all' }))).toBe('هەموو کاتەکان');
     expect(periodLabel({ kind: 'year', year: 2024 })).toBe('2024');
   });
   it('writes hours and durations in Kurdish', () => {
     lang.value = 'ckb';
-    expect([0, 18].map(hourLabel)).toEqual(['12 پ.ن', '6 د.ن']);
-    expect([25, 240, 7200, 11520].map(formatDuration)).toEqual(['25 چرکە', '4 خولەک', '2 کاتژمێر', '3 کاتژمێر و 12 خولەک']);
+    expect([0, 18].map(hourLabel).map(bare)).toEqual(['12 پ.ن', '6 د.ن']);
+    expect([25, 240, 7200, 11520].map(formatDuration).map(bare)).toEqual(['25 چرکە', '4 خولەک', '2 کاتژمێر', '3 کاتژمێر و 12 خولەک']);
   });
 });
 
@@ -100,5 +101,48 @@ describe('language switch', () => {
     fireEvent.click(screen.getByRole('button', { name: 'English' }));
     expect(document.documentElement.dir).toBe('ltr');
     expect(screen.getByRole('button', { name: 'Choose your export ZIP' })).toBeInTheDocument();
+  });
+});
+
+// Kurdish keeps the English layout, so direction is carried by the text itself:
+// each Kurdish line is a right-to-left run, and names inside it keep their own direction.
+describe('Kurdish reading order', () => {
+  const RLI = '\u2067', FSI = '\u2068', PDI = '\u2069';
+
+  it('marks each Kurdish line as right to left, and leaves English alone', () => {
+    expect(t('deck.next')).toBe('Next');
+    lang.value = 'ckb';
+    expect(t('deck.next')).toBe(RLI + ckb['deck.next'] + PDI);
+  });
+
+  it('keeps a handle or a Latin name in its own direction inside Kurdish', () => {
+    lang.value = 'ckb';
+    expect(t('together.lead', { name: '@dana.k' }, 2)).toContain(FSI + '@dana.k' + PDI);
+    expect(t('deck.count', { i: 3, n: 16 })).not.toContain(FSI); // plain numbers need no marker
+    const { container } = render(<p>{rich('together.lead', { name: 'Dana' }, 2)}</p>);
+    expect(container.textContent).toContain(FSI + 'Dana' + PDI);
+  });
+
+  it('does not mark a name twice', () => {
+    lang.value = 'ckb';
+    expect(t('together.lead', { name: FSI + 'Dana' + PDI }, 2)).not.toContain(FSI + FSI);
+  });
+
+  it('keeps the digits of a rolling number in order', () => {
+    const { container } = render(<CountUp value={1284} />);
+    expect(container.querySelector('.roll')).toHaveAttribute('dir', 'ltr');
+  });
+
+  it('bare() takes the markers off again', () => {
+    expect(bare(RLI + 'x ' + FSI + 'y' + PDI + PDI)).toBe('x y');
+  });
+});
+
+describe('icons', () => {
+  it('keeps emoji out of the words, so they stay on the left in Kurdish too', () => {
+    const icon = /^\p{Extended_Pictographic}/u;
+    for (const id of Object.keys(en) as Id[]) {
+      for (const s of [...forms(id), ckb[id]]) expect([id, icon.test(s)]).toEqual([id, false]);
+    }
   });
 });

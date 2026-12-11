@@ -1,6 +1,7 @@
 import type { Message, Post } from '../../src/model';
 import { funFact, hourLabel } from '../../src/stats/facts';
 import { instaType, roast, roastFallback } from '../../src/stats/persona';
+import { lang } from '../../src/i18n';
 import type { Period } from '../../src/time';
 import { local, makeData, msg, post } from '../fixtures/data';
 
@@ -15,6 +16,13 @@ describe('instaType', () => {
   it('picks the first type whose rule holds', () => {
     const d = makeData({ likes: likes(200), threads: [{ id: 't', title: 'هێڤی', participants: ['هێڤی', 'Me'], isGroup: false, messages: reels(120) }] });
     expect(instaType(d, y)).toMatchObject({ kind: 'type', name: 'The Reel Courier', line: "You don't keep a good reel to yourself." });
+  });
+  it('gives Kurdish letters, not the invisible direction marks', () => {
+    lang.value = 'ckb';
+    try {
+      const code = instaType(makeData({ likes: likes(1000) }), y).code ?? '';
+      expect(code).toMatch(/^[\u0600-\u06FF]+$/u);
+    } finally { lang.value = 'en'; }
   });
   it('checks the thresholds', () => {
     expect(instaType(makeData({ saves: likes(60), likes: likes(100) }), y).name).toBe('The Collector');

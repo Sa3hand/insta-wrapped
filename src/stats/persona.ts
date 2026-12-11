@@ -1,6 +1,6 @@
 import type { ExportData } from '../model';
 import { inPeriod, type Period } from '../time';
-import { t } from '../i18n';
+import { bare, t } from '../i18n';
 import { iso } from './facts';
 import { comments, mostLiked, notInterested, saves } from './likes';
 import { reelBuddies, topPeople } from './messages';
@@ -48,7 +48,7 @@ export function instaType(d: ExportData, p: Period): TypeCard {
     if (l + r > 0) axes.push({ left: t(`axis.${a.id}.left`), right: t(`axis.${a.id}.right`), pct: Math.round((l / (l + r)) * 100) });
   }
   // a letter for the side you lean to on each axis
-  const code = axes.map(a => [...(a.pct >= 50 ? a.left : a.right)][0]).join('');
+  const code = axes.map(a => [...bare(a.pct >= 50 ? a.left : a.right)][0]).join('');
   return { kind: 'type', name: t(`type.${type.id}.name`), line: t(`type.${type.id}.line`), axes, code };
 }
 

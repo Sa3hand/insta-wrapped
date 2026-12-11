@@ -2,7 +2,7 @@ import { pickTiles, tile } from '../stats/deck';
 import type { Card } from '../stats/types';
 import type { Period } from '../time';
 import { tileColor } from './cards';
-import { isRtl, t } from '../i18n';
+import { t } from '../i18n';
 import { periodLabel } from '../time';
 import { siteAddress } from './share';
 
@@ -41,7 +41,7 @@ export function Wrapped({ cards, username, period, onOpen, shot }: Props) {
             <li key={index}>
               <button type="button" class={`wtile bg-${tileColor(card.kind)}`} tabIndex={shot ? -1 : undefined} onClick={e => { (e.currentTarget as HTMLElement).style.viewTransitionName = 'card'; onOpen?.(index); }}>
                 <span class="wtile-label">{x.label}</span>
-                <span class={`wtile-value display${size}`} dir={isRtl() ? 'auto' : 'ltr'}>{x.value}</span>
+                <span class={`wtile-value display${size}`} dir="ltr">{x.value}</span>
                 <span class="wtile-sub">{x.sub}</span>
                 {card.delta && <span class="wtile-delta">{card.delta}</span>}
               </button>
