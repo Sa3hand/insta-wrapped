@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import type { ExportSource } from '../parse/source';
 import type { Card } from '../stats/types';
@@ -30,8 +31,8 @@ interface ShotsProps {
   onReady(nodes: HTMLElement[]): void;
 }
 
-/** Lays cards out off-screen (laid out, never display: none) so they can be captured. */
-export function Shots({ cards, label, source, onReady }: ShotsProps) {
+/** Lays things out off-screen (laid out, never display: none) so they can be captured; onReady gets one node per child. */
+export function Offscreen({ children, onReady }: { children: ComponentChildren; onReady(nodes: HTMLElement[]): void }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let live = true;
@@ -39,9 +40,10 @@ export function Shots({ cards, label, source, onReady }: ShotsProps) {
     Promise.all(nodes.map(n => settle(n))).then(() => { if (live) onReady(nodes); });
     return () => { live = false; };
   }, []);
-  return (
-    <div class="offscreen" ref={box} aria-hidden="true" inert>
-      {cards.map((c, i) => <CardShot key={i} card={c} label={label} source={source} />)}
-    </div>
-  );
+  return <div class="offscreen" ref={box} aria-hidden="true" inert>{children}</div>;
+}
+
+/** Every card as it looks in a saved image, off-screen. */
+export function Shots({ cards, label, source, onReady }: ShotsProps) {
+  return <Offscreen onReady={onReady}>{cards.map((c, i) => <CardShot key={i} card={c} label={label} source={source} />)}</Offscreen>;
 }

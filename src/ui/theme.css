@@ -1,4 +1,4 @@
-/* The look: docs/look.md. Sticker zine, font pairing "Loud". */
+/* The look: docs/look.md. Six bright colours on night, white stickers, font pairing "Loud". */
 
 /* Fonts ship inside the page (vite inlines them), so nothing is fetched. */
 @font-face { font-family: 'Archivo'; font-style: normal; font-display: block; font-weight: 100 900; font-stretch: 62% 125%;
@@ -17,22 +17,20 @@
   src: url('../../node_modules/@fontsource/aref-ruqaa/files/aref-ruqaa-arabic-700-normal.woff2') format('woff2'); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
 
 :root {
-  --paper: #DCDFE2; --ink: #000; --ink-2: #3D4247; --white: #fff;
-  --pink: #FF3E8A; --blue: #2E47FF; --hl: #F2FF5C; --bar: #B4BEFF;
-  /* plan names */
-  --bg: var(--paper); --surface: var(--white); --text: var(--ink); --muted: var(--ink-2); --accent: var(--pink); --accent-2: var(--blue);
+  --night: #120F1F; --cream: #FFF6E3; --cream-2: #CBC4DC; --ink: #120F1F; --ink-2: #4A4458; --white: #fff;
+  --red: #FF4D6D; --yellow: #F4F14A; --sky: #38C8F5; --violet: #7C3AED; --peach: #FFC4A8;
+  --hl: var(--yellow); --bar: rgba(18,15,31,.3);
   --font: 'Archivo', 'Noto Sans Arabic', sans-serif;
   --display-font: 'Archivo', 'Noto Kufi Arabic', sans-serif;
   --note-font: 'Caveat', 'Aref Ruqaa', cursive;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px; --s12: 48px; --s16: 64px;
   --shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 16px rgba(0,0,0,.07);
   --ease: cubic-bezier(.2,.8,.2,1);
-  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; }
 html { -webkit-text-size-adjust: 100%; }
-body { min-height: 100dvh; background: var(--paper) var(--noise); color: var(--ink); font: 400 16px/1.5 var(--font);
+body { min-height: 100dvh; background: var(--night); color: var(--cream); font: 400 16px/1.5 var(--font);
        -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 #app { min-height: 100dvh; display: flex; flex-direction: column; }
 b, strong { font-weight: 600; }
@@ -41,10 +39,18 @@ ol, ul { padding: 0; }
 .num, .count, .hero { font-variant-numeric: tabular-nums; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Backgrounds: each sets the foreground, the secondary text and the progress track. */
-.bg-paper { background: var(--paper) var(--noise); --fg: var(--ink); --fg-2: var(--ink-2); --track: rgba(0,0,0,.18); color: var(--fg); }
-.bg-pink  { background: var(--pink) var(--noise);  --fg: var(--ink); --fg-2: var(--ink); --track: rgba(0,0,0,.2); color: var(--fg); }
-.bg-blue  { background: var(--blue) var(--noise);  --fg: var(--white); --fg-2: var(--white); --track: rgba(255,255,255,.3); color: var(--fg); }
+/* Backgrounds: each sets the text (fg), the secondary text, the colour on a filled fg (on-fg), the progress track and bars. */
+.bg-night { background: var(--night); --fg: var(--cream); --fg-2: var(--cream-2); --on-fg: var(--night);
+            --track: rgba(255,246,227,.22); --bar: rgba(255,246,227,.35); color: var(--fg); }
+.bg-red, .bg-yellow, .bg-sky, .bg-peach, .bg-cream { --fg: var(--ink); --fg-2: var(--ink-2); --track: rgba(18,15,31,.2);
+            --bar: rgba(18,15,31,.3); color: var(--fg); }
+.bg-red    { background: var(--red);    --on-fg: var(--red); }
+.bg-yellow { background: var(--yellow); --on-fg: var(--yellow); --hl: var(--white); }
+.bg-sky    { background: var(--sky);    --on-fg: var(--sky); }
+.bg-peach  { background: var(--peach);  --on-fg: var(--peach); }
+.bg-cream  { background: var(--cream);  --on-fg: var(--cream); }
+.bg-violet { background: var(--violet); --fg: var(--white); --fg-2: #EDE6FF; --on-fg: var(--violet);
+             --track: rgba(255,255,255,.3); --bar: rgba(255,255,255,.4); color: var(--fg); }
 
 /* Type: 400 body, 600 labels, 700 display (expanded). */
 .display { font-family: var(--display-font); font-weight: 700; font-stretch: 125%; line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
@@ -66,9 +72,8 @@ mark { background: var(--hl); color: var(--ink); padding: 0 var(--s1); }
 .sticker.no-tape::before { display: none; }
 .tilt-l { --tilt: -1.2deg; transform: rotate(var(--tilt)); }
 .tilt-r { --tilt: .9deg; transform: rotate(var(--tilt)); }
-.tag { align-self: flex-start; background: var(--ink); color: var(--white); font-weight: 600; font-size: 14px; padding: var(--s1) var(--s2);
+.tag { align-self: flex-start; background: var(--fg, var(--ink)); color: var(--on-fg, var(--white)); font-weight: 600; font-size: 14px; padding: var(--s1) var(--s2);
        transform: rotate(-2deg); }
-.bg-blue .tag { background: var(--white); color: var(--ink); }
 .chip { align-self: flex-start; padding: var(--s2) var(--s3); font-size: 14px; }
 .note { padding: var(--s3) var(--s4); font: 600 22px/1.3 var(--note-font); text-wrap: pretty; }
 .note::after { content: ''; position: absolute; left: 24px; top: -8px; width: 16px; height: 16px; background: var(--white); transform: rotate(45deg); }
@@ -79,8 +84,9 @@ mark { background: var(--hl); color: var(--ink); padding: 0 var(--s1); }
        border-radius: 999px; font: 600 16px/1.2 var(--font); border: 2px solid var(--fg); color: var(--fg); background: transparent;
        cursor: pointer; touch-action: manipulation; text-decoration: none; transition: scale 120ms var(--ease), background-color 120ms var(--ease); }
 .btn:active { scale: .97; }
-.btn.primary { background: var(--ink); color: var(--white); border-color: var(--ink); }
-.bg-blue .btn.primary { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.btn.primary, .btn[aria-pressed="true"] { background: var(--fg); color: var(--on-fg); border-color: var(--fg); }
+.bg-night .btn.primary { background: var(--yellow); color: var(--night); border-color: var(--yellow); }
+.btn.quiet { border-color: var(--track); }
 .btn.wide { width: 100%; }
 .btn svg { width: 20px; height: 20px; flex: none; }
 .btn.icon-only { width: 48px; padding: 0; }
@@ -104,9 +110,9 @@ mark { background: var(--hl); color: var(--ink); padding: 0 var(--s1); }
               gap: var(--s12) 96px; align-items: center; padding: var(--s12) 112px; }
 .start-desk .copy { display: flex; flex-direction: column; gap: var(--s4); max-width: 60ch; }
 .start-desk h1.display { font-size: 64px; }
-.drop { border: 2px dashed var(--ink); padding: var(--s6); display: grid; gap: var(--s3); justify-items: center; text-align: center;
+.drop { border: 2px dashed var(--fg); padding: var(--s6); display: grid; gap: var(--s3); justify-items: center; text-align: center;
         margin-top: var(--s2); transition: background-color 120ms var(--ease); }
-.drop.over { background: rgba(255,255,255,.5); }
+.drop.over { background: rgba(255,246,227,.08); }
 .drop strong { font-size: 20px; }
 .drop .btns { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); }
 .sample { width: 360px; height: 560px; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; transform: rotate(2deg);
@@ -126,7 +132,6 @@ mark { background: var(--hl); color: var(--ink); padding: 0 var(--s1); }
 /* Picker */
 .year-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); margin-top: var(--s2); }
 .year-choices .all { grid-column: 1 / -1; }
-.btn[aria-pressed="true"] { background: var(--ink); color: var(--white); border-color: var(--ink); }
 .problems { margin-top: var(--s2); overflow-wrap: anywhere; }
 
 /* Card chrome (deck, sample card and saved images) */
@@ -150,7 +155,7 @@ ol.rows li + li { border-top: 1px solid rgba(0,0,0,.1); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* Deck: on phones the card fills the screen with the buttons on it; on desktop it's a 375 px card on paper. */
+/* Deck: on phones the card fills the screen with the buttons on it; on desktop it's a 375 px card on night. */
 .deck { height: 100dvh; display: flex; flex-direction: column; }
 .card { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; overflow: hidden;
         cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -163,7 +168,7 @@ ol.rows li + li { border-top: 1px solid rgba(0,0,0,.1); }
 .keys { text-align: center; color: var(--fg-2); }
 kbd { font: 600 12px var(--font); border: 1px solid currentColor; border-radius: 4px; padding: 0 var(--s1); }
 @media (min-width: 768px) {
-  .deck.deck { background: var(--paper) var(--noise); --fg: var(--ink); --fg-2: var(--ink-2); --track: rgba(0,0,0,.18); color: var(--ink);
+  .deck.deck { background: var(--night); --fg: var(--cream); --fg-2: var(--cream-2); --on-fg: var(--night); --track: rgba(255,246,227,.22); color: var(--cream);
                align-items: center; gap: var(--s2); padding: var(--s6) 0; }
   .deck .card { width: 375px; flex: 1; max-height: 812px; border-radius: 24px; box-shadow: var(--shadow); }
   .deck .navbar { width: 375px; padding: var(--s2) 0 0; }
@@ -207,24 +212,43 @@ ol.rows.years li { grid-template-columns: 48px minmax(0, 1fr) auto; }
 .bars span { background: var(--bar); border-radius: 4px 4px 0 0; position: relative; }
 .bars span.some { min-height: 2px; }
 .bars span.peak { background: var(--hl); }
-.bg-pink .bars span { background: var(--ink); }
-.bg-pink .bars span.peak { background: var(--white); }
 .bars span b { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); white-space: nowrap;
                font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .axis { display: grid; font-size: 12px; margin-top: var(--s2); }
 .chart.short .bars { height: 120px; gap: var(--s6); padding-inline: var(--s4); }
 .chart.short .axis { gap: var(--s6); padding-inline: var(--s4); text-align: center; }
 
-/* Summary: every card's headline on a tile in its card colour. */
+/* Final page: one card to keep or share (handle, period, type, six tiles, the site), then the buttons. */
 .summary h2.label { margin-top: var(--s4); }
-.tiles { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); margin-top: var(--s2); }
-.tile-btn { width: 100%; height: 100%; min-height: 104px; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s2);
-            padding: var(--s3) var(--s4); border: 0; border-radius: 16px; box-shadow: var(--shadow); text-align: left; cursor: pointer;
-            touch-action: manipulation; transition: scale 120ms var(--ease); }
-.tile-btn:active { scale: .97; }
-.tile-btn.bg-paper { background: var(--white); }
-.tile-label { font-size: 14px; font-weight: 600; line-height: 1.3; }
-.tile-value { font: 700 20px/1.15 var(--display-font); overflow-wrap: anywhere; }
+.wrapped { display: flex; flex-direction: column; gap: var(--s4); padding: var(--s6) var(--s4) var(--s4); border-radius: 24px;
+           box-shadow: inset 0 0 0 1px rgba(255,246,227,.1); }
+.wrapped-top { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
+.handle { font-weight: 600; color: var(--fg-2); overflow-wrap: anywhere; min-width: 0; }
+.pill { flex: none; background: var(--yellow); color: var(--night); border-radius: 999px; padding: var(--s1) var(--s3);
+        font: 800 16px/1.3 var(--display-font); }
+.kicker { font-size: 14px; font-weight: 700; color: var(--yellow); }
+.type-name { font-size: 40px; font-weight: 800; line-height: 1; margin-top: var(--s1); }
+.type-line { margin-top: var(--s2); color: var(--fg-2); text-wrap: pretty; }
+.wrapped-tiles { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+.wtile { width: 100%; height: 100%; min-height: 128px; display: flex; flex-direction: column; border: 0; border-radius: 18px;
+         padding: var(--s3) var(--s4); text-align: left; cursor: pointer; touch-action: manipulation; transition: scale 120ms var(--ease); }
+.wtile:active { scale: .97; }
+.wtile-label { font-size: 13px; font-weight: 700; line-height: 1.25; }
+.wtile-value { margin-top: auto; padding-top: var(--s4); font-size: 30px; font-weight: 800; line-height: 1.05; overflow-wrap: anywhere; }
+.wtile-value.long { font-size: 22px; font-stretch: 100%; }
+.wtile-value.xlong { font-size: 17px; font-stretch: 100%; }
+.wtile-sub { margin-top: var(--s1); font-size: 13px; font-weight: 600; line-height: 1.3; }
+.wrapped-cta { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); background: var(--yellow);
+               color: var(--night); border-radius: 18px; padding: var(--s3) var(--s4); }
+.cta-text { display: grid; min-width: 0; }
+.cta-text span { font-size: 13px; font-weight: 700; }
+.cta-text b { font: 800 16px/1.2 var(--display-font); overflow-wrap: anywhere; }
+.wrapped-cta svg { width: 26px; height: 26px; flex: none; }
+/* the saved image: exactly 9:16, laid out at 405 px (1080 px once captured); the tiles share what's left */
+.wrapped.shot { width: 405px; height: calc(405px * 16 / 9); border-radius: 0; box-shadow: none; }
+.wrapped.shot .type-name { font-size: 36px; }
+.wrapped.shot .wrapped-tiles { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+.wrapped.shot .wtile { min-height: 0; overflow: hidden; }
 .btn:disabled { cursor: default; opacity: .5; }
 .btn.primary:disabled { opacity: 1; cursor: progress; }
 
@@ -236,8 +260,6 @@ ol.rows.years li { grid-template-columns: 48px minmax(0, 1fr) auto; }
 /* Saved images: laid out off-screen at story size (9:16, so 1080 x 1920 at 2.88x). The footer shows only in the image. */
 .offscreen { position: fixed; left: -10000px; top: 0; width: 375px; pointer-events: none; }
 .card.shot { width: 375px; min-height: calc(375px * 16 / 9); flex: none; cursor: default; }
-/* the grain is an SVG filter, which the capture draws as solid black: images go without it */
-.card.shot { background-image: none; }
 .card.shot .screen { overflow: visible; flex: 1 0 auto; }
 .shot, .shot * { animation: none !important; transition: none !important; }
 .save-only { display: none; }

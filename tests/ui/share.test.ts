@@ -55,6 +55,15 @@ describe('saveCardAsPng', () => {
     expect(saved[0].blob.size).toBe(8);
   });
 
+  it('makes the image 1080 px wide whatever width it was laid out at', async () => {
+    const wide = document.createElement('div');
+    Object.defineProperty(wide, 'offsetWidth', { value: 405 });
+    await saveCardAsPng(wide, 'x.png');
+    expect(vi.mocked(toPng).mock.lastCall![1]!.pixelRatio).toBeCloseTo(1080 / 405);
+    await saveCardAsPng(n1, 'y.png'); // not laid out (no width): the card width, 375
+    expect(vi.mocked(toPng).mock.lastCall![1]!.pixelRatio).toBeCloseTo(1080 / 375);
+  });
+
   it('leaves the card as it was when the capture fails', async () => {
     vi.mocked(toPng).mockRejectedValueOnce(new Error('no'));
     await expect(saveCardAsPng(n1, 'x.png')).rejects.toThrow('no');

@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { ExportSource } from '../parse/source';
-import { headline } from '../stats/deck';
 import type { Card } from '../stats/types';
 import { periodLabel, type Period } from '../time';
-import { COLOR } from './cards';
+import { saveCardAsPng } from './saveImage';
 import { canShareFiles, renderAll, shareFiles, zipFiles } from './share';
-import { Shots } from './Shots';
+import { Offscreen, Shots } from './Shots';
 import { Toast, useToast } from './Toast';
+import { Wrapped } from './Wrapped';
 import { Problems, YearChoices } from './Years';
 
 interface Props {
   cards: Card[];
+  username: string;
   period: Period;
   years: number[];
   problems: string[];
@@ -21,12 +22,16 @@ interface Props {
   onLoadAnother(): void;
 }
 
-export function Summary({ cards, period, years, problems, source, onOpen, onPeriod, onLoadAnother }: Props) {
+/** The final page: one card to keep or share, then the ways to go on. */
+export function Summary({ cards, username, period, years, problems, source, onOpen, onPeriod, onLoadAnother }: Props) {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   /** On a phone: the images, made and waiting for the tap that opens the share sheet. */
   const [ready, setReady] = useState<File[] | null>(null);
+  /** The page's own image is being made. */
+  const [snap, setSnap] = useState(false);
   const [toast, showToast] = useToast();
   const label = periodLabel(period);
+  const tag = period.kind === 'all' ? 'all' : String(period.year);
   useEffect(() => setReady(null), [label]);
 
   const failed = () => showToast("The cards couldn't be saved. Try again.");
@@ -49,43 +54,46 @@ export function Summary({ cards, period, years, problems, source, onOpen, onPeri
       .catch(failed);
   };
 
+  const saveSnap = ([node]: HTMLElement[]) => {
+    saveCardAsPng(node, `insta-wrapped-${tag}-summary.png`)
+      .then(() => showToast('Image saved'), () => showToast("The image couldn't be saved. Try again."))
+      .finally(() => setSnap(false));
+  };
+
+  const busy = progress !== null || snap;
   return (
-    <main class="page bg-paper summary">
-      <h1 class="display">{period.kind === 'all' ? 'All time' : `Your ${period.year}`}</h1>
-      <p class="lead">{cards.length ? 'Every card in one place. Tap one to open it again.' : `There's nothing to show for ${label}. Pick another year.`}</p>
+    <main class="page bg-night summary">
+      {cards.length > 0 ? (
+        <Wrapped cards={cards} username={username} period={period} onOpen={onOpen} />
+      ) : (
+        <>
+          <h1 class="display">{period.kind === 'all' ? 'All time' : `Your ${period.year}`}</h1>
+          <p class="lead">There's nothing to show for {label}. Pick another year.</p>
+        </>
+      )}
       {cards.length > 0 && (
-        <ul class="tiles">
-          {cards.map((c, i) => {
-            const h = headline(c);
-            return (
-              <li key={i}>
-                <button type="button" class={`tile-btn bg-${COLOR[c.kind]} ${i % 2 ? 'tilt-r' : 'tilt-l'}`} onClick={() => onOpen(i)}>
-                  <span class="tile-label">{h.label}</span>
-                  <span class="tile-value" dir="ltr">{h.value}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <div class="pick">
+          <button type="button" class="btn primary wide" disabled={busy} onClick={() => setSnap(true)}>Save this image</button>
+          <button type="button" class="btn wide" onClick={() => onOpen(0)}>See all cards again</button>
+          {ready ? (
+            <>
+              <button type="button" class="btn wide" onClick={() => share(ready)}>Share {ready.length} images</button>
+              <button type="button" class="btn wide" onClick={() => zip(ready).catch(failed)}>Download as ZIP</button>
+            </>
+          ) : (
+            <button type="button" class="btn wide" disabled={busy} onClick={() => setProgress({ done: 0, total: cards.length })}>
+              {progress ? `Saving ${progress.done} of ${progress.total}…` : 'Save all cards'}
+            </button>
+          )}
+        </div>
       )}
       <h2 class="label">Switch year</h2>
-      <YearChoices years={years} period={period} onPeriod={onPeriod} disabled={progress !== null} />
+      <YearChoices years={years} period={period} onPeriod={onPeriod} disabled={busy} />
       <Problems files={problems} />
-      <div class="pick">
-        {ready ? (
-          <>
-            <button type="button" class="btn primary wide" onClick={() => share(ready)}>Share {ready.length} images</button>
-            <button type="button" class="btn wide" onClick={() => zip(ready).catch(failed)}>Download as ZIP</button>
-          </>
-        ) : cards.length > 0 && (
-          <button type="button" class="btn primary wide" disabled={progress !== null} onClick={() => setProgress({ done: 0, total: cards.length })}>
-            {progress ? `Saving ${progress.done} of ${progress.total}…` : 'Save all cards'}
-          </button>
-        )}
-        <button type="button" class="btn wide" onClick={onLoadAnother}>Load another export</button>
-      </div>
+      <button type="button" class="btn wide quiet" onClick={onLoadAnother}>Load another export</button>
       <Toast text={toast} />
       {progress && <Shots cards={cards} label={label} source={source} onReady={save} />}
+      {snap && <Offscreen onReady={saveSnap}><Wrapped cards={cards} username={username} period={period} shot /></Offscreen>}
     </main>
   );
 }

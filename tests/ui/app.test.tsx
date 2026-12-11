@@ -115,13 +115,13 @@ describe('summary', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Start' }));
     const cards = Number(screen.getByText(/^1 of \d+$/).textContent!.split(' of ')[1]);
     for (let i = 0; i < cards; i++) fireEvent.click(screen.getByRole('button', { name: /^Next/ }));
-    expect(screen.getByRole('heading', { name: 'Your 2021' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '2021 Wrapped' })).toBeInTheDocument();
     fireEvent.click(screen.getByText('Most-liked account'));
     expect(screen.getByRole('heading', { name: 'Most-liked account' })).toBeInTheDocument();
     expect(screen.getByText(`1 of ${cards}`)).toBeInTheDocument();
     for (let i = 0; i < cards; i++) fireEvent.click(screen.getByRole('button', { name: /^Next/ }));
     fireEvent.click(screen.getByRole('button', { name: 'All time' }));
-    expect(screen.getByRole('heading', { name: 'All time' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'All time Wrapped' })).toBeInTheDocument();
   });
 });
 
@@ -138,8 +138,8 @@ describe('deck memory in the app', () => {
     dropFile(new File(['x'], 'export.zip'));
     fireEvent.click(await screen.findByRole('button', { name: 'Start' }));
     fireEvent.click(screen.getByRole('button', { name: 'Just show me' }));
-    for (let i = 0; i < 30 && !screen.queryByRole('heading', { name: 'Your 2021' }); i++) fireEvent.click(screen.getByRole('button', { name: /^Next/ }));
-    fireEvent.click(screen.getByText('Top 5 people you message'));
+    for (let i = 0; i < 30 && !screen.queryByRole('heading', { name: '2021 Wrapped' }); i++) fireEvent.click(screen.getByRole('button', { name: /^Next/ }));
+    fireEvent.click(screen.getByText('Your #1 person'));
     expect(screen.getByRole('heading', { name: 'Top 5 people you message' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Who do you think is your #1?' })).toBeNull();
   });

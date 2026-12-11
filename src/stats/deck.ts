@@ -87,37 +87,60 @@ export function availableYears(d: ExportData): number[] {
 }
 
 const n = formatNumber;
-const named = (name: string, count: number) => `${iso(name)} · ${n(count)}`;
+const plural = (count: number, one: string, many = `${one}s`) => (count === 1 ? one : many);
 
-/** The label and one value for the summary grid. Names are isolated so numbers next to them stay in place. */
-export function headline(c: Card): { label: string; value: string } {
-  const label = TITLES[c.kind];
-  const value = ((): string => {
-    switch (c.kind) {
-      case 'mostLiked': return named(c.top[0].name, c.top[0].count);
-      case 'topPeople': return c.people[0] ? named(c.people[0].name, c.people[0].sent) : `${n(c.allSent)} sent`;
-      case 'reelBuddies': return named(c.top[0].name, c.top[0].count);
-      case 'replySpeed': return formatDuration(c.yourMedianSec);
-      case 'calls': return `${n(c.count)} call${c.count === 1 ? '' : 's'}`;
-      case 'emoji': return c.topEmoji[0] ? `${c.topEmoji[0].name} · ${n(c.topEmoji[0].count)}` : `${c.topReactions[0].name} · ${n(c.topReactions[0].count)}`;
-      case 'words': return n(c.total);
-      case 'friendship': return `${iso(c.people[0].name)} · ${n(c.people[0].longestStreak)} days`;
-      case 'years': return `${c.years.length} years`;
-      case 'reelPace': {
-        const all = c.reelsLiked + c.reelsSaved + c.reelsSent; // under 0.05 a day rounds to 0: the count says more
-        return c.perDay > 0 ? `${c.perDay} a day` : `${n(all)} reel${all === 1 ? '' : 's'}`;
-      }
-      case 'clock': return hourLabel(c.peakHour);
-      case 'topics': return `#${iso(c.top[0].name)}`;
-      case 'saves': return n(c.total);
-      case 'comments': return n(c.total);
-      case 'notInterested': return n(c.total);
-      case 'stories': return n(c.total);
-      case 'ownMedia': return n(c.stories.length + c.posts.length);
-      case 'follows': return n(c.followed);
-      case 'type': return c.name;
-      case 'roast': return `${c.lines.length} line${c.lines.length === 1 ? '' : 's'}`;
+/** A tile on the final page: what it is, one big value and a short line. */
+export interface Tile { label: string; value: string; sub: string }
+
+/** The final page's tile for a card. Names are isolated so they can't flip the line they sit in. Not for the type or the roast. */
+export function tile(c: Card): Tile | null {
+  const t = (label: string, value: string, sub: string): Tile => ({ label, value, sub });
+  switch (c.kind) {
+    case 'mostLiked': return t(TITLES.mostLiked, `@${iso(c.top[0].name)}`, `${n(c.top[0].count)} ${plural(c.top[0].count, 'like')}`);
+    case 'topPeople': return c.people[0]
+      ? t('Your #1 person', iso(c.people[0].name), `${n(c.people[0].sent)} ${plural(c.people[0].sent, 'message')} from you`)
+      : t('Messages', n(c.allSent), `${plural(c.allSent, 'message')} you sent`);
+    case 'reelPace': {
+      const all = c.reelsLiked + c.reelsSaved + c.reelsSent; // under 0.05 a day rounds to 0: the count says more
+      return c.perDay > 0
+        ? t(TITLES.reelPace, String(c.perDay), `${plural(c.perDay, 'reel')} a day, ${n(all)} in all`)
+        : t(TITLES.reelPace, n(all), `${plural(all, 'reel')} in all`);
     }
-  })();
-  return { label, value };
+    case 'clock': return t(TITLES.clock, hourLabel(c.peakHour), 'your busiest hour');
+    case 'saves': return t(TITLES.saves, n(c.total), `${plural(c.total, 'post')} you kept`);
+    case 'follows': return t(TITLES.follows, n(c.followed), `${plural(c.followed, 'account')} you followed`);
+    case 'comments': return t(TITLES.comments, n(c.total), `${plural(c.total, 'comment')} you left`);
+    case 'calls': return t(TITLES.calls, n(c.count), `${formatDuration(c.totalSec)} in all`);
+    case 'words': return t(TITLES.words, n(c.total), 'in your messages');
+    case 'emoji': {
+      const [top, verb] = c.topEmoji[0] ? [c.topEmoji[0], 'used'] : [c.topReactions[0], 'reacted with'];
+      return t('Your emoji', top.name, `${verb} ${n(top.count)} ${plural(top.count, 'time')}`);
+    }
+    case 'topics': return t('Your top topic', `#${iso(c.top[0].name)}`, 'your top hashtag');
+    case 'stories': return t(TITLES.stories, n(c.total), `${plural(c.total, 'story', 'stories')} you reacted to`);
+    case 'ownMedia': {
+      const all = c.stories.length + c.posts.length;
+      return t(TITLES.ownMedia, n(all), `${plural(all, 'thing')} you shared`);
+    }
+    case 'notInterested': return t(TITLES.notInterested, n(c.total), `${plural(c.total, 'time')} you asked`);
+    case 'replySpeed': return t(TITLES.replySpeed, formatDuration(c.yourMedianSec), 'your usual reply time');
+    case 'reelBuddies': return t('Reel buddy', iso(c.top[0].name), `${n(c.top[0].count)} ${plural(c.top[0].count, 'reel')} traded`);
+    case 'friendship': {
+      const p = c.people[0];
+      return t('Longest streak', `${n(p.longestStreak)} ${plural(p.longestStreak, 'day')}`, `with ${iso(p.name)}`);
+    }
+    case 'years': return t(TITLES.years, `${c.years[0].year}–${c.years[c.years.length - 1].year}`, 'on Instagram');
+    case 'type': case 'roast': return null;
+  }
+}
+
+/** Which cards the final page shows first; the next one fills in for a card a period doesn't have. */
+export const TILE_ORDER: CardKind[] = [
+  'mostLiked', 'topPeople', 'reelPace', 'clock', 'saves', 'follows', 'comments', 'calls', 'words', 'emoji', 'topics',
+  'stories', 'ownMedia', 'notInterested', 'replySpeed', 'reelBuddies', 'friendship', 'years',
+];
+
+/** Up to six tiles in TILE_ORDER, each with its card's place in the deck. */
+export function pickTiles(cards: Card[], max = 6): { index: number; card: Card }[] {
+  return TILE_ORDER.map(kind => cards.findIndex(c => c.kind === kind)).filter(i => i >= 0).slice(0, max).map(index => ({ index, card: cards[index] }));
 }

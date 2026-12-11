@@ -28,11 +28,17 @@ const VIEWS: { [K in CardKind]: (c: Extract<Card, { kind: K }>, ctx: Ctx) => Vie
   topics, saves, comments, notInterested, stories, ownMedia, follows, type, roast,
 };
 
-/** Each kind keeps its colour in every period (docs/look.md). */
-export const COLOR: Record<CardKind, 'blue' | 'pink' | 'paper'> = {
-  mostLiked: 'blue', replySpeed: 'blue', friendship: 'blue', clock: 'blue', comments: 'blue', ownMedia: 'blue', roast: 'blue',
-  topPeople: 'pink', calls: 'pink', words: 'pink', reelPace: 'pink', saves: 'pink', stories: 'pink', type: 'pink',
-  reelBuddies: 'paper', emoji: 'paper', years: 'paper', topics: 'paper', notInterested: 'paper', follows: 'paper',
+/**
+ * Each kind keeps its colour in every period (docs/look.md). The six the final page shows first
+ * (mostLiked, topPeople, reelPace, clock, saves, follows) each have a different one.
+ */
+export const COLOR: Record<CardKind, 'red' | 'yellow' | 'sky' | 'violet' | 'peach' | 'cream'> = {
+  mostLiked: 'red', comments: 'red', calls: 'red', roast: 'red',
+  topPeople: 'yellow', words: 'yellow', years: 'yellow',
+  reelPace: 'sky', reelBuddies: 'sky', stories: 'sky',
+  clock: 'violet', replySpeed: 'violet', type: 'violet', notInterested: 'violet',
+  saves: 'peach', emoji: 'peach', topics: 'peach', friendship: 'peach',
+  follows: 'cream', ownMedia: 'cream',
 };
 
 export interface CardViewProps {

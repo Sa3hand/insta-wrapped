@@ -32,7 +32,7 @@ export function CountUp({ value }: { value: number }) {
 }
 
 const PIECES = 12;
-const COLORS = ['var(--pink)', 'var(--blue)', 'var(--hl)', 'var(--white)'];
+const COLORS = ['var(--red)', 'var(--sky)', 'var(--yellow)', 'var(--white)'];
 
 /** Paper confetti from the middle of the card, once. Removed when the last piece lands. */
 export function Burst({ onEnd }: { onEnd(): void }) {

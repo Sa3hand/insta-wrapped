@@ -1,3 +1,4 @@
+import { COLOR } from './cards';
 import { useRef, useState } from 'preact/hooks';
 import { TITLES } from '../stats/deck';
 
@@ -40,7 +41,7 @@ function SampleCard() {
   const rows: [number, string, string][] = [[2, 'Rêbaz', '940'], [3, 'شادی', '611'], [4, 'aram.k', '402']];
   return (
     <div class="sample-wrap">
-      <div class="sample bg-pink" aria-hidden="true">
+      <div class={`sample bg-${COLOR.topPeople}`} aria-hidden="true">
         <div class="progress">{Array.from({ length: 19 }, (_, i) => <i key={i} class={i < 2 ? 'done' : ''} />)}</div>
         <div class="screen">
           <div class="topline"><span class="tag">2025</span><span class="num">2 of 19</span></div>
@@ -83,7 +84,7 @@ export function StartScreen({ mouse, error, onZip, onFolder, onNotZip }: Props) 
 
   if (!mouse) {
     return (
-      <main class="page bg-paper">
+      <main class="page bg-night">
         <Intro />
         {alert}
         <Steps />
@@ -98,7 +99,7 @@ export function StartScreen({ mouse, error, onZip, onFolder, onNotZip }: Props) 
 
   return (
     <main
-      class="start-desk bg-paper"
+      class="start-desk bg-night"
       onDragOver={e => { e.preventDefault(); setOver(true); }}
       onDragLeave={() => setOver(false)}
       onDrop={e => { e.preventDefault(); setOver(false); take([...(e.dataTransfer?.files ?? [])]); }}

@@ -1,6 +1,6 @@
 export function LoadingScreen({ done, total, mouse }: { done: number; total: number; mouse: boolean }) {
   return (
-    <main class="page bg-paper" aria-busy="true">
+    <main class="page bg-night" aria-busy="true">
       <span class="tag">Insta Wrapped</span>
       <h1 class="display">Reading your export</h1>
       <div

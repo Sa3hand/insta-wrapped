@@ -13,7 +13,7 @@ interface Props {
 
 export function PeriodPicker({ username, years, period, problems, onPeriod, onStart, onLoadAnother }: Props) {
   return (
-    <main class="page bg-paper">
+    <main class="page bg-night">
       {username && <span class="tag" dir="auto">@{username}</span>}
       <h1 class="display">Pick a year</h1>
       <p class="lead">Each year gets its own cards. All time puts everything together.</p>

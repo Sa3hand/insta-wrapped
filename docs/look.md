@@ -1,51 +1,57 @@
 # The look
 
 Chosen with the owner on 2026-12-10: **B, Sticker zine**, with font pairing **3, Loud**.
-Reference mockup: `docs/mockups/chosen.html` (phones at 375 × 812, desktop at 1280 × 720).
-Task 11 copies these values into `src/ui/theme.css`. Anything not written here follows the mockup.
+Recoloured with the owner on 2026-12-11: six bright colours on night, and a final page modelled on one shareable card
+(the owner found the paper, pink and blue "soulless" and the old summary grid too busy).
+Reference mockup for type and layout: `docs/mockups/chosen.html`. Colours: this file wins.
 
 ## Idea
 
-Each card is one full colour. The big name or number leads, white taped stickers hold the details,
-and ink pills are the only buttons. One highlighter mark per screen points at the thing to notice.
+Each card is one full bright colour on a night background. The big name or number leads, white stickers hold the
+details, and pills are the only buttons. One highlighter mark per screen points at the thing to notice.
+The final page is one dark card: handle, period pill, your type as the headline, six tiles, the site's address.
 
 ## Colour
 
 | Token | Hex | Use |
 |---|---|---|
-| `--paper` | `#DCDFE2` | start screen, picker, summary, paper cards |
-| `--ink` | `#000000` | text on paper, pink and white; primary button |
-| `--ink-2` | `#3D4247` | secondary text on paper and white (7.59:1 on paper) |
-| `--white` | `#FFFFFF` | stickers; text on blue |
-| `--pink` | `#FF3E8A` | pink cards (ink text only: white on pink is 3.33:1) |
-| `--blue` | `#2E47FF` | blue cards (white text 6.07:1) |
-| `--hl` | `#F2FF5C` | highlighter mark and the peak bar |
-| `--bar` | `#B4BEFF` | chart bars on blue |
+| `--night` | `#120F1F` | page background; the final page's card |
+| `--cream` | `#FFF6E3` | text on night (about 17:1); cream cards |
+| `--cream-2` | `#CBC4DC` | secondary text on night |
+| `--ink` | `#120F1F` | text on the light colours and on white stickers |
+| `--ink-2` | `#4A4458` | secondary text on the light colours and stickers |
+| `--white` | `#FFFFFF` | stickers; text on violet (about 5.6:1) |
+| `--red` | `#FF4D6D` | red cards (ink text, about 5.8:1) |
+| `--yellow` | `#F4F14A` | yellow cards; the highlighter; the primary button and pill on night |
+| `--sky` | `#38C8F5` | sky cards |
+| `--violet` | `#7C3AED` | violet cards (white text) |
+| `--peach` | `#FFC4A8` | peach cards |
 
-- Plan names: `--bg` = paper, `--surface` = white, `--text` = ink, `--muted` = ink-2, `--accent` = pink, `--accent-2` = blue.
-- Every card background gets a faint noise texture (the SVG `--noise` in the mockup, alpha 0.07).
-- Each background class sets `--fg`, `--fg-2` and `--track` (the progress bar track):
-  paper `#000 / #3D4247 / rgba(0,0,0,.18)`, pink `#000 / #000 / rgba(0,0,0,.2)`, blue `#fff / #fff / rgba(255,255,255,.3)`.
-- Primary button: ink fill, white text. On blue it's paper fill, ink text (4.53:1). Secondary button: 2px `--fg` border.
+- No grain: flat colours only.
+- Each background class sets `--fg`, `--fg-2`, `--on-fg` (the colour of text on a filled `--fg`, i.e. the background
+  itself), `--track` (progress bar), `--bar` (chart bars) and, on yellow, `--hl` (white instead of yellow).
+- Primary button: `--fg` fill with `--on-fg` text; on night it's yellow with night text. Secondary: 2px `--fg` border.
 - Shadow, the only one: `0 1px 2px rgba(0,0,0,.06), 0 6px 16px rgba(0,0,0,.07)`. No hard drop shadows.
 
 ### Card colours
 
-Fixed by kind, so a card looks the same in every period. Neighbours differ even when "Your years" is skipped.
+Fixed by kind, so a card looks the same in every period. The six the final page shows first each have their own.
 
-| Blue | Pink | Paper |
-|---|---|---|
-| mostLiked, replySpeed, friendship, clock, comments, ownMedia, roast | topPeople, calls, words, reelPace, saves, stories, type | reelBuddies, emoji, years, topics, notInterested, follows |
+| Red | Yellow | Sky | Violet | Peach | Cream |
+|---|---|---|---|---|---|
+| mostLiked, comments, calls, roast | topPeople, words, years | reelPace, reelBuddies, stories | clock, replySpeed, type, notInterested | saves, emoji, topics, friendship | follows, ownMedia |
 
 ### Charts
 
-`Bars` appears only on clock (blue) and reel pace (pink). One series, the peak highlighted and labelled directly,
-plus a screen-reader sentence describing the chart.
-- On blue: bars `#B4BEFF`, peak `#F2FF5C`.
-- On pink: bars `#000000`, peak `#FFFFFF`.
+`Bars` appears on clock (violet) and reel pace (sky). One series, the peak in the highlighter and labelled directly,
+plus a screen-reader sentence describing the chart. Bars: night at 30% on light colours, white at 40% on violet.
 
-Both pairs pass the dataviz validator's CVD, normal-vision and contrast checks. The lightness-band and chroma checks
-are for categorical palettes, not one series with one highlight.
+### Final page
+
+One card, also saved as one 1080 x 1920 image (laid out at 405 x 720): `@username` and a yellow "2025 Wrapped" pill,
+"Your Instagram type" in yellow over the type name and its line, six tiles in a 2 x 2 x 2 grid (label, big value,
+short line; names drop to a smaller, unexpanded size), and a yellow bar with the site's address. Tiles open their card.
+Below the card: Save this image, See all cards again, Save all cards, Switch year, Load another export.
 
 ## Type
 
@@ -96,12 +102,12 @@ Spacing tokens: 4, 8, 12, 16, 24, 32, 48, 64.
 - A list is one sticker with hairline rows (`rgba(0,0,0,.1)`), each row at least 56 px.
 - The note sticker (fun fact) uses the note font, has a small pointer at the top left, and sits at the bottom of the card.
 - The year-on-year sticker is a small untaped chip (14 px) under the hero line.
-- The period tag is a black label rotated -2deg (white on blue cards).
+- The period tag is a label in the card's text colour, rotated -2deg.
 
 **Start**
 - Phone: tag, h1, lead, the steps sticker, then the button and trust line at the bottom.
 - Desktop (pointer: fine): two columns. On the left, the headline, lead and drop zone (2 px dashed ink). On the right,
-  a sample pink card with made-up names, rotated 2deg, captioned "A sample card with made-up names".
+  a sample yellow card with made-up names, rotated 2deg, captioned "A sample card with made-up names".
 
 **Guess game** (on the topPeople card before reveal)
 - The heading "Who do you think is your #1?" is set as display at 32 px.
@@ -118,7 +124,7 @@ and the left 1/3 goes back, but taps on buttons and links don't count.
 |---|---|
 | Count-up (a) | The hero number counts from 0 over 700 ms with `cubic-bezier(.2,.8,.2,1)`, once per card open. |
 | Stickers (b) | Each sticker drops in from `translateY(-8px) rotate(var(--tilt) ± 3deg)` to its resting tilt over 320 ms, 80 ms apart, same easing. Then the highlighter mark sweeps from `scaleX(0)` to `scaleX(1)` (origin left) over 300 ms. |
-| Confetti (d) | Only the first time the type card opens: about 12 paper shapes in pink, blue, `--hl` and white. They burst from the hero, then fall and fade over 900 ms. The `.burst` element is removed when it ends. |
+| Confetti (d) | Only the first time the type card opens: about 12 paper shapes in red, sky, yellow and white. They burst from the hero, then fall and fade over 900 ms. The `.burst` element is removed when it ends. |
 | Card change | The next card slides in 24 px from the direction of travel with an opacity fade, 220 ms. Going back reverses it. |
 
 Under `prefers-reduced-motion: reduce`, nothing moves. Numbers show their final value, stickers sit at rest, and there is

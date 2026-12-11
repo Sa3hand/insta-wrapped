@@ -32,7 +32,7 @@ export async function settle(node: HTMLElement, timeoutMs = 4000): Promise<void>
  * The page may not fetch (connect-src 'none'), so blob: pictures are drawn onto a canvas first,
  * cropped like object-fit: cover, and swapped in as data: URLs. The node is a throwaway copy.
  */
-function inlineMedia(node: HTMLElement): void {
+function inlineMedia(node: HTMLElement, ratio: number): void {
   for (const m of Array.from(node.querySelectorAll<HTMLImageElement | HTMLVideoElement>('img, video'))) {
     const isImg = m instanceof HTMLImageElement;
     const nw = isImg ? m.naturalWidth : (m as HTMLVideoElement).videoWidth;
@@ -40,7 +40,7 @@ function inlineMedia(node: HTMLElement): void {
     const w = m.clientWidth, h = m.clientHeight;
     if (!nw || !nh || !w || !h) continue;
     const c = document.createElement('canvas');
-    c.width = Math.round(w * PIXEL_RATIO); c.height = Math.round(h * PIXEL_RATIO);
+    c.width = Math.round(w * ratio); c.height = Math.round(h * ratio);
     const ctx = c.getContext('2d');
     if (!ctx) continue;
     const s = Math.max(c.width / nw, c.height / nh);
@@ -58,12 +58,13 @@ function dataUrlToBlob(url: string): Blob {
   return new Blob([Uint8Array.from(atob(b64), ch => ch.charCodeAt(0))], { type: 'image/png' });
 }
 
-/** The node as a PNG. It wears the class "saving" while captured, which shows its footer. */
+/** The node as a PNG, 1080 px wide whatever width it was laid out at. It wears the class "saving" while captured, which shows its footer. */
 export async function renderPng(node: HTMLElement): Promise<Blob> {
+  const ratio = node.offsetWidth ? 1080 / node.offsetWidth : PIXEL_RATIO;
   node.classList.add('saving');
   try {
-    inlineMedia(node);
-    return dataUrlToBlob(await toPng(node, { pixelRatio: PIXEL_RATIO, fontEmbedCSS: fontCss() }));
+    inlineMedia(node, ratio);
+    return dataUrlToBlob(await toPng(node, { pixelRatio: ratio, fontEmbedCSS: fontCss() }));
   } finally {
     node.classList.remove('saving');
   }

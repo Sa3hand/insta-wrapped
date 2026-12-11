@@ -96,6 +96,7 @@ export function App() {
       <Summary
         key={key}
         cards={cards}
+        username={s.data.username}
         period={s.period}
         years={availableYears(s.data)}
         problems={s.data.problems}
@@ -124,7 +125,7 @@ export function App() {
 export function SafeApp() {
   return (
     <Recover fallback={
-      <main class="page bg-paper">
+      <main class="page bg-night">
         <h1 class="display">Something went wrong</h1>
         <p class="lead">Part of this export couldn't be shown. Start over and choose your export again.</p>
         <div class="pick"><button type="button" class="btn primary wide" onClick={() => location.reload()}>Start over</button></div>

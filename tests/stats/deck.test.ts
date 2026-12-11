@@ -1,5 +1,6 @@
-import { availableYears, buildDeck, headline, mainCount, yearDelta } from '../../src/stats/deck';
+import { availableYears, buildDeck, mainCount, pickTiles, tile, yearDelta } from '../../src/stats/deck';
 import { local, makeData, msg, post } from '../fixtures/data';
+import type { Card } from '../../src/stats/types';
 
 const iso = (s: string) => `⁨${s}⁩`;
 const like = (y: number, i: number) => post(local(y, 3, 1 + i, 20), `https://www.instagram.com/p/${y}${i}/`, 'a');
@@ -59,18 +60,35 @@ describe('availableYears', () => {
   });
 });
 
-describe('headline', () => {
-  it('gives each card a label and one value', () => {
-    expect(headline({ kind: 'mostLiked', top: [{ name: 'a', count: 12345 }], total: 12345 }))
-      .toEqual({ label: 'Most-liked account', value: `${iso('a')} · 12,345` });
-    expect(headline({ kind: 'replySpeed', yourMedianSec: 240 })).toEqual({ label: 'Reply speed', value: '4 min' });
-    expect(headline({ kind: 'clock', hours: [], peakHour: 20, quietHour: 4 })).toEqual({ label: 'Your Instagram clock', value: '8 pm' });
-    expect(headline({ kind: 'type', name: 'The Collector', line: '' })).toEqual({ label: 'Your Instagram type', value: 'The Collector' });
-    const pace = { kind: 'reelPace' as const, reelsLiked: 3, reelsSaved: 1, reelsSent: 0, busiestDay: { day: '', count: 0 }, busiestMonth: { month: '', count: 0 } };
-    expect(headline({ ...pace, perDay: 1.5 })).toEqual({ label: 'Reel pace', value: '1.5 a day' });
-    expect(headline({ ...pace, perDay: 0 })).toEqual({ label: 'Reel pace', value: '4 reels' }); // never "0 a day"
-    expect(headline({ ...pace, reelsLiked: 1, reelsSaved: 0, perDay: 0 })).toEqual({ label: 'Reel pace', value: '1 reel' });
-    expect(headline({ kind: 'notInterested', total: 4321 })).toEqual({ label: '"Show me less"', value: '4,321' });
+describe('summary tiles', () => {
+  const pace = { kind: 'reelPace' as const, reelsLiked: 3, reelsSaved: 1, reelsSent: 0, busiestDay: { day: '', count: 0 }, busiestMonth: { month: '', count: 0 } };
+
+  it('gives each card a label, one big value and a short line', () => {
+    expect(tile({ kind: 'mostLiked', top: [{ name: 'a', count: 12345 }], total: 12345 }))
+      .toEqual({ label: 'Most-liked account', value: `@${iso('a')}`, sub: '12,345 likes' });
+    expect(tile({ kind: 'topPeople', people: [{ threadId: 't', name: 'هێڤی', sent: 1284, total: 3000 }], groups: [], allSent: 2000 }))
+      .toEqual({ label: 'Your #1 person', value: iso('هێڤی'), sub: '1,284 messages from you' });
+    expect(tile({ ...pace, perDay: 2.4 })).toEqual({ label: 'Reel pace', value: '2.4', sub: 'reels a day, 4 in all' });
+    expect(tile({ kind: 'clock', hours: [], peakHour: 20, quietHour: 4 })).toEqual({ label: 'Your Instagram clock', value: '8 pm', sub: 'your busiest hour' });
+    expect(tile({ kind: 'saves', total: 1, topAccounts: [] })).toEqual({ label: 'Saves', value: '1', sub: 'post you kept' });
+    expect(tile({ kind: 'follows', followed: 14, newFollowers: 3 })).toEqual({ label: 'Follows', value: '14', sub: 'accounts you followed' });
+    expect(tile({ kind: 'notInterested', total: 4321 })).toEqual({ label: '"Show me less"', value: '4,321', sub: 'times you asked' });
+    expect(tile({ kind: 'type', name: 'The Collector', line: '' })).toBeNull(); // the type is the page's headline
+    expect(tile({ kind: 'roast', lines: ['x'] })).toBeNull();
+  });
+
+  it('shows the reel count, never "0 a day"', () => {
+    expect(tile({ ...pace, perDay: 0 })).toEqual({ label: 'Reel pace', value: '4', sub: 'reels in all' });
+    expect(tile({ ...pace, reelsLiked: 1, reelsSaved: 0, perDay: 0 })).toEqual({ label: 'Reel pace', value: '1', sub: 'reel in all' });
+    expect(tile({ ...pace, perDay: 1 })!.sub).toBe('reel a day, 4 in all');
+  });
+
+  it('picks six in a fixed order, the next one filling a missing one, never the type or the roast', () => {
+    const d = (kind: string) => ({ kind }) as Card;
+    const cards = [d('words'), d('type'), d('comments'), d('follows'), d('saves'), d('clock'), d('roast'), d('calls'), d('mostLiked'), d('years')];
+    const kinds = pickTiles(cards).map(t => cards[t.index].kind);
+    expect(kinds).toEqual(['mostLiked', 'clock', 'saves', 'follows', 'comments', 'calls']);
+    expect(pickTiles([d('type'), d('roast')])).toEqual([]);
   });
 });
 

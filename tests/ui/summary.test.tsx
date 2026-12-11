@@ -1,17 +1,18 @@
 import { fireEvent, render, screen } from '@testing-library/preact';
-import { headline } from '../../src/stats/deck';
 import type { Card } from '../../src/stats/types';
-import { download, renderPng } from '../../src/ui/saveImage';
+import { download, renderPng, saveCardAsPng } from '../../src/ui/saveImage';
 import { Summary } from '../../src/ui/Summary';
 
 vi.mock('../../src/ui/saveImage', async importOriginal => ({
   ...(await importOriginal<typeof import('../../src/ui/saveImage')>()),
   renderPng: vi.fn(async () => new Blob(['png'], { type: 'image/png' })),
   download: vi.fn(),
+  saveCardAsPng: vi.fn(async () => {}),
 }));
 
 const mostLiked: Card = { kind: 'mostLiked', top: [{ name: 'هێڤی', count: 73 }, { name: 'Rêbaz', count: 40 }], total: 200 };
 const roast: Card = { kind: 'roast', lines: ['A quiet one.'] };
+const type: Card = { kind: 'type', name: 'The Collector', line: 'You keep everything.' };
 const cards = [mostLiked, roast];
 const nothing = () => {};
 const share = vi.fn(async (_d: ShareData) => {});
@@ -24,39 +25,57 @@ function device({ mouse, canShare }: { mouse: boolean; canShare: boolean }) {
 const zips = () => vi.mocked(download).mock.calls.map(c => c[1]);
 beforeEach(() => {
   vi.mocked(renderPng).mockReset().mockImplementation(async () => new Blob(['png'], { type: 'image/png' }));
-  vi.mocked(download).mockClear(); share.mockReset();
+  vi.mocked(download).mockClear(); vi.mocked(saveCardAsPng).mockClear(); share.mockReset();
   device({ mouse: true, canShare: false });
 });
-const show = () => render(<Summary cards={cards} period={{ kind: 'all' }} years={[2020]} problems={[]} onOpen={nothing} onPeriod={nothing} onLoadAnother={nothing} />);
+const show = () => render(<Summary cards={cards} username="made.up" period={{ kind: 'all' }} years={[2020]} problems={[]} onOpen={nothing} onPeriod={nothing} onLoadAnother={nothing} />);
 
 describe('Summary', () => {
-  it('shows every card, opens one again, switches year and offers to save them all', () => {
+  it('shows your handle, the period, your type and a tile per card, and opens a card from its tile', () => {
+    const open = vi.fn();
+    render(<Summary cards={[mostLiked, type, roast]} username="made.up" period={{ kind: 'year', year: 2021 }} years={[2020, 2021]} problems={[]} onOpen={open} onPeriod={nothing} onLoadAnother={nothing} />);
+    expect(screen.getByRole('heading', { level: 1, name: '2021 Wrapped' })).toBeInTheDocument();
+    expect(screen.getByText('@made.up')).toBeInTheDocument();
+    expect(screen.getByText('Your Instagram type')).toBeInTheDocument();
+    expect(screen.getByText('The Collector')).toBeInTheDocument();
+    expect(screen.getByText('You keep everything.')).toBeInTheDocument();
+    expect(screen.getByText('Made with Insta Wrapped')).toBeInTheDocument();
+    const t = screen.getByRole('button', { name: /^Most-liked account/ });
+    expect(t).toHaveTextContent('73 likes');
+    fireEvent.click(t);
+    expect(open).toHaveBeenCalledWith(0);
+    expect(screen.queryByText('Roast')).toBeNull(); // the roast and the type get no tile
+  });
+
+  it('names All time, opens the whole deck again, switches year and loads another export', () => {
     const open = vi.fn(), setP = vi.fn(), again = vi.fn();
-    render(<Summary cards={cards} period={{ kind: 'all' }} years={[2020, 2021]} problems={['saved_posts.json']} onOpen={open} onPeriod={setP} onLoadAnother={again} />);
-    expect(screen.getByText('Most-liked account')).toBeInTheDocument();
+    render(<Summary cards={cards} username="made.up" period={{ kind: 'all' }} years={[2020, 2021]} problems={['saved_posts.json']} onOpen={open} onPeriod={setP} onLoadAnother={again} />);
+    expect(screen.getByRole('heading', { level: 1, name: 'All time Wrapped' })).toBeInTheDocument();
     expect(screen.getByText("Some files couldn't be read: saved_posts.json")).toBeInTheDocument();
-    fireEvent.click(screen.getByText('Roast'));
-    expect(open).toHaveBeenCalledWith(1);
+    fireEvent.click(screen.getByRole('button', { name: 'See all cards again' }));
+    expect(open).toHaveBeenCalledWith(0);
     fireEvent.click(screen.getByRole('button', { name: '2020' }));
     expect(setP).toHaveBeenCalledWith({ kind: 'year', year: 2020 });
-    expect(screen.getByRole('button', { name: 'Save all cards' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Load another export' }));
     expect(again).toHaveBeenCalledOnce();
   });
 
-  it("shows each card's headline and marks the period on screen", () => {
-    render(<Summary cards={cards} period={{ kind: 'year', year: 2021 }} years={[2020, 2021]} problems={[]} onOpen={nothing} onPeriod={nothing} onLoadAnother={nothing} />);
-    expect(screen.getByRole('heading', { name: 'Your 2021' })).toBeInTheDocument();
-    // the value reads left to right; the name inside it is already isolated, so an Arabic-script name can't flip it
-    expect(screen.getByText(headline(mostLiked).value)).toHaveAttribute('dir', 'ltr');
-    expect(screen.getByText('1 line')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '2021', pressed: true })).toBeInTheDocument();
-    expect(screen.queryByText(/Some files couldn't be read/)).toBeNull();
+  it('saves the page as one image', async () => {
+    render(<Summary cards={[mostLiked, type, roast]} username="made.up" period={{ kind: 'year', year: 2021 }} years={[2021]} problems={[]} onOpen={nothing} onPeriod={nothing} onLoadAnother={nothing} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Save this image' }));
+    expect(await screen.findByText('Image saved')).toBeInTheDocument();
+    const [node, name] = vi.mocked(saveCardAsPng).mock.calls[0];
+    expect(name).toBe('insta-wrapped-2021-summary.png');
+    expect(node).toHaveTextContent('@made.up');
+    expect(node).toHaveTextContent('The Collector');
+    expect(node).toHaveTextContent('Most-liked account');
+    expect(document.querySelector('.offscreen')).toBeNull();
   });
 
   it('says so when a period has no cards', () => {
-    render(<Summary cards={[]} period={{ kind: 'year', year: 2020 }} years={[2020, 2021]} problems={[]} onOpen={nothing} onPeriod={nothing} onLoadAnother={nothing} />);
+    render(<Summary cards={[]} username="made.up" period={{ kind: 'year', year: 2020 }} years={[2020, 2021]} problems={[]} onOpen={nothing} onPeriod={nothing} onLoadAnother={nothing} />);
     expect(screen.getByText("There's nothing to show for 2020. Pick another year.")).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save this image' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Save all cards' })).toBeNull();
   });
 
