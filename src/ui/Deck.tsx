@@ -13,7 +13,7 @@ import { Burst, reducedMotion } from './motion';
 import { saveCardAsPng } from './saveImage';
 import { cardFileName } from './share';
 import { Shots } from './Shots';
-import { play, vibrate, type Sound } from './sound';
+import { play, startSuspense, vibrate, type Sound } from './sound';
 import { SoundToggle } from './SoundToggle';
 import { Toast, useToast } from './Toast';
 
@@ -39,7 +39,7 @@ const CARD_MS = 8000;
 
 /** The sound a card makes when it opens; the rest open with the tap that moved to them. */
 const OPEN_SOUND: Partial<Record<Card['kind'], Sound>> = {
-  mostLiked: 'heartbeat', topPeople: 'bubble', reelBuddies: 'bubble', replySpeed: 'bubble', words: 'typing', calls: 'buzz',
+  mostLiked: 'heartbeat', reelBuddies: 'bubble', replySpeed: 'bubble', words: 'typing', calls: 'buzz',
   saves: 'paper', type: 'paper',
 };
 
@@ -125,6 +125,7 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
   }, [index]);
   const choices = card.kind === 'topPeople' ? guessChoices(card.people.map(p => p.name), seed) : null;
   const revealed = !choices || results.has(index);
+  useEffect(() => (revealed ? undefined : startSuspense()), [index, revealed]); // ticks while you choose
 
   // The card comes in piece by piece: title, hero, then each sticker; the "Wrapped says" bubble last.
   useLayoutEffect(() => {
@@ -148,8 +149,9 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
     const line = choice === null ? '' : choice === top ? 'You knew it.' : `It's ${top}.`;
     mem.results.set(index, line);
     setResults(new Map(results).set(index, line));
-    play('pop');
-    vibrate(40);
+    if (choice === null) play('pop');
+    else if (choice === top) { play('right'); vibrate(40); }
+    else { play('wrong'); vibrate([40, 60, 40]); }
   };
 
   const onControl = (e: Event) => e.target instanceof Element && !!e.target.closest(CONTROLS);

@@ -4,7 +4,7 @@ import { signal } from '@preact/signals';
  * Sound effects, made by the page itself with Web Audio: no files, nothing fetched, no music (no
  * melodies or instruments). On from the start (audio begins with the first tap); nothing is remembered between visits.
  */
-export type Sound = 'tap' | 'whoosh' | 'tick' | 'thump' | 'pop' | 'shutter' | 'heartbeat' | 'bubble' | 'typing' | 'buzz' | 'paper';
+export type Sound = 'tap' | 'whoosh' | 'tick' | 'thump' | 'pop' | 'shutter' | 'heartbeat' | 'bubble' | 'typing' | 'buzz' | 'paper' | 'right' | 'wrong';
 
 export const soundOn = signal(true);
 
@@ -146,10 +146,32 @@ export function play(sound: Sound): void {
       break;
     }
     case 'buzz': buzz(c, t); break;
+    case 'right': knock(c, t, 0.08, 500, 1300, 0.35); knock(c, t + 0.09, 0.12, 700, 1800, 0.3); break; // bright, rising
+    case 'wrong': knock(c, t, 0.32, 260, 70, 0.6); noise(c, t, 0.12, 'lowpass', 500, 1, 0.15); break; // low, falling "bonk"
     case 'paper':
       for (let i = 0; i < 6; i++) noise(c, t + i * 0.07 + Math.random() * 0.03, 0.09, 'bandpass', 2500 + Math.random() * 2000, 0.8, 0.1);
       break;
   }
+}
+
+/**
+ * Suspense while the guess waits: a soft tick-tock that slowly speeds up. Returns the function that
+ * stops it. Does nothing while sound is off (and stays silent if it's turned on mid-way).
+ */
+export function startSuspense(): () => void {
+  let gap = 700, live = true, tock = false;
+  const step = () => {
+    if (!live) return;
+    if (soundOn.value) {
+      const c = audio();
+      if (c) noise(c, c.currentTime + 0.01, 0.03, 'bandpass', tock ? 1400 : 2100, 3, 0.22);
+    }
+    tock = !tock;
+    gap = Math.max(320, gap * 0.95);
+    timer = setTimeout(step, gap);
+  };
+  let timer = setTimeout(step, 400);
+  return () => { live = false; clearTimeout(timer); };
 }
 
 /** A short buzz on phones that can (Android); it follows the same on/off as sound. */
