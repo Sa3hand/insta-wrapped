@@ -31,9 +31,15 @@ describe('buildDeck', () => {
     });
     expect(buildDeck(d, { kind: 'all' }).map(c => c.kind)).toEqual([
       'mostLiked', 'topPeople', 'reelBuddies', 'replySpeed', 'calls', 'emoji', 'words', 'friendship', 'years', 'reelPace', 'clock',
-      'topics', 'saves', 'comments', 'notInterested', 'stories', 'ownMedia', 'follows', 'type', 'roast',
+      'topics', 'saves', 'comments', 'stories', 'ownMedia', 'follows', 'type', 'roast',
     ]);
+    // "show me less" rides on the follows card
+    expect(buildDeck(d, { kind: 'all' }).find(c => c.kind === 'follows')).toMatchObject({ showLess: 1 });
     expect(buildDeck(d, { kind: 'year', year: 2021 }).map(c => c.kind)).not.toContain('years');
+  });
+  it('keeps "show me less" as its own card when there are no follows', () => {
+    const d = makeData({ notInterested: [local(2021, 1, 4)] });
+    expect(buildDeck(d, { kind: 'all' }).map(c => c.kind)).toContain('notInterested');
   });
   it('adds a year-on-year note in year views only', () => {
     const d2 = makeData({ likes: [like(2020, 0), like(2020, 1), like(2021, 0), like(2021, 1), like(2021, 2)] });

@@ -124,13 +124,13 @@ describe('Deck', () => {
       ] }],
     });
     const cards = buildDeck(d, { kind: 'all' });
-    expect(cards).toHaveLength(20);
+    expect(cards).toHaveLength(19); // "show me less" rides on the follows card;
     render(<Deck cards={cards} startIndex={0} seed={0} onDone={() => {}} onBack={() => {}} />);
     for (const [i, c] of cards.entries()) {
       const skip = screen.queryByRole('button', { name: 'Just show me' });
       if (skip) fireEvent.click(skip);
       expect(heading(TITLES[c.kind])).toBeInTheDocument();
-      expect(screen.getByText(`${i + 1} of 20`)).toBeInTheDocument();
+      expect(screen.getByText(`${i + 1} of 19`)).toBeInTheDocument();
       key('ArrowRight');
     }
   });
@@ -449,5 +449,19 @@ describe('review fixes', () => {
     const { container } = render(<Deck cards={[liked, saves]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
     fireEvent.scroll(container.querySelector('.screen')!);
     expect(container.querySelector('.card')).toHaveClass('paused');
+  });
+});
+
+describe('roast names and the merged follows card', () => {
+  it('puts each name in its own chip so it never runs into the text', () => {
+    const { container } = render(<Deck cards={[{ kind: 'roast', lines: ['5,000 messages with ⁨هێڤی⁩. At this point just move in together.'] }]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    const who = container.querySelector('.roast-line .who')!;
+    expect(who).toHaveTextContent('هێڤی');
+    expect(who).toHaveAttribute('dir', 'auto');
+    expect(container.querySelector('.roast-line')).toHaveTextContent('5,000 messages with هێڤی. At this point just move in together.');
+  });
+  it('shows "show me less" on the follows card', () => {
+    render(<Deck cards={[{ kind: 'follows', followed: 14, newFollowers: 3, showLess: 1016 } as Card]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    expect(screen.getByText(/"show me less"/)).toHaveTextContent('1,016');
   });
 });

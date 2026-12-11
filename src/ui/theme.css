@@ -442,3 +442,9 @@ li[data-state="now"] .dot::after { content: ''; width: 12px; height: 12px; borde
   .summary .wrapped:not(.shot), .paused .progress i.now { animation: none; }
   .card.holding { scale: 1; }
 }
+
+/* Roast: each name on its own highlighted chip, so tall or right-to-left names never run into the line. */
+.roast-line { line-height: 1.45; }
+.roast-line .who { display: inline-block; max-width: 100%; overflow-wrap: anywhere; vertical-align: baseline; line-height: 1.25;
+                   padding: 1px 8px; margin: 2px 0; border-radius: 6px; background: var(--hl); color: var(--ink); unicode-bidi: isolate; }
+.roast-line .nb { white-space: nowrap; }

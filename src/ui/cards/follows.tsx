@@ -19,6 +19,7 @@ export function view(c: FollowsCard): View {
           c.firstFollowed && [allTime ? 'First account you followed' : 'First follow this year',
             <><Name>{`@${c.firstFollowed.username}`}</Name>, {formatDay(c.firstFollowed.day)}</>],
         ]} />
+        {c.showLess ? <p class="sticker no-tape chip tilt-l">You also told Instagram "show me less" <b>{n(c.showLess)}</b> {s(c.showLess, 'time')}.</p> : null}
         {back.length > 0 && (
           <p class="sticker no-tape chip tilt-r">
             {n(back.length)} {s(back.length, 'account')} you follow {back.length === 1 ? "doesn't" : "don't"} follow you back:{' '}

@@ -13,7 +13,7 @@ import { Burst, reducedMotion } from './motion';
 import { saveCardAsPng } from './saveImage';
 import { cardFileName } from './share';
 import { Shots } from './Shots';
-import { play, startSuspense, vibrate, type Sound } from './sound';
+import { play, playClock, startSuspense, vibrate, type Sound } from './sound';
 import { SoundToggle } from './SoundToggle';
 import { Toast, useToast } from './Toast';
 
@@ -37,11 +37,33 @@ export interface DeckProps {
 /** Each card is on screen this long before moving on by itself. */
 const CARD_MS = 8000;
 
-/** The sound a card makes when it opens; the rest open with the tap that moved to them. */
-const OPEN_SOUND: Partial<Record<Card['kind'], Sound>> = {
-  mostLiked: 'heartbeat', reelBuddies: 'bubble', replySpeed: 'bubble', words: 'typing', calls: 'buzz',
-  saves: 'paper', type: 'paper',
-};
+/** Your top emoji's own sound; anything else pops. */
+const EMOJI_SOUND: [RegExp, Sound][] = [
+  [/[😂🤣😆😹]/u, 'giggle'], [/[❤️♥️😍🥰😘💕💖💗💘💞]/u, 'heartbeat'], [/🔥/u, 'crackle'], [/[👏🙌]/u, 'clap'],
+  [/[😮😱😲🤯😳]/u, 'gasp'], [/[😢😭🥺😞💔]/u, 'sigh'],
+];
+
+/** Each card's own sound as it opens, so moving on never sounds the same twice. The top-5 card has its suspense instead. */
+function openSound(card: Card): Sound | null {
+  switch (card.kind) {
+    case 'mostLiked': return 'heartbeat';
+    case 'replySpeed': return card.yourMedianSec <= 120 ? 'zap' : 'bubble'; // a fast replier gets the flash
+    case 'calls': return 'ring';
+    case 'emoji': {
+      const top = card.topEmoji[0]?.name ?? card.topReactions[0]?.name ?? '';
+      return EMOJI_SOUND.find(([re]) => re.test(top))?.[1] ?? 'pop';
+    }
+    case 'words': return 'typing';
+    case 'reelBuddies': case 'reelPace': return 'reel';
+    case 'saves': case 'type': case 'years': case 'friendship': return 'paper';
+    case 'ownMedia': return 'shutter';
+    case 'comments': return 'bubble';
+    case 'follows': return 'whoosh';
+    case 'roast': return 'crackle';
+    case 'topics': case 'stories': case 'notInterested': return 'pop';
+    default: return null; // topPeople: suspense; clock: its own sweep
+  }
+}
 
 /** Taps on these never move the deck. */
 const CONTROLS = 'button, a, input, select, textarea, video, label';
@@ -75,7 +97,6 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
   const go = (to: number) => {
     if (to > last) { onDone(); return; }
     if (to < 0 || to === index) return;
-    play('tap');
     setDir(to > index ? 'next' : 'prev');
     setIndex(to);
     setBurst(firstBurst(to));
@@ -119,8 +140,9 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
     return () => { meta!.content = '#120F1F'; };
   }, [card.kind]);
   useEffect(() => {
-    const s = OPEN_SOUND[card.kind];
+    const s = openSound(card);
     if (s) play(s);
+    if (card.kind === 'clock') playClock(card.hours);
     if (card.kind === 'type') vibrate([30, 60, 30]);
   }, [index]);
   const choices = card.kind === 'topPeople' ? guessChoices(card.people.map(p => p.name), seed) : null;

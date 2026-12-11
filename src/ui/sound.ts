@@ -4,7 +4,8 @@ import { signal } from '@preact/signals';
  * Sound effects, made by the page itself with Web Audio: no files, nothing fetched, no music (no
  * melodies or instruments). On from the start (audio begins with the first tap); nothing is remembered between visits.
  */
-export type Sound = 'tap' | 'whoosh' | 'tick' | 'thump' | 'pop' | 'shutter' | 'heartbeat' | 'bubble' | 'typing' | 'buzz' | 'paper' | 'right' | 'wrong';
+export type Sound = 'tap' | 'whoosh' | 'tick' | 'thump' | 'pop' | 'shutter' | 'heartbeat' | 'bubble' | 'typing' | 'buzz' | 'paper' | 'right' | 'wrong'
+  | 'zap' | 'ring' | 'reel' | 'giggle' | 'crackle' | 'clap' | 'gasp' | 'sigh';
 
 export const soundOn = signal(true);
 
@@ -148,10 +149,31 @@ export function play(sound: Sound): void {
     case 'buzz': buzz(c, t); break;
     case 'right': knock(c, t, 0.08, 500, 1300, 0.35); knock(c, t + 0.09, 0.12, 700, 1800, 0.3); break; // bright, rising
     case 'wrong': knock(c, t, 0.32, 260, 70, 0.6); noise(c, t, 0.12, 'lowpass', 500, 1, 0.15); break; // low, falling "bonk"
+    case 'zap': noise(c, t, 0.12, 'bandpass', 1500, 4, 0.35, 9000); knock(c, t, 0.1, 400, 2400, 0.2); break; // a quick flash
+    case 'ring': // an old phone bell: two bursts of fast clatter
+      for (const at of [0, 0.45]) for (let i = 0; i < 9; i++) noise(c, t + at + i * 0.035, 0.025, 'bandpass', 3200, 6, 0.22);
+      break;
+    case 'reel': for (let i = 0; i < 5; i++) noise(c, t + i * 0.045, 0.02, 'highpass', 2500, 1, 0.2); break; // film flicking past
+    case 'giggle': [0, 0.08, 0.16, 0.24].forEach((at, i) => knock(c, t + at, 0.06, 420 + (i % 2) * 120, 650 + (i % 2) * 160, 0.22)); break;
+    case 'crackle': for (let i = 0; i < 14; i++) noise(c, t + Math.random() * 0.6, 0.015, 'bandpass', 2000 + Math.random() * 3000, 2, 0.12 + Math.random() * 0.15); break;
+    case 'clap': [0, 0.2, 0.4].forEach(at => noise(c, t + at, 0.07, 'bandpass', 1300, 1.2, 0.45)); break;
+    case 'gasp': noise(c, t, 0.35, 'bandpass', 900, 0.8, 0.25, 2600); break;
+    case 'sigh': noise(c, t, 0.6, 'bandpass', 1800, 0.9, 0.18, 500); knock(c, t + 0.05, 0.45, 300, 160, 0.12); break;
     case 'paper':
       for (let i = 0; i < 6; i++) noise(c, t + i * 0.07 + Math.random() * 0.03, 0.09, 'bandpass', 2500 + Math.random() * 2000, 0.8, 0.1);
       break;
   }
+}
+
+/** The clock card's graph as sound: 24 quick ticks across the day, each as loud as that hour's bar. */
+export function playClock(hours: number[]): void {
+  if (!soundOn.value) return;
+  const c = audio();
+  if (!c) return;
+  const max = Math.max(1, ...hours);
+  const t = c.currentTime + 0.25; // as the bars start to grow
+  rate = 1; vol = 1;
+  hours.forEach((v, h) => { if (v > 0) noise(c, t + h * 0.06, 0.02, 'bandpass', 1600 + h * 40, 3, 0.04 + 0.32 * (v / max)); });
 }
 
 /**

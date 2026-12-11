@@ -39,6 +39,8 @@ export interface OwnMediaCard { kind: 'ownMedia'; stories: OwnMedia[]; posts: Ow
 export interface FollowsCard {
   kind: 'follows'; followed: number; firstFollowed?: { username: string; day: string };
   newFollowers: number; notFollowingBack?: string[];
+  /** How often you told Instagram to show you less, when there's a follows card to carry it. */
+  showLess?: number;
 }
 
 /** pct: how far toward `left`, 0–100, from real counts. */

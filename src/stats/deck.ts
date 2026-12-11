@@ -71,6 +71,13 @@ export function buildDeck(d: ExportData, p: Period): Card[] {
     if (fact) card.fact = fact;
     cards.push(card);
   }
+  // "show me less" rides on the follows card when there is one
+  const less = cards.findIndex(c => c.kind === 'notInterested');
+  const fol = cards.find(c => c.kind === 'follows');
+  if (less >= 0 && fol?.kind === 'follows') {
+    const [l] = cards.splice(less, 1);
+    if (l.kind === 'notInterested') fol.showLess = l.total;
+  }
   return cards;
 }
 
