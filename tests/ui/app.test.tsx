@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/preact';
+import { act, fireEvent, render, screen } from '@testing-library/preact';
 import { ExportError, loadExport } from '../../src/parse/loadExport';
 import { memorySource } from '../../src/parse/source';
 import { App, SafeApp } from '../../src/ui/App';
+import { buildDeck } from '../../src/stats/deck';
 import { mediaUrl, revokeAll } from '../../src/ui/media';
 import { local, makeData, msg, post } from '../fixtures/data';
 
@@ -53,14 +54,21 @@ describe('start screen on a device with a mouse', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('This export is HTML.');
   });
 
-  it('shows progress while reading', async () => {
-    load.mockImplementationOnce((_src, onProgress) => { onProgress?.(3, 10); return new Promise(() => {}); });
+  it('ticks off each stage as it really happens', async () => {
+    let report: (done: number, total: number, stage: 'activity' | 'messages') => void = () => {};
+    load.mockImplementationOnce((_src, onProgress) => { report = onProgress!; return new Promise(() => {}); });
     render(<App />);
     dropFile(new File(['x'], 'export.zip'));
-    const bar = await screen.findByRole('progressbar');
-    expect(bar).toHaveAttribute('aria-valuenow', '3');
-    expect(bar).toHaveAttribute('aria-valuemax', '10');
-    expect(screen.getByText('3 of 10 files')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Making your Wrapped' })).toBeInTheDocument();
+    const state = () => screen.getAllByRole('listitem').map(li => `${li.children[1].textContent}:${li.dataset.state}`);
+    await vi.waitFor(() => expect(state()[1]).toBe('Unzipping…:done'));
+    act(() => report(3, 10, 'activity'));
+    expect(state()).toEqual(['Opening your file…:done', 'Unzipping…:done', 'Reading your likes, saves and comments…:now',
+      'Reading your messages…:todo', 'Crunching the numbers…:todo']);
+    act(() => report(8, 10, 'messages'));
+    expect(state()[2]).toBe('Reading your likes, saves and comments…:done');
+    expect(state()[3]).toBe('Reading your messages…:now');
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '8');
   });
 
   it('reads an extracted folder', async () => {
@@ -105,6 +113,25 @@ describe('period picker', () => {
   });
 });
 
+describe('ready screen', () => {
+  it('says it is ready, how many cards and how long, lets you pick a year, then plays', async () => {
+    load.mockResolvedValueOnce(makeData({ username: 'made.up', likes: [post(local(2021, 1, 1), 'u', 'acct.one'), post(local(2022, 1, 1), 'u', 'acct.one')] }));
+    render(<App />);
+    dropFile(new File(['x'], 'export.zip'));
+    expect(await screen.findByRole('heading', { name: 'Your Wrapped is ready.' })).toBeInTheDocument();
+    expect(screen.getByText('@made.up')).toBeInTheDocument();
+    expect(screen.getByText('Your 2022 on Instagram')).toBeInTheDocument();
+    const lead = screen.getByText(/cards? about your 2022 on Instagram\.$/).textContent!;
+    const n = Number(lead.split(' ')[0]);
+    expect(n).toBeGreaterThan(0);
+    expect(screen.getByText(/^about \d+ min$/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'All time' }));
+    expect(screen.getByText('Your All time on Instagram')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Play my Wrapped' }));
+    expect(screen.getByText(`1 of ${buildDeck(makeData({ username: 'made.up', likes: [post(local(2021, 1, 1), 'u', 'acct.one'), post(local(2022, 1, 1), 'u', 'acct.one')] }), { kind: 'all' }).length}`)).toBeInTheDocument();
+  });
+});
+
 describe('summary', () => {
   const data = makeData({ likes: [post(local(2021, 1, 1), 'u', 'acct.one'), post(local(2021, 2, 1), 'u', 'acct.one')] });
 
@@ -112,7 +139,7 @@ describe('summary', () => {
     load.mockResolvedValueOnce(data);
     render(<App />);
     dropFile(new File(['x'], 'export.zip'));
-    fireEvent.click(await screen.findByRole('button', { name: 'Start' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Play my Wrapped' }));
     const cards = Number(screen.getByText(/^1 of \d+$/).textContent!.split(' of ')[1]);
     for (let i = 0; i < cards; i++) fireEvent.click(screen.getByRole('button', { name: /^Next/ }));
     expect(screen.getByRole('heading', { name: '2021 Wrapped' })).toBeInTheDocument();
@@ -136,7 +163,7 @@ describe('deck memory in the app', () => {
     load.mockResolvedValueOnce(data);
     render(<App />);
     dropFile(new File(['x'], 'export.zip'));
-    fireEvent.click(await screen.findByRole('button', { name: 'Start' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Play my Wrapped' }));
     fireEvent.click(screen.getByRole('button', { name: 'Just show me' }));
     for (let i = 0; i < 30 && !screen.queryByRole('heading', { name: '2021 Wrapped' }); i++) fireEvent.click(screen.getByRole('button', { name: /^Next/ }));
     fireEvent.click(screen.getByText('Your #1 person'));

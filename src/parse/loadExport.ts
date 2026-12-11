@@ -40,7 +40,8 @@ function postOf(rec: Obj): Post | null {
 
 export async function loadExport(
   src: ExportSource,
-  onProgress?: (done: number, total: number) => void,
+  /** stage: your activity files first, then your message threads. */
+  onProgress?: (done: number, total: number, stage: 'activity' | 'messages') => void,
 ): Promise<ExportData> {
   const present = new Set(src.paths);
   if (!src.paths.some(p => p.startsWith(ACTIVITY))) throw new ExportError('not-instagram');
@@ -130,7 +131,7 @@ export async function loadExport(
 
   const total = jobs.length + src.paths.filter(p => INBOX.test(p)).length;
   let done = 0;
-  onProgress?.(0, total);
+  onProgress?.(0, total, 'activity');
   const size = () => d.likes.length + d.saves.length + d.comments.length + d.storyInteractions.length + d.storiesViewed.length
     + d.videosWatched.length + d.notInterested.length + d.ownMedia.length + d.following.length + d.followers.length + d.collections.length;
   for (const job of jobs) {
@@ -143,12 +144,12 @@ export async function loadExport(
     } catch {
       d.problems.push(fileName(job.path));
     }
-    onProgress?.(++done, total);
+    onProgress?.(++done, total, 'activity');
   }
 
   const parsed = await parseThreads(src, personalName, (path, ok) => {
     if (!ok) d.problems.push(path.slice('your_instagram_activity/messages/'.length));
-    onProgress?.(++done, total);
+    onProgress?.(++done, total, 'messages');
   });
   d.threads = parsed.threads;
   d.me = parsed.me || personalName || d.username;

@@ -11,15 +11,15 @@ import { periodLabel, type Period } from '../time';
 import { Deck, type DeckMemory } from './Deck';
 import { Recover } from './Recover';
 import { hasMouse } from './device';
-import { LoadingScreen } from './LoadingScreen';
+import { LoadingScreen, type LoadStep } from './LoadingScreen';
 import { revokeAll } from './media';
-import { PeriodPicker } from './PeriodPicker';
+import { ReadyScreen } from './ReadyScreen';
 import { StartScreen } from './StartScreen';
 import { Summary } from './Summary';
 
 export type AppState =
   | { screen: 'start' }
-  | { screen: 'loading'; done: number; total: number }
+  | { screen: 'loading'; step: LoadStep; done: number; total: number; zip: boolean }
   | { screen: 'error'; message: string }
   | { screen: 'ready'; data: ExportData; source: ExportSource; period: Period; view: 'picker' | 'deck' | 'summary'; index: number };
 
@@ -38,15 +38,20 @@ export function App() {
   const decks = useRef(new Map<string, Card[]>()); // one deck per period, built when first opened
   const memories = useRef(new Map<string, DeckMemory>()); // revealed guesses and spent confetti, per period
 
-  async function open(source: () => Promise<ExportSource> | ExportSource) {
-    state.value = { screen: 'loading', done: 0, total: 0 };
+  async function open(source: () => Promise<ExportSource> | ExportSource, zip: boolean) {
+    const step = (st: LoadStep, done = 0, total = 0) => { state.value = { screen: 'loading', step: st, done, total, zip }; };
+    step(1); // the file is open: now unzipping, or listing the folder
     decks.current.clear();
     memories.current.clear();
     try {
       const src = await source();
-      const data = await loadExport(src, (done, total) => { state.value = { screen: 'loading', done, total }; });
+      step(2);
+      const data = await loadExport(src, (done, total, stage) => step(stage === 'activity' ? 2 : 3, done, total));
+      step(4);
+      await new Promise(r => setTimeout(r, 0)); // let "Crunching the numbers" show before the work
       const years = availableYears(data);
       const period: Period = years.length ? { kind: 'year', year: years[years.length - 1] } : { kind: 'all' };
+      decks.current.set(periodLabel(period), buildDeck(data, period));
       state.value = { screen: 'ready', data, source: src, period, view: 'picker', index: 0 };
     } catch (e) {
       state.value = { screen: 'error', message: messageFor(e) };
@@ -54,14 +59,14 @@ export function App() {
   }
 
   const s = state.value;
-  if (s.screen === 'loading') return <LoadingScreen done={s.done} total={s.total} mouse={mouse} />;
+  if (s.screen === 'loading') return <LoadingScreen step={s.step} done={s.done} total={s.total} zip={s.zip} mouse={mouse} />;
   if (s.screen === 'start' || s.screen === 'error') {
     return (
       <StartScreen
         mouse={mouse}
         error={s.screen === 'error' ? s.message : undefined}
-        onZip={file => open(() => zipSource(file))}
-        onFolder={files => open(() => folderSource(files))}
+        onZip={file => open(() => zipSource(file), true)}
+        onFolder={files => open(() => folderSource(files), false)}
         onNotZip={() => { state.value = { screen: 'error', message: NOT_INSTAGRAM }; }}
       />
     );
@@ -108,14 +113,18 @@ export function App() {
     );
   }
 
+  const key = periodLabel(s.period);
+  let cards = decks.current.get(key);
+  if (!cards) decks.current.set(key, (cards = buildDeck(s.data, s.period)));
   return (
-    <PeriodPicker
+    <ReadyScreen
       username={s.data.username}
+      cards={cards}
       years={availableYears(s.data)}
       period={s.period}
       problems={s.data.problems}
       onPeriod={period => set({ period })}
-      onStart={() => set({ view: 'deck', index: 0 })}
+      onPlay={() => set({ view: 'deck', index: 0 })}
       onLoadAnother={loadAnother}
     />
   );

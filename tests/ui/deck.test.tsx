@@ -298,3 +298,33 @@ describe('your years card', () => {
     expect([...list].filter(c => group.has(c))).toEqual([]);
   });
 });
+
+describe('moving backgrounds', () => {
+  const ambient = (card: Card) => {
+    const { container, unmount } = render(<Deck cards={[card]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    const layer = container.querySelector('.ambient');
+    const out = layer && { hidden: layer.getAttribute('aria-hidden'), items: [...layer.children].map(c => c.textContent) };
+    unmount();
+    return out;
+  };
+
+  it('gives each card its own drifting motif, hidden from screen readers', () => {
+    const liked = ambient({ kind: 'mostLiked', top: [{ name: 'a', count: 3 }], total: 3 })!;
+    const saved = ambient({ kind: 'saves', total: 3, topAccounts: [] })!;
+    expect(liked.hidden).toBe('true');
+    expect(liked.items.length).toBeGreaterThanOrEqual(10);
+    expect(new Set(liked.items)).not.toEqual(new Set(saved.items));
+  });
+
+  it("uses the person's own top emoji on the emoji card", () => {
+    const items = ambient({ kind: 'emoji', topEmoji: [{ name: '🌻', count: 9 }], emojiTotal: 9, topReactions: [], reactionTotal: 0 })!.items;
+    expect(items).toContain('🌻');
+  });
+
+  it('leaves the motif out of saved images', async () => {
+    render(<Deck cards={[type]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Save as image' }));
+    await vi.waitFor(() => expect(saveCardAsPng).toHaveBeenCalledOnce());
+    expect(vi.mocked(saveCardAsPng).mock.calls[0][0].querySelector('.ambient')).toBeNull();
+  });
+});

@@ -81,6 +81,18 @@ describe('loadExport', () => {
     expect((await loadExport(memorySource(f))).firstTs).toBe(1_600_000_000_000);
   });
 
+  it('says which stage it is on: your activity files first, then your messages', async () => {
+    const f = exportFiles();
+    f[`${A}/messages/inbox/a_1/message_1.json`] = j({ participants: [{ name: 'x' }, { name: 'Me' }], messages: [] });
+    const calls: [number, number, string][] = [];
+    await loadExport(memorySource(f), (done, total, stage) => calls.push([done, total, stage]));
+    const stages = calls.map(c => c[2]);
+    expect(stages[0]).toBe('activity');
+    expect(stages.at(-1)).toBe('messages');
+    expect(stages.indexOf('messages')).toBe(stages.lastIndexOf('activity') + 1); // no going back
+    expect(calls.at(-1)![0]).toBe(calls.at(-1)![1]);
+  });
+
   it('skips a broken file, notes it, and keeps the rest', async () => {
     const f = exportFiles();
     f[`${A}/saved/saved_posts.json`] = '{oops';

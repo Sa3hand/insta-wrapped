@@ -3,6 +3,7 @@ import type { ExportSource } from '../parse/source';
 import { TITLES } from '../stats/deck';
 import type { Card } from '../stats/types';
 import { periodLabel, type Period } from '../time';
+import { Ambient, motifFor } from './Ambient';
 import { CardView, COLOR } from './cards';
 import { Recover } from './Recover';
 import { hasMouse } from './device';
@@ -113,6 +114,7 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
   return (
     <div class={`deck bg-${color}`}>
       <article class={`card bg-${color}`} onClick={tap}>
+        <Ambient key={index} motif={card.kind} symbols={motifFor(card)} />
         <div class="progress" aria-hidden="true">
           {cards.map((_, i) => <i key={i} class={i <= index ? 'done' : undefined} />)}
         </div>
