@@ -68,7 +68,7 @@ describe('Kurdish numbers and dates', () => {
   });
   it('writes hours and durations in Kurdish', () => {
     lang.value = 'ckb';
-    expect([0, 18].map(hourLabel).map(bare)).toEqual(['12 پ.ن', '6 د.ن']);
+    expect([0, 18].map(hourLabel).map(bare)).toEqual(['12 پێش نیوەڕۆ', '6 دوای نیوەڕۆ']);
     expect([25, 240, 7200, 11520].map(formatDuration).map(bare)).toEqual(['25 چرکە', '4 خولەک', '2 کاتژمێر', '3 کاتژمێر و 12 خولەک']);
   });
 });

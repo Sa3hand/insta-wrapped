@@ -592,3 +592,4 @@ li[data-state="now"] .dot::after { content: ''; width: 12px; height: 12px; borde
 :lang(ckb) * { letter-spacing: 0 !important; }
 /* marks above and below Arabic letters need more room between lines */
 :lang(ckb) .wtile-value { line-height: 1.3; padding-bottom: var(--s2); }
+:lang(ckb) .axis { column-gap: var(--s2); line-height: 1.3; }
