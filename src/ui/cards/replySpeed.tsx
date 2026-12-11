@@ -1,15 +1,20 @@
 import type { ReplySpeedCard } from '../../stats/types';
 import { formatDuration } from '../../format';
-import { Facts, HeroText, Name, type View } from './parts';
+import { Facts, HeroText, Name, rich, t, type View } from './parts';
+
+/** Who replies fastest and who takes the longest, as label-and-value rows. Shared with the talk card. */
+export function replyRows(c: ReplySpeedCard) {
+  return (
+    <Facts rows={[
+      c.fastest && [t('reply.fastest'), rich('reply.fastestValue', { name: <Name>{c.fastest.name}</Name>, duration: formatDuration(c.fastest.medianSec) })],
+      c.slowest && [t('reply.slowest'), rich('reply.slowestValue', { name: <Name>{c.slowest.name}</Name>, duration: formatDuration(c.slowest.medianSec) })],
+    ]} />
+  );
+}
 
 export function view(c: ReplySpeedCard): View {
   return {
-    hero: <HeroText text={formatDuration(c.yourMedianSec)}>is how long you usually take to reply.</HeroText>,
-    body: (
-      <Facts rows={[
-        c.fastest && ['Replies to you fastest', <><Name>{c.fastest.name}</Name>, usually in {formatDuration(c.fastest.medianSec)}</>],
-        c.slowest && ['Takes the longest', <><Name>{c.slowest.name}</Name>, usually {formatDuration(c.slowest.medianSec)}</>],
-      ]} />
-    ),
+    hero: <HeroText text={formatDuration(c.yourMedianSec)}>{t('reply.lead')}</HeroText>,
+    body: replyRows(c),
   };
 }

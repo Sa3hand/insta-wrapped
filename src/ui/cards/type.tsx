@@ -1,5 +1,5 @@
 import type { TypeAxis, TypeCard } from '../../stats/types';
-import type { View } from './parts';
+import { t, type View } from './parts';
 
 /** The side you lean to, and by how much. */
 const lean = (a: TypeAxis) => (a.pct >= 50 ? { pct: a.pct, side: a.left } : { pct: 100 - a.pct, side: a.right });
@@ -9,7 +9,7 @@ export function view(c: TypeCard): View {
     hero: (
       <div class="type-hero">
         {c.code && (
-          <p class="code" aria-label={`Your letters: ${[...c.code].join(' ')}`}>
+          <p class="code" aria-label={t('type.letters', { letters: [...c.code].join(' ') })}>
             {[...c.code].map((ch, i) => <span key={i} class="code-tile" aria-hidden="true" style={{ '--k': String(i) }}>{ch}</span>)}
           </p>
         )}
@@ -27,8 +27,8 @@ export function view(c: TypeCard): View {
                 <span>{a.pct >= 50 && <b>{a.pct}% </b>}{a.left}</span>
                 <span>{a.pct < 50 && <b>{100 - a.pct}% </b>}{a.right}</span>
               </div>
-              <div class="axis-track" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={l.pct} aria-label={`${l.pct}% ${l.side}`}>
-                <i style={{ left: `${100 - a.pct}%` }} />
+              <div class="axis-track" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={l.pct} aria-label={t('type.lean', { pct: l.pct, side: l.side })}>
+                <i style={{ insetInlineStart: `${100 - a.pct}%` }} />
               </div>
             </div>
           );

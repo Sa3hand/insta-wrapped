@@ -1,6 +1,7 @@
 import { COLOR } from './cards';
 import { useRef, useState } from 'preact/hooks';
-import { TITLES } from '../stats/deck';
+import { title } from '../stats/deck';
+import { lang, rich, t, type Lang } from '../i18n';
 
 interface Props {
   mouse: boolean;
@@ -15,23 +16,38 @@ const isZip = (f: File) => /\.zip$/i.test(f.name) || /zip/i.test(f.type);
 function Steps() {
   return (
     <section class="sticker steps tilt-r">
-      <p class="label">First, get your export from Instagram</p>
+      <p class="label">{t('start.steps')}</p>
       <ol>
-        <li>In Instagram, open <b>Accounts Center</b>.</li>
-        <li><b>Your information and permissions</b>, then <b>Download your information</b>.</li>
-        <li>Choose <b>JSON</b> and <b>All time</b>.</li>
-        <li>Instagram tells you when it's ready, which can take a few hours. Download the ZIP.</li>
+        <li>{rich('start.step1')}</li>
+        <li>{rich('start.step2')}</li>
+        <li>{rich('start.step3')}</li>
+        <li>{rich('start.step4')}</li>
       </ol>
     </section>
+  );
+}
+
+const LANGS: [Lang, string][] = [['en', 'English'], ['ckb', 'کوردی']];
+
+/** English or Kurdish, chosen before the export: the whole site, and the images it saves, follow it. */
+function LanguageSwitch() {
+  return (
+    <div class="lang-switch" role="group" aria-label={t('start.language')}>
+      {LANGS.map(([code, name]) => (
+        <button key={code} type="button" class="btn small" lang={code} aria-pressed={lang.value === code} onClick={() => { lang.value = code; }}>
+          {name}
+        </button>
+      ))}
+    </div>
   );
 }
 
 function Intro() {
   return (
     <>
-      <span class="tag">Insta Wrapped</span>
-      <h1 class="display">Every year you spent on Instagram.</h1>
-      <p class="lead">Your top people, reel buddies, Instagram clock and a roast. For each year and all time.</p>
+      <div class="intro-top"><span class="tag" dir="ltr">Insta Wrapped</span><LanguageSwitch /></div>
+      <h1 class="display">{t('start.title')}</h1>
+      <p class="lead">{t('start.lead')}</p>
     </>
   );
 }
@@ -44,20 +60,20 @@ function SampleCard() {
       <div class={`sample bg-${COLOR.topPeople}`} aria-hidden="true">
         <div class="progress">{Array.from({ length: 19 }, (_, i) => <i key={i} class={i < 2 ? 'done' : ''} />)}</div>
         <div class="screen">
-          <div class="topline"><span class="tag">2025</span><span class="num">2 of 19</span></div>
-          <p class="label">{TITLES.topPeople}</p>
+          <div class="topline"><span class="tag">2025</span><span class="num">{t('deck.count', { i: 2, n: 19 })}</span></div>
+          <p class="label">{title('topPeople')}</p>
           <div>
             <p class="display hero" dir="auto">هێڤی</p>
-            <p class="lead num"><b>1,284</b> messages from you, 3,102 both ways</p>
+            <p class="lead num">{rich('topPeople.lead', { n: '1,284', total: '3,102' }, 1284)}</p>
           </div>
           <ol class="sticker rows tilt-l">
             {rows.map(([rank, name, sent]) => (
-              <li key={rank}><span class="rank">{rank}</span><span class="name" dir="auto">{name}</span><span class="count"><b>{sent}</b><span>sent</span></span></li>
+              <li key={rank}><span class="rank">{rank}</span><span class="name" dir="auto">{name}</span><span class="count"><b>{sent}</b><span>{t('unit.sent')}</span></span></li>
             ))}
           </ol>
         </div>
       </div>
-      <p class="sample-caption">A sample card with made-up names</p>
+      <p class="sample-caption">{t('start.sample')}</p>
     </div>
   );
 }
@@ -89,8 +105,8 @@ export function StartScreen({ mouse, error, onZip, onFolder, onNotZip }: Props) 
         {alert}
         <Steps />
         <div class="pick">
-          <button type="button" class="btn primary wide" onClick={() => zipInput.current?.click()}>Choose your export ZIP</button>
-          <p class="sub">Free. No login. <mark>Nothing leaves your phone.</mark></p>
+          <button type="button" class="btn primary wide" onClick={() => zipInput.current?.click()}>{t('start.choose')}</button>
+          <p class="sub">{rich('start.freePhone')}</p>
         </div>
         {zipPicker}
       </main>
@@ -108,12 +124,12 @@ export function StartScreen({ mouse, error, onZip, onFolder, onNotZip }: Props) 
         <Intro />
         {alert}
         <div class={`drop${over ? ' over' : ''}`}>
-          <strong>Drop your Instagram export ZIP here</strong>
+          <strong>{t('start.drop')}</strong>
           <div class="btns">
-            <button type="button" class="btn primary" onClick={() => zipInput.current?.click()}>Choose ZIP</button>
-            <button type="button" class="btn" onClick={() => dirInput.current?.click()}>Choose extracted folder</button>
+            <button type="button" class="btn primary" onClick={() => zipInput.current?.click()}>{t('start.chooseZip')}</button>
+            <button type="button" class="btn" onClick={() => dirInput.current?.click()}>{t('start.chooseFolder')}</button>
           </div>
-          <p class="sub">Free. No login. <mark>Nothing leaves your computer.</mark></p>
+          <p class="sub">{rich('start.freeComputer')}</p>
         </div>
         <Steps />
         {zipPicker}

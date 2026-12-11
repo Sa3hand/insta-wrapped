@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { ExportData, OwnMedia, Post, StoryKind } from '../model';
 import { ACTIVITY, FILES, FOLLOWERS, INBOX, OWN_POSTS, POST_COMMENTS, STORY_FILES } from './files';
 import { parseThreads } from './messages';
@@ -9,9 +10,7 @@ import type { ExportSource } from './source';
 
 export class ExportError extends Error {
   constructor(public kind: 'html' | 'not-instagram') {
-    super(kind === 'html'
-      ? 'This export is HTML. Request a new one and choose JSON.'
-      : "This doesn't look like an Instagram export. Drop the .zip file Instagram sent you.");
+    super(t(kind === 'html' ? 'err.html' : 'err.notInstagram'));
     this.name = 'ExportError';
   }
 }

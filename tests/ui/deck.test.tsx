@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/preact';
-import { buildDeck, TITLES } from '../../src/stats/deck';
+import { buildDeck, title } from '../../src/stats/deck';
 import type { Card } from '../../src/stats/types';
+import { iso } from '../../src/stats/facts';
+import { lang } from '../../src/i18n';
 import { Bars } from '../../src/ui/charts/Bars';
 import { Deck } from '../../src/ui/Deck';
 import { guessChoices } from '../../src/ui/guess';
@@ -45,6 +47,18 @@ describe('Deck', () => {
     key(' '); key(' ');
     expect(done).toHaveBeenCalledOnce();
     expect(back).not.toHaveBeenCalled();
+  });
+
+  it('moves the other way in Kurdish, where the next card is to the left', () => {
+    lang.value = 'ckb';
+    try {
+      render(<Deck cards={[mostLiked, roast]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+      expect(heading(title('mostLiked'))).toBeInTheDocument();
+      key('ArrowLeft');
+      expect(heading(title('roast'))).toBeInTheDocument();
+      key('ArrowRight');
+      expect(heading(title('mostLiked'))).toBeInTheDocument();
+    } finally { lang.value = 'en'; }
   });
 
   it('keeps names in their own direction', () => {
@@ -149,7 +163,7 @@ describe('Deck', () => {
     for (const [i, c] of cards.entries()) {
       const skip = screen.queryByRole('button', { name: 'Just show me' });
       if (skip) fireEvent.click(skip);
-      expect(heading(TITLES[c.kind])).toBeInTheDocument();
+      expect(heading(title(c.kind))).toBeInTheDocument();
       expect(screen.getByText(`${i + 1} of 16`)).toBeInTheDocument();
       key('ArrowRight');
     }
@@ -169,11 +183,11 @@ describe('guess game', () => {
     expect(heading('Who do you think is your #1?')).toBeInTheDocument();
     expect(screen.getAllByRole('button').map(b => b.textContent)).toEqual(expect.arrayContaining(['Rêbaz', 'هێڤی', 'Dana', 'Just show me']));
     fireEvent.click(screen.getByRole('button', { name: 'Rêbaz' }));
-    expect(screen.getByText("It's هێڤی.")).toBeInTheDocument();
+    expect(screen.getByText(`It's ${iso('هێڤی')}.`)).toBeInTheDocument();
     expect(heading('Top 5 people you message')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Who do you think is your #1?' })).toBeNull();
     key('ArrowRight'); key('ArrowLeft');
-    expect(screen.getByText("It's هێڤی.")).toBeInTheDocument(); // stays revealed
+    expect(screen.getByText(`It's ${iso('هێڤی')}.`)).toBeInTheDocument(); // stays revealed
   });
 
   it('says so when the guess is right', () => {
@@ -198,7 +212,7 @@ describe('deck memory', () => {
     first.unmount();
     const again = render(<Deck cards={[topPeople, type]} startIndex={0} memory={memory} onDone={() => {}} onBack={() => {}} />);
     expect(screen.queryByRole('heading', { name: 'Who do you think is your #1?' })).toBeNull();
-    expect(screen.getByText("It's هێڤی.")).toBeInTheDocument();
+    expect(screen.getByText(`It's ${iso('هێڤی')}.`)).toBeInTheDocument();
     key('ArrowRight');
     expect(again.container.querySelector('.burst')).toBeNull();
   });

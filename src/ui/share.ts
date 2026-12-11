@@ -1,5 +1,6 @@
 import { BlobWriter, configure, Uint8ArrayReader, ZipWriter } from '@zip.js/zip.js';
 import type { Period } from '../time';
+import { isRtl, t } from '../i18n';
 import { hasMouse } from './device';
 import { download, renderPng } from './saveImage';
 
@@ -16,7 +17,8 @@ export function siteAddress(loc: Loc): string | null {
 
 export function shareFooter(loc: Loc): string {
   const site = siteAddress(loc);
-  return site ? `Make yours at ${site}` : 'Made with Insta Wrapped';
+  // right to left, the address keeps its own order
+  return site ? t('final.footer', { site: isRtl() ? `\u2066${site}\u2069` : site }) : t('final.madeWith');
 }
 
 const periodTag = (p: Period) => (p.kind === 'all' ? 'all' : String(p.year));

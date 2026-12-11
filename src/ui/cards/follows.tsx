@@ -1,6 +1,6 @@
 import type { FollowsCard } from '../../stats/types';
 import { formatDay } from '../../format';
-import { Facts, HeroCount, n, Name, s, type View } from './parts';
+import { Facts, HeroCount, n, Name, rich, t, type View } from './parts';
 
 const SHOWN = 5;
 
@@ -10,21 +10,26 @@ export function view(c: FollowsCard): View {
   return {
     hero: (
       <HeroCount value={c.followed}>
-        {s(c.followed, 'account')} you followed{c.newFollowers > 0 && <>, <mark>{n(c.newFollowers)} new {s(c.newFollowers, 'follower')}</mark></>}
+        {t('follows.lead', {}, c.followed)}
+        {c.newFollowers > 0 && <>{t('list.comma')}{rich('follows.newFollowers', { n: n(c.newFollowers) }, c.newFollowers)}</>}
       </HeroCount>
     ),
     body: (
       <>
         <Facts rows={[
-          c.firstFollowed && [allTime ? 'First account you followed' : 'First follow this year',
-            <><Name>{`@${c.firstFollowed.username}`}</Name>, {formatDay(c.firstFollowed.day)}</>],
+          c.firstFollowed && [t(allTime ? 'follows.firstAll' : 'follows.firstYear'),
+            <><Name>{`@${c.firstFollowed.username}`}</Name>{t('list.comma')}{formatDay(c.firstFollowed.day)}</>],
         ]} />
-        {c.showLess ? <p class="sticker no-tape chip tilt-l">You also told Instagram "show me less" <b>{n(c.showLess)}</b> {s(c.showLess, 'time')}.</p> : null}
+        {c.showLess ? <p class="sticker no-tape chip tilt-l">{rich('follows.showLess', { n: n(c.showLess) }, c.showLess)}</p> : null}
         {back.length > 0 && (
           <p class="sticker no-tape chip tilt-r">
-            {n(back.length)} {s(back.length, 'account')} you follow {back.length === 1 ? "doesn't" : "don't"} follow you back:{' '}
-            {back.slice(0, SHOWN).map((u, i) => <span key={u}>{i > 0 && ', '}<Name>{`@${u}`}</Name></span>)}
-            {back.length > SHOWN && ` and ${n(back.length - SHOWN)} more`}
+            {rich('follows.notBack', {
+              n: n(back.length),
+              list: <>
+                {back.slice(0, SHOWN).map((u, i) => <span key={u}>{i > 0 && t('list.comma')}<Name>{`@${u}`}</Name></span>)}
+                {back.length > SHOWN && t('follows.more', { n: n(back.length - SHOWN) })}
+              </>,
+            }, back.length)}
           </p>
         )}
       </>

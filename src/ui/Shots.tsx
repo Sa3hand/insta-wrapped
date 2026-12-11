@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import type { ExportSource } from '../parse/source';
 import type { Card } from '../stats/types';
+import { t } from '../i18n';
 import { CardView, CLASSIC, COLOR } from './cards';
 import { Recover } from './Recover';
 import { Still } from './motion';
@@ -14,7 +15,7 @@ export function CardShot({ card, label, source }: { card: Card; label: string; s
     <article class={`card shot bg-${COLOR[card.kind]}${CLASSIC.has(card.kind) ? ' classic' : ''}`}>
       <div class="screen">
         <div class="topline"><span class="tag">{label}</span></div>
-        <Recover fallback={<p class="lead">This card couldn't be shown.</p>}>
+        <Recover fallback={<p class="lead">{t('err.card')}</p>}>
           <Still.Provider value={true}><CardView card={card} source={source} /></Still.Provider>
         </Recover>
       </div>

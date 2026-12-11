@@ -7,7 +7,8 @@ import type { ExportSource } from '../parse/source';
 import { NotAZipError, zipSource } from '../parse/zipSource';
 import { availableYears, buildDeck } from '../stats/deck';
 import type { Card } from '../stats/types';
-import { periodLabel, type Period } from '../time';
+import { t } from '../i18n';
+import { periodKey, type Period } from '../time';
 import { Deck, type DeckMemory } from './Deck';
 import { Recover } from './Recover';
 import { reducedMotion } from './motion';
@@ -24,16 +25,14 @@ export type AppState =
   | { screen: 'error'; message: string }
   | { screen: 'ready'; data: ExportData; source: ExportSource; period: Period; view: 'picker' | 'deck' | 'summary'; index: number };
 
-const NOT_INSTAGRAM = new ExportError('not-instagram').message;
-const UNREADABLE = "This file couldn't be read. Download your export from Instagram again and try once more.";
-const OLD_BROWSER = 'This browser is too old to open the export. Update it and try again.';
+const notInstagram = () => new ExportError('not-instagram').message;
 
 export function messageFor(e: unknown): string {
   if (e instanceof ExportError) return e.message;
   if (e instanceof NotAZipError) {
-    return typeof (globalThis as { DecompressionStream?: unknown }).DecompressionStream === 'undefined' ? OLD_BROWSER : NOT_INSTAGRAM;
+    return typeof (globalThis as { DecompressionStream?: unknown }).DecompressionStream === 'undefined' ? t('err.oldBrowser') : notInstagram();
   }
-  return UNREADABLE;
+  return t('err.unreadable');
 }
 
 export function App() {
@@ -62,7 +61,7 @@ export function App() {
       await new Promise(r => setTimeout(r, 0)); // let "Crunching the numbers" show before the work
       const years = availableYears(data);
       const period: Period = years.length ? { kind: 'year', year: years[years.length - 1] } : { kind: 'all' };
-      decks.current.set(periodLabel(period), buildDeck(data, period));
+      decks.current.set(periodKey(period), buildDeck(data, period));
       state.value = { screen: 'ready', data, source: src, period, view: 'picker', index: 0 };
     } catch (e) {
       state.value = { screen: 'error', message: messageFor(e) };
@@ -78,7 +77,7 @@ export function App() {
         error={s.screen === 'error' ? s.message : undefined}
         onZip={file => open(() => zipSource(file), true)}
         onFolder={files => open(() => folderSource(files), false)}
-        onNotZip={() => { state.value = { screen: 'error', message: NOT_INSTAGRAM }; }}
+        onNotZip={() => { state.value = { screen: 'error', message: notInstagram() }; }}
       />
     );
   }
@@ -87,7 +86,7 @@ export function App() {
   const loadAnother = () => { revokeAll(); decks.current.clear(); memories.current.clear(); state.value = { screen: 'start' }; };
 
   if (s.view === 'deck' || s.view === 'summary') {
-    const key = periodLabel(s.period);
+    const key = periodKey(s.period);
     let cards = decks.current.get(key);
     if (!cards) decks.current.set(key, (cards = buildDeck(s.data, s.period)));
     if (s.view === 'deck' && cards.length) {
@@ -133,7 +132,7 @@ export function App() {
     );
   }
 
-  const key = periodLabel(s.period);
+  const key = periodKey(s.period);
   let cards = decks.current.get(key);
   if (!cards) decks.current.set(key, (cards = buildDeck(s.data, s.period)));
   return (
@@ -155,9 +154,9 @@ export function SafeApp() {
   return (
     <Recover fallback={
       <main class="page bg-night">
-        <h1 class="display">Something went wrong</h1>
-        <p class="lead">Part of this export couldn't be shown. Start over and choose your export again.</p>
-        <div class="pick"><button type="button" class="btn primary wide" onClick={() => location.reload()}>Start over</button></div>
+        <h1 class="display">{t('err.crashTitle')}</h1>
+        <p class="lead">{t('err.crashText')}</p>
+        <div class="pick"><button type="button" class="btn primary wide" onClick={() => location.reload()}>{t('err.startOver')}</button></div>
       </main>
     }>
       <App />

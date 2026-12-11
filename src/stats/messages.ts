@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { ExportData, Message, Thread } from '../model';
 import { inPeriod, localDayKey, localYear, longestRun, type Period } from '../time';
 import { rank, round1, tally } from './rank';
@@ -127,10 +128,10 @@ const oneDecimal = (n: number) => String(round1(n)).replace(/\.0$/, '');
 export function compareWords(total: number): string {
   if (total >= 45_000) {
     const n = round1(total / 90_000);
-    return `about ${oneDecimal(n)} novel${n === 1 ? '' : 's'}`;
+    return t('words.novels', { n: oneDecimal(n) }, n);
   }
   const n = Math.max(1, Math.round(total / 300));
-  return `about ${n.toLocaleString('en-US')} page${n === 1 ? '' : 's'}`;
+  return t('words.pages', { n: n.toLocaleString('en-US') }, n);
 }
 
 const EDITED = /\s*\(edited\)\s*$/; // Instagram's mark on a message you changed

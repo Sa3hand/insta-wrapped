@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ExportSource } from '../parse/source';
-import { TITLES } from '../stats/deck';
+import { isRtl, rich, t } from '../i18n';
+import { iso } from '../stats/facts';
+import { title } from '../stats/deck';
 import type { Card } from '../stats/types';
 import { periodLabel, type Period } from '../time';
 import { Ambient, motifFor, Wallpaper } from './Ambient';
@@ -126,8 +128,10 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
       const onControl = e.target instanceof Element && e.target.closest(CONTROLS);
-      if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+      // right to left, the next card is to the left
+      const forward = isRtl() ? 'ArrowLeft' : 'ArrowRight', back = isRtl() ? 'ArrowRight' : 'ArrowLeft';
+      if (e.key === forward) { e.preventDefault(); next(); }
+      else if (e.key === back) { e.preventDefault(); prev(); }
       else if (e.key === ' ' && !onControl) { e.preventDefault(); next(); } // a focused button handles its own space
     };
     window.addEventListener('keydown', onKey);
@@ -185,7 +189,7 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
   const reveal = (choice: string | null) => {
     if (card.kind !== 'topPeople') return;
     const top = card.people[0].name;
-    const line = choice === null ? '' : choice === top ? 'You knew it.' : `It's ${top}.`;
+    const line = choice === null ? '' : choice === top ? t('topPeople.right') : t('topPeople.wrong', { name: iso(top) });
     mem.results.set(index, line);
     setResults(new Map(results).set(index, line));
     if (choice === null) play('pop');
@@ -221,7 +225,7 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
     gesture.current = null;
     if (!g) return;
     const dx = e.clientX - g.x, dy = e.clientY - g.y, dt = performance.now() - g.t;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { suppress.current = true; if (dx < 0) next(); else prev(); }
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { suppress.current = true; if ((dx < 0) !== isRtl()) next(); else prev(); }
     else if (dy > 100 && dy > Math.abs(dx) && !screen.current?.classList.contains('scrolls')) { suppress.current = true; onBack(); }
     else if (dt >= 400) suppress.current = true; // a hold only pauses
   };
@@ -229,15 +233,17 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
     if (suppress.current) { suppress.current = false; return; }
     if (onControl(e)) return;
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    if (e.clientX - r.left > r.width / 3) next(); else prev();
+    // the narrow third at the start edge goes back: the left in English, the right in Kurdish
+    const fromStart = isRtl() ? r.right - e.clientX : e.clientX - r.left;
+    if (fromStart > r.width / 3) next(); else prev();
   };
 
   const color = COLOR[card.kind];
-  const label = period ? periodLabel(period) : seed ? String(seed) : 'All time';
+  const label = period ? periodLabel(period) : seed ? String(seed) : t('period.all');
   const saveShot = ([node]: HTMLElement[]) => {
     const i = shot!;
     saveCardAsPng(node, cardFileName(period ?? { kind: 'all' }, i, cards[i].kind))
-      .then(() => { play('shutter'); showToast('Image saved'); }, () => showToast("The image couldn't be saved. Try again."))
+      .then(() => { play('shutter'); showToast(t('deck.saved')); }, () => showToast(t('deck.saveFailed')))
       .finally(() => setShot(null));
   };
   return (
@@ -273,32 +279,32 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
             <span class="tag">{label}</span>
             <span class="topline-end">
               {auto && (
-                <button type="button" class="btn icon-only small" aria-label={paused ? 'Play' : 'Pause'} aria-pressed={paused}
-                        title={paused ? 'Play' : 'Pause'} onClick={() => setPaused(!paused)}>
+                <button type="button" class="btn icon-only small" aria-label={t(paused ? 'deck.play' : 'deck.pause')} aria-pressed={paused}
+                        title={t(paused ? 'deck.play' : 'deck.pause')} onClick={() => setPaused(!paused)}>
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     {paused ? <path d="M8 5.5v13l11-6.5z" fill="currentColor" /> : <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />}
                   </svg>
                 </button>
               )}
               <SoundToggle />
-              <span class="num">{index + 1} of {cards.length}</span>
+              <span class="num">{t('deck.count', { i: index + 1, n: cards.length })}</span>
             </span>
           </div>
-          <Recover key={index} fallback={<p class="lead">This card couldn't be shown.</p>}>
+          <Recover key={index} fallback={<p class="lead">{t('err.card')}</p>}>
             <CardView card={card} source={source} revealed={revealed} choices={choices} result={results.get(index)} onReveal={reveal} />
           </Recover>
         </div>
         {burst === index && <Burst onEnd={() => setBurst(null)} />}
       </article>
-      <nav class="navbar" aria-label="Cards">
-        <button type="button" class="btn" onClick={() => (index === 0 ? onBack() : prev())}><ChevronLeft />Back</button>
-        <button type="button" class="btn icon-only" aria-label="Save as image" title="Save as image" disabled={shot !== null} onClick={() => setShot(index)}>
+      <nav class="navbar" aria-label={t('deck.nav')}>
+        <button type="button" class="btn" onClick={() => (index === 0 ? onBack() : prev())}><ChevronLeft />{t('deck.back')}</button>
+        <button type="button" class="btn icon-only" aria-label={t('deck.save')} title={t('deck.save')} disabled={shot !== null} onClick={() => setShot(index)}>
           <Download />
         </button>
-        <button type="button" class="btn primary" onClick={next}>Next<ChevronRight /></button>
+        <button type="button" class="btn primary" onClick={next}>{t('deck.next')}<ChevronRight /></button>
       </nav>
-      {mouse && <p class="keys meta">Use <kbd>←</kbd> <kbd>→</kbd> or <kbd>Space</kbd> to move</p>}
-      <p class="sr" aria-live="polite">{TITLES[card.kind]}, {index + 1} of {cards.length}</p>
+      {mouse && <p class="keys meta">{rich('deck.keys', { keys: <><kbd>←</kbd> <kbd>→</kbd></>, space: <kbd>Space</kbd> })}</p>}
+      <p class="sr" aria-live="polite">{title(card.kind)}{t('list.comma')}{t('deck.count', { i: index + 1, n: cards.length })}</p>
       <Toast text={toast} />
       {shot !== null && <Shots cards={[cards[shot]]} label={label} source={source} onReady={saveShot} />}
     </div>

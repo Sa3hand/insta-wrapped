@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
+import { t } from '../i18n';
 import { Ambient } from './Ambient';
 import { play } from './sound';
 
@@ -14,13 +15,12 @@ export function LoadingScreen({ step, done, total, zip, mouse }: Props) {
     if (step > was.current) play('pop');
     was.current = step;
   }, [step]);
-  const lines = ['Opening your file…', zip ? 'Unzipping…' : 'Listing your files…', 'Reading your likes, saves and comments…',
-    'Reading your messages…', 'Crunching the numbers…'];
+  const lines = [t('load.opening'), t(zip ? 'load.unzipping' : 'load.listing'), t('load.activity'), t('load.messages'), t('load.crunching')];
   return (
     <main class="page bg-night loading" aria-busy="true">
       <Ambient motif="ready" />
       <span class="spinner" aria-hidden="true" />
-      <h1 class="display">Making your Wrapped</h1>
+      <h1 class="display">{t('load.title')}</h1>
       <ol class="steps-list">
         {lines.map((text, i) => {
           const state = i < step ? 'done' : i === step ? 'now' : 'todo';
@@ -28,18 +28,18 @@ export function LoadingScreen({ step, done, total, zip, mouse }: Props) {
             <li key={i} data-state={state}>
               <span class="dot" aria-hidden="true">{state === 'done' && <Check />}</span>
               <span>{text}</span>
-              {state === 'done' && <span class="sr"> (done)</span>}
+              {state === 'done' && <span class="sr">{t('load.done')}</span>}
             </li>
           );
         })}
       </ol>
       <div
-        class="meter" role="progressbar" aria-label="Files read"
+        class="meter" role="progressbar" aria-label={t('load.meter')}
         {...(total ? { 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': done } : {})}
       >
         <i style={{ transform: `scaleX(${total ? done / total : 0})` }} />
       </div>
-      <p class="sub">Everything stays on this {mouse ? 'computer' : 'phone'}.</p>
+      <p class="sub">{t(mouse ? 'load.computer' : 'load.phone')}</p>
     </main>
   );
 }

@@ -6,7 +6,7 @@ import { localDayKey } from '../../time';
 import { formatDay } from '../../format';
 import { mediaUrl } from '../media';
 import { reducedMotion, Still } from '../motion';
-import { HeroCount, n, s, type Ctx, type View } from './parts';
+import { HeroCount, joinList, n, t, type Ctx, type View } from './parts';
 
 const TILES = 6;
 
@@ -24,7 +24,7 @@ function Tile({ item, source, tilt }: { item: OwnMedia; source: ExportSource; ti
     mediaUrl(source, item.path).then(u => { if (live) setUrl(u); }, () => {});
     return () => { live = false; };
   }, [source, item.path]);
-  const alt = `Your ${item.kind} from ${formatDay(localDayKey(item.ts))}`;
+  const alt = t(item.kind === 'story' ? 'ownMedia.altStory' : 'ownMedia.altPost', { date: formatDay(localDayKey(item.ts)) });
   return (
     <li class={`tile ${tilt}`}>
       {url && (item.media === 'video'
@@ -41,14 +41,14 @@ export function view(c: OwnMediaCard, ctx: Ctx): View {
   return {
     hero: (
       <HeroCount value={all.length}>
-        {[
-          c.stories.length > 0 && `${n(c.stories.length)} ${s(c.stories.length, 'story', 'stories')}`,
-          c.posts.length > 0 && `${n(c.posts.length)} ${s(c.posts.length, 'post')}`,
-        ].filter(Boolean).join(' and ')} you shared
+        {t('ownMedia.lead', { list: joinList([
+          c.stories.length > 0 && t('ownMedia.stories', { n: n(c.stories.length) }, c.stories.length),
+          c.posts.length > 0 && t('ownMedia.posts', { n: n(c.posts.length) }, c.posts.length),
+        ].filter((x): x is string => Boolean(x))) })}
       </HeroCount>
     ),
     body: tiles.length && source
       ? <ul class="collage">{tiles.map((m, i) => <Tile key={m.path} item={m} source={source} tilt={i % 2 ? 'tilt-r' : 'tilt-l'} />)}</ul>
-      : <p class="meta">This export has no photo or video files, so only the counts show.</p>,
+      : <p class="meta">{t('ownMedia.none')}</p>,
   };
 }

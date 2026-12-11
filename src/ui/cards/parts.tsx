@@ -2,15 +2,24 @@ import type { ComponentChildren } from 'preact';
 import type { ExportSource } from '../../parse/source';
 import type { Ranked } from '../../stats/rank';
 import { formatNumber } from '../../format';
+import { t, type Id } from '../../i18n';
 import { CountUp } from '../motion';
+
+export { rich, t } from '../../i18n';
 
 export interface Ctx { source?: ExportSource }
 /** What a card shows under its title: the hero (name or number with one line) and the stickers below it. */
 export interface View { hero?: ComponentChildren; body?: ComponentChildren }
 
 export const n = formatNumber;
-export const s = (count: number, one: string, many = `${one}s`) => (count === 1 ? one : many);
-export type Unit = [one: string, many: string];
+/** A word that goes after a count: its id in the text tables, which holds the one and many forms. */
+export type Unit = Id;
+
+/** "a, b and c" in the site's language. */
+export function joinList(items: string[]): string {
+  if (items.length < 2) return items.join('');
+  return items.slice(0, -1).join(t('list.comma')) + t('list.and') + items[items.length - 1];
+}
 
 export function HeroName({ name, children }: { name: string; children?: ComponentChildren }) {
   return (
@@ -48,7 +57,7 @@ export function Rows({ items, from = 1, unit, compact }: { items: Ranked; from?:
         <li key={i}>
           <span class="rank" aria-hidden="true">{from + i}</span>
           <span class="name" dir="auto">{it.name}</span>
-          <span class="count"><b>{n(it.count)}</b><span>{s(it.count, ...unit)}</span></span>
+          <span class="count"><b>{n(it.count)}</b><span>{t(unit, {}, it.count)}</span></span>
         </li>
       ))}
     </ol>
@@ -76,8 +85,8 @@ export function NameList({ items, unit }: { items: Ranked; unit?: Unit }) {
     <>
       {items.map((it, i) => (
         <span key={i}>
-          {i > 0 && (i === items.length - 1 ? ' and ' : ', ')}
-          <Name>{it.name}</Name> {n(it.count)}{unit ? ` ${s(it.count, ...unit)}` : ''}
+          {i > 0 && (i === items.length - 1 ? t('list.and') : t('list.comma'))}
+          <Name>{it.name}</Name> {n(it.count)}{unit ? ` ${t(unit, {}, it.count)}` : ''}
         </span>
       ))}
     </>

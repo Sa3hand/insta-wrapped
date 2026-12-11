@@ -1,15 +1,15 @@
 import { hourLabel } from '../../stats/facts';
 import type { ClockCard } from '../../stats/types';
 import { Bars } from '../charts/Bars';
-import { HeroText, type View } from './parts';
+import { HeroText, t, type View } from './parts';
 
 export function view(c: ClockCard): View {
   const peak = hourLabel(c.peakHour), quiet = hourLabel(c.quietHour);
   return {
-    hero: <HeroText text={peak}>is your busiest hour. The quietest is {quiet}.</HeroText>,
+    hero: <HeroText text={peak}>{t('clock.lead', { hour: quiet })}</HeroText>,
     body: (
-      <Bars values={c.hours} labels={['12 am', '6 am', '12 pm', '6 pm']} highlight={c.peakHour} peakLabel={peak}
-            summary={`Bar chart of likes and messages by hour. Busiest at ${peak}, quietest at ${quiet}.`} />
+      <Bars values={c.hours} labels={[0, 6, 12, 18].map(hourLabel)} highlight={c.peakHour} peakLabel={peak}
+            summary={t('clock.chart', { peak, quiet })} />
     ),
   };
 }

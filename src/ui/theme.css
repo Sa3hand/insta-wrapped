@@ -63,6 +63,7 @@ h1.display, .hero { font-size: 44px; }
 .meta { font-size: 12px; line-height: 1.4; }
 /* names keep their own direction but line up with the card's left edge */
 [dir="auto"] { text-align: left; unicode-bidi: isolate; }
+[dir="rtl"] [dir="auto"] { text-align: right; }
 mark { background: var(--hl); color: var(--ink); padding: 0 var(--s1); }
 
 /* Stickers: white cut-outs with a soft shadow, one strip of tape and a small tilt. */
@@ -76,7 +77,7 @@ mark { background: var(--hl); color: var(--ink); padding: 0 var(--s1); }
        transform: rotate(-2deg); }
 .chip { align-self: flex-start; padding: var(--s2) var(--s3); font-size: 14px; }
 .note { padding: var(--s3) var(--s4); font: 600 22px/1.3 var(--note-font); text-wrap: pretty; }
-.note::after { content: ''; position: absolute; left: 24px; top: -8px; width: 16px; height: 16px; background: var(--white); transform: rotate(45deg); }
+.note::after { content: ''; position: absolute; inset-inline-start: 24px; top: -8px; width: 16px; height: 16px; background: var(--white); transform: rotate(45deg); }
 .alert { padding: var(--s3) var(--s4); font-weight: 600; }
 
 /* Buttons: the ink pill is the one action colour; at least 48px. */
@@ -104,7 +105,7 @@ mark { background: var(--hl); color: var(--ink); padding: 0 var(--s1); }
 
 /* Start */
 .steps { padding: var(--s4); display: grid; gap: var(--s2); margin-top: var(--s2); }
-.steps ol { padding-left: var(--s6); font-size: 14px; color: var(--ink-2); display: grid; gap: var(--s2); }
+.steps ol { padding-inline-start: var(--s6); font-size: 14px; color: var(--ink-2); display: grid; gap: var(--s2); }
 .steps ol b { color: var(--ink); }
 .start-desk { flex: 1; width: 100%; max-width: 1280px; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr) 360px;
               gap: var(--s12) 96px; align-items: center; padding: var(--s12) 112px; }
@@ -147,7 +148,7 @@ ol.rows li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap
 ol.rows li + li { border-top: 1px solid rgba(0,0,0,.1); }
 .rank { font-family: var(--display-font); font-weight: 700; font-stretch: 125%; color: var(--ink-2); }
 .name { font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; min-width: 0; }
-.count { text-align: right; line-height: 1.2; }
+.count { text-align: end; line-height: 1.2; }
 .count b { display: block; font-family: var(--display-font); font-weight: 700; font-stretch: 125%; font-size: 20px; }
 .count span { font-size: 12px; color: var(--ink-2); }
 
@@ -195,7 +196,7 @@ ol.rows.compact li { min-height: 40px; }
 ol.rows.years li { grid-template-columns: 48px minmax(0, 1fr) auto; }
 .tags { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s2); }
 .tag-chip { padding: var(--s1) var(--s3); font-size: 14px; }
-.tag-chip b { margin-left: var(--s1); }
+.tag-chip b { margin-inline-start: var(--s1); }
 .tally { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
 .tally li { padding: var(--s2) var(--s3); display: grid; }
 .tally b { font: 700 20px/1.1 var(--display-font); font-stretch: 125%; }
@@ -231,7 +232,7 @@ ol.rows.years li { grid-template-columns: 48px minmax(0, 1fr) auto; }
 .type-line { margin-top: var(--s2); color: var(--fg-2); text-wrap: pretty; }
 .wrapped-tiles { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
 .wtile { width: 100%; height: 100%; min-height: 128px; display: flex; flex-direction: column; border: 0; border-radius: 18px;
-         padding: var(--s3) var(--s4); text-align: left; cursor: pointer; touch-action: manipulation; transition: scale 120ms var(--ease); }
+         padding: var(--s3) var(--s4); text-align: start; cursor: pointer; touch-action: manipulation; transition: scale 120ms var(--ease); }
 .wtile:active { scale: .97; }
 .wtile-label { font-size: 13px; font-weight: 700; line-height: 1.25; }
 .wtile-value { margin-top: auto; padding-top: var(--s4); font-size: 30px; font-weight: 800; line-height: 1.05; overflow-wrap: anywhere; }
@@ -270,6 +271,8 @@ ol.rows.years li { grid-template-columns: 48px minmax(0, 1fr) auto; }
 @keyframes card-in-prev { from { opacity: 0; transform: translateX(-24px); } }
 .screen.in-next { animation: card-in-next 220ms var(--ease); }
 .screen.in-prev { animation: card-in-prev 220ms var(--ease); }
+[dir="rtl"] .screen.in-next { animation-name: card-in-prev; }
+[dir="rtl"] .screen.in-prev { animation-name: card-in-next; }
 @keyframes sticker-in { from { opacity: 0; transform: translateY(-8px) rotate(calc(var(--tilt, 0deg) + 3deg)); } }
 .card .sticker { animation: sticker-in 320ms var(--ease) backwards; animation-delay: var(--d, 0ms); }
 @keyframes sweep { from { background-size: 0% 100%; } }
@@ -323,7 +326,7 @@ li[data-state="now"] .dot::after { content: ''; width: 12px; height: 12px; borde
 .ready .handle { align-self: center; }
 .fan { position: relative; height: 230px; margin-block: var(--s2); }
 .fan-card { position: absolute; left: 50%; top: 20px; width: 124px; height: 192px; margin-left: -62px; border-radius: 18px;
-            padding: var(--s3); display: flex; flex-direction: column; text-align: left; box-shadow: 0 12px 32px rgba(0,0,0,.35);
+            padding: var(--s3); display: flex; flex-direction: column; text-align: start; box-shadow: 0 12px 32px rgba(0,0,0,.35);
             animation: fan-in 500ms cubic-bezier(.215,.61,.355,1) backwards, float 4s ease-in-out infinite alternate; }
 .fan-0 { translate: -84px 10px; rotate: -10deg; animation-delay: 0ms, -1s; }
 .fan-1 { translate: 0 -8px; z-index: 2; animation-delay: 120ms, -2.5s; }
@@ -379,9 +382,9 @@ li[data-state="now"] .dot::after { content: ''; width: 12px; height: 12px; borde
              animation: tile-pop 260ms cubic-bezier(.215,.61,.355,1) backwards; animation-delay: calc(var(--k, 0) * 250ms); }
 @keyframes tile-pop { from { opacity: 0; transform: scale(.8); } }
 .axes { display: grid; gap: var(--s4); }
-.axis-ends { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+.axis-ends { display: flex; justify-content: space-between; gap: var(--s4); font-size: 12px; font-weight: 700; }
 .axis-track { position: relative; height: 4px; border-radius: 2px; background: var(--track); margin-top: var(--s2); }
-.axis-track i { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--fg);
+.axis-track i { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0; margin-inline-start: -8px; border-radius: 50%; background: var(--fg);
                 box-shadow: 0 1px 4px rgba(0,0,0,.25); }
 
 /* Topics: your own hashtags tiled faintly behind, drifting sideways. */
@@ -492,19 +495,19 @@ li[data-state="now"] .dot::after { content: ''; width: 12px; height: 12px; borde
 .card ol.rows.sticker { background: transparent; box-shadow: none; transform: none; padding: 0; display: grid; gap: var(--s2); width: 100%;
                         --fg: var(--cream); --fg-2: rgba(255,246,227,.75); color: var(--cream); }
 .card ol.rows.sticker::before { display: none; }
-.card ol.rows li { background: rgba(255,255,255,.13); border-radius: 14px; padding: 0 var(--s4); min-height: 48px; text-align: left; }
+.card ol.rows li { background: rgba(255,255,255,.13); border-radius: 14px; padding: 0 var(--s4); min-height: 48px; text-align: start; }
 .card ol.rows li + li { border-top: 0; }
 .card ol.rows .rank, .card ol.rows .count span { color: rgba(255,246,227,.7); }
-.card dl.facts.sticker { background: rgba(255,255,255,.13); box-shadow: none; transform: none; border-radius: 14px; width: 100%; text-align: left;
+.card dl.facts.sticker { background: rgba(255,255,255,.13); box-shadow: none; transform: none; border-radius: 14px; width: 100%; text-align: start;
                          --fg: var(--cream); color: var(--cream); }
 .card dl.facts.sticker::before { display: none; }
 .card .facts dt { color: rgba(255,246,227,.7); }
 .card .facts > div + div { border-top-color: rgba(255,255,255,.12); }
 /* "Wrapped says": a speech bubble with a little robot, plain bold text */
-.card .note { align-self: stretch; margin: auto 0 0 44px; text-align: left; transform: none; border-radius: 18px;
+.card .note { align-self: stretch; margin: auto 0 0; margin-inline-start: 44px; text-align: start; transform: none; border-radius: 18px;
               font: 600 16px/1.35 var(--font); color: var(--ink); }
 .card .note::after { display: none; }
-.card .note.no-tape::before { display: grid; place-items: center; content: '🤖'; position: absolute; left: -44px; bottom: 0; top: auto;
+.card .note.no-tape::before { display: grid; place-items: center; content: '🤖'; position: absolute; inset-inline-start: -44px; bottom: 0; top: auto;
                               width: 34px; height: 34px; margin: 0; border-radius: 50%; background: var(--white); transform: none;
                               box-shadow: 0 2px 8px rgba(0,0,0,.2); font-size: 18px; }
 .card .note .says { letter-spacing: .12em; text-transform: uppercase; font-size: 10px; color: #8A8598; }
@@ -518,7 +521,7 @@ li[data-state="now"] .dot::after { content: ''; width: 12px; height: 12px; borde
                               font: 800 13px/1 var(--display-font); font-stretch: 110%; letter-spacing: -.02em; }
 
 /* Classic layout for detail cards: left-aligned, normal title, white stickers */
-.card.classic .screen { text-align: left; align-items: stretch; }
+.card.classic .screen { text-align: start; align-items: stretch; }
 .card.classic .screen > h2.label { text-transform: none; letter-spacing: 0; font-size: 16px; font-weight: 600; color: var(--fg); margin-top: 0; }
 .card.classic .hero { color: var(--fg); }
 .card.classic .screen > .chip, .card.classic .screen .opener .chip { align-self: flex-start; }
@@ -557,7 +560,7 @@ li[data-state="now"] .dot::after { content: ''; width: 12px; height: 12px; borde
 .odds-title { font-size: 32px; line-height: 1.1; color: var(--ink); }
 .odds { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); width: 100%; }
 .odd { background: var(--night); color: var(--cream); border-radius: 18px; padding: var(--s4); display: flex; flex-direction: column;
-       gap: var(--s1); text-align: left; min-height: 120px; box-shadow: 0 8px 20px rgba(18,15,31,.18); }
+       gap: var(--s1); text-align: start; min-height: 120px; box-shadow: 0 8px 20px rgba(18,15,31,.18); }
 .odd-icon { font-size: 22px; line-height: 1; margin-bottom: auto; }
 .odd-value { font: 800 30px/1 var(--display-font); color: var(--yellow); margin-top: var(--s3); }
 .odd-label { font-size: 13px; font-weight: 600; line-height: 1.3; color: rgba(255,246,227,.85); }
@@ -575,8 +578,22 @@ li[data-state="now"] .dot::after { content: ''; width: 12px; height: 12px; borde
 .chain { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-items: center; max-width: 300px; }
 .chain i { width: 12px; height: 12px; border-radius: 3px; background: linear-gradient(135deg, #F4F14A, #FF7A2F);
            box-shadow: 0 0 6px rgba(255,170,60,.45); animation: tile-pop 200ms ease-out backwards; animation-delay: calc(300ms + var(--k) * 15ms); }
-.chain b { font: 800 13px/1 var(--display-font); color: var(--yellow); margin-left: 4px; }
+.chain b { font: 800 13px/1 var(--display-font); color: var(--yellow); margin-inline-start: 4px; }
 /* a roast line in place of the side note: a hint of flame on the bubble */
 .card .note.roasted { box-shadow: 0 0 0 2px #FF7A2F, 0 8px 20px rgba(0,0,0,.2); }
 .card .note.roasted .says { color: #C2410C; }
 @media (prefers-reduced-motion: reduce) { .chain i { animation: none; } }
+
+/* Language switch on the first screen */
+.intro-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; }
+.lang-switch { display: flex; gap: var(--s2); }
+.lang-switch .btn { min-height: 44px; padding: 0 var(--s3); font-size: 14px; }
+.lang-switch .btn[lang="ckb"] { font-family: 'Noto Sans Arabic', sans-serif; }
+
+/* Kurdish reads right to left */
+[dir="rtl"] .flip { transform: scaleX(-1); }
+[dir="rtl"] .meter i, [dir="rtl"] .progress i.now > i { transform-origin: right; }
+/* spacing letters apart breaks the joins between Arabic letters */
+[dir="rtl"] * { letter-spacing: 0 !important; }
+/* marks above and below Arabic letters need more room between lines */
+[dir="rtl"] .wtile-value { line-height: 1.3; padding-bottom: var(--s2); }

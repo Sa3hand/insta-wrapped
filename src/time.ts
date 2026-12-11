@@ -1,3 +1,5 @@
+import { t } from './i18n';
+
 /** Every timestamp in the model is in milliseconds; every date is in the device's local time zone. */
 export type Period = { kind: 'year'; year: number } | { kind: 'all' };
 
@@ -18,7 +20,10 @@ export function localMonthKey(ms: number): string {
 
 export const inPeriod = (ms: number, p: Period): boolean => p.kind === 'all' || localYear(ms) === p.year;
 
-export const periodLabel = (p: Period): string => (p.kind === 'all' ? 'All time' : String(p.year));
+export const periodLabel = (p: Period): string => (p.kind === 'all' ? t('period.all') : String(p.year));
+
+/** The same in every language, for keys and file names. */
+export const periodKey = (p: Period): string => (p.kind === 'all' ? 'all' : String(p.year));
 
 /** A local calendar day as a whole number, so day differences ignore daylight saving. */
 function dayNumber(ms: number): number {

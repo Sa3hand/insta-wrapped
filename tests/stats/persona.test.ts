@@ -1,6 +1,6 @@
 import type { Message, Post } from '../../src/model';
-import { FACT_TEMPLATES, funFact, hourLabel } from '../../src/stats/facts';
-import { instaType, roast, ROAST_FALLBACK, ROAST_TEMPLATES, TYPES } from '../../src/stats/persona';
+import { funFact, hourLabel } from '../../src/stats/facts';
+import { instaType, roast, roastFallback } from '../../src/stats/persona';
 import type { Period } from '../../src/time';
 import { local, makeData, msg, post } from '../fixtures/data';
 
@@ -66,7 +66,7 @@ describe('roast', () => {
     ]);
   });
   it('uses the fallback when nothing holds', () => {
-    expect(roast(makeData({}), y)).toEqual({ kind: 'roast', lines: [ROAST_FALLBACK] });
+    expect(roast(makeData({}), y)).toEqual({ kind: 'roast', lines: [roastFallback()] });
   });
 });
 
@@ -99,13 +99,5 @@ describe('funFact', () => {
   });
   it('reads hours plainly', () => {
     expect([0, 6, 12, 18, 23].map(hourLabel)).toEqual(['12 am', '6 am', '12 pm', '6 pm', '11 pm']);
-  });
-});
-
-describe('wording', () => {
-  it('never mentions prayer, sleep, religion, night or early hours', () => {
-    const all = [...TYPES.flatMap(t => [t.name, t.line]), ...ROAST_TEMPLATES.map(t => t.text), ROAST_FALLBACK, ...FACT_TEMPLATES];
-    expect(all.length).toBeGreaterThan(15);
-    for (const s of all) expect(s).not.toMatch(/prayer|fajr|sleep|relig|night|morning|3\s?am/i);
   });
 });

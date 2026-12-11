@@ -1,5 +1,6 @@
 import type { ExportSource } from '../../parse/source';
-import { TITLES } from '../../stats/deck';
+import { t } from '../../i18n';
+import { title } from '../../stats/deck';
 import type { Card, CardKind } from '../../stats/types';
 import { view as calls } from './calls';
 import { view as clock } from './clock';
@@ -71,11 +72,11 @@ export function CardView({ card, source, revealed = true, choices, result, onRev
   const note = result || card.roast || card.fact;
   return (
     <>
-      <h2 class="label">{TITLES[card.kind]}</h2>
+      <h2 class="label">{title(card.kind)}</h2>
       {v.hero}
       {card.delta && <p class="sticker no-tape chip tilt-l num">{card.delta}</p>}
       {v.body}
-      {note && <p class={`sticker no-tape note tilt-r${roast ? ' roasted' : ''}`}><span class="says">{roast ? 'Roast 🔥' : 'Side note'}</span><span>{note}</span></p>}
+      {note && <p class={`sticker no-tape note tilt-r${roast ? ' roasted' : ''}`}><span class="says">{t(roast ? 'deck.roast' : 'deck.sideNote')}</span><span>{note}</span></p>}
     </>
   );
 }

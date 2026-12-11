@@ -1,3 +1,4 @@
+import { t as tx } from '../i18n';
 import type { ExportData } from '../model';
 import { localYear, periodDays, type Period } from '../time';
 import { formatDuration, formatNumber } from '../format';
@@ -6,7 +7,7 @@ import { comments, mostLiked, notInterested, reelPace, saves, topics } from './l
 import { calls, emojiReactions, friendship, reelBuddies, replySpeed, topPeople, topWords, words, yourYears } from './messages';
 import { clock, follows, ownMedia, storiesReacted } from './other';
 import { opener } from './opener';
-import { instaType, ROAST_FALLBACK, roastNotes } from './persona';
+import { instaType, roastFallback, roastNotes } from './persona';
 import { round1 } from './rank';
 import type { Card, CardKind, TalkCard, TogetherCard } from './types';
 
@@ -21,13 +22,8 @@ const MAKERS: [CardKind, Maker][] = [
   ['type', instaType],
 ];
 
-export const TITLES: Record<CardKind, string> = {
-  opener: 'In your year you…', odds: 'Odds & ends', talk: 'How you talk', together: 'Your longest streak', mostLiked: 'Most-liked account', topPeople: 'Top 5 people you message', reelBuddies: 'Reel buddies',
-  replySpeed: 'Reply speed', calls: 'Calls', emoji: 'Emoji & reactions', words: 'Words you typed', topWords: "Words you couldn't stop saying",
-  friendship: 'Firsts & streaks', years: 'Your years', reelPace: 'Reel pace', clock: 'Your Instagram clock',
-  topics: 'Your topics', saves: 'Saves', comments: 'Comments', notInterested: '"Show me less"', stories: 'Stories',
-  ownMedia: 'Your posts & stories', follows: 'Follows', type: 'Your Instagram type', roast: 'Roast',
-};
+/** A card's title in the site's language. */
+export const title = (kind: CardKind): string => tx(`title.${kind}`);
 
 /** The one number a card is about, used for the year-on-year note. */
 export function mainCount(c: Card): number | null {
@@ -53,10 +49,10 @@ export function mainCount(c: Card): number | null {
 
 export function yearDelta(curr: number, prev: number, prevYear: number): string {
   const ratio = curr / prev;
-  if (ratio >= 2) return `${String(round1(ratio)).replace(/\.0$/, '')}× ${prevYear}`;
+  if (ratio >= 2) return tx('delta.times', { x: String(round1(ratio)).replace(/\.0$/, ''), year: prevYear });
   const pct = Math.round(((curr - prev) / prev) * 100);
-  if (Math.abs(pct) < 5) return `about the same as ${prevYear}`;
-  return pct > 0 ? `${pct}% more than ${prevYear}` : `${-pct}% fewer than ${prevYear}`;
+  if (Math.abs(pct) < 5) return tx('delta.same', { year: prevYear });
+  return pct > 0 ? tx('delta.more', { pct, year: prevYear }) : tx('delta.fewer', { pct: -pct, year: prevYear });
 }
 
 export function buildDeck(d: ExportData, p: Period): Card[] {
@@ -81,7 +77,7 @@ export function buildDeck(d: ExportData, p: Period): Card[] {
     const card = cards.find(c => c.kind === about);
     if (card && !card.roast) { card.roast = line; roasted = true; }
   }
-  if (!roasted) { const type = cards.find(c => c.kind === 'type'); if (type) type.roast = ROAST_FALLBACK; }
+  if (!roasted) { const type = cards.find(c => c.kind === 'type'); if (type) type.roast = roastFallback(); }
   // Reply speed + words typed, and calls + firsts & streaks, become one card each when both of a pair are there
   const pair = (a: CardKind, b: CardKind, make: (x: Card, y: Card) => Card) => {
     const x = cards.find(c => c.kind === a), y = cards.find(c => c.kind === b);
@@ -102,13 +98,13 @@ export function buildDeck(d: ExportData, p: Period): Card[] {
   const small = cards.filter(c => c.kind === 'comments' || c.kind === 'stories' || c.kind === 'notInterested' || c.kind === 'follows');
   if (small.length >= 2) {
     const tiles: { icon: string; value: number; label: string }[] = [];
-    const add = (icon: string, value: number, one: string, many: string) => tiles.push({ icon, value, label: value === 1 ? one : many });
+    const add = (icon: string, value: number, id: 'odds.comments' | 'odds.stories' | 'odds.showLess' | 'odds.follows') => tiles.push({ icon, value, label: tx(id, {}, value) });
     const order = ['comments', 'stories', 'notInterested', 'follows'];
     for (const c of [...small].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))) {
-      if (c.kind === 'comments') add('💬', c.total, 'comment written', 'comments written');
-      if (c.kind === 'stories') add('🗳️', c.total, 'story reaction', 'story reactions');
-      if (c.kind === 'notInterested') add('🙈', c.total, 'time you said "show me less"', 'times you said "show me less"');
-      if (c.kind === 'follows') add('➕', c.followed, 'account you followed', 'accounts you followed');
+      if (c.kind === 'comments') add('💬', c.total, 'odds.comments');
+      if (c.kind === 'stories') add('🗳️', c.total, 'odds.stories');
+      if (c.kind === 'notInterested') add('🙈', c.total, 'odds.showLess');
+      if (c.kind === 'follows') add('➕', c.followed, 'odds.follows');
     }
     const at = cards.indexOf(small[0]);
     const rest = cards.filter(c => !(small as Card[]).includes(c));
@@ -134,7 +130,6 @@ export function availableYears(d: ExportData): number[] {
 }
 
 const n = formatNumber;
-const plural = (count: number, one: string, many = `${one}s`) => (count === 1 ? one : many);
 
 /** A tile on the final page: what it is, one big value and a short line. */
 export interface Tile { label: string; value: string; sub: string }
@@ -142,47 +137,45 @@ export interface Tile { label: string; value: string; sub: string }
 /** The final page's tile for a card. Names are isolated so they can't flip the line they sit in. Not for the type or the roast. */
 export function tile(c: Card): Tile | null {
   const t = (label: string, value: string, sub: string): Tile => ({ label, value, sub });
+  const streak = (days: number, name: string) => t(tx('tile.streak'), tx('tile.streakValue', { n: n(days) }, days), tx('tile.streakWith', { name: iso(name) }));
   switch (c.kind) {
-    case 'mostLiked': return t(TITLES.mostLiked, `@${iso(c.top[0].name)}`, `${n(c.top[0].count)} ${plural(c.top[0].count, 'like')}`);
+    case 'mostLiked': return t(title('mostLiked'), `@${iso(c.top[0].name)}`, tx('opener.likes', { n: n(c.top[0].count) }, c.top[0].count));
     case 'topPeople': return c.people[0]
-      ? t('Your #1 person', iso(c.people[0].name), `${n(c.people[0].sent)} ${plural(c.people[0].sent, 'message')} from you`)
-      : t('Messages', n(c.allSent), `${plural(c.allSent, 'message')} you sent`);
+      ? t(tx('tile.topPerson'), iso(c.people[0].name), tx('tile.topPersonSub', { n: n(c.people[0].sent) }, c.people[0].sent))
+      : t(tx('tile.messages'), n(c.allSent), tx('tile.messagesSub', {}, c.allSent));
     case 'reelPace': {
       const all = c.reelsLiked + c.reelsSaved + c.reelsSent; // under 0.05 a day rounds to 0: the count says more
       return c.perDay > 0
-        ? t(TITLES.reelPace, String(c.perDay), `${plural(c.perDay, 'reel')} a day, ${n(all)} in all`)
-        : t(TITLES.reelPace, n(all), `${plural(all, 'reel')} in all`);
+        ? t(title('reelPace'), String(c.perDay), tx('tile.reelPerDay', { n: n(all) }, c.perDay))
+        : t(title('reelPace'), n(all), tx('tile.reelsAll', {}, all));
     }
-    case 'clock': return t(TITLES.clock, hourLabel(c.peakHour), 'your busiest hour');
-    case 'saves': return t(TITLES.saves, n(c.total), `${plural(c.total, 'post')} you kept`);
-    case 'follows': return t(TITLES.follows, n(c.followed), `${plural(c.followed, 'account')} you followed`);
-    case 'comments': return t(TITLES.comments, n(c.total), `${plural(c.total, 'comment')} you left`);
-    case 'calls': return t(TITLES.calls, n(c.count), `${formatDuration(c.totalSec)} in all`);
-    case 'words': return t(TITLES.words, n(c.total), 'in your messages');
-    case 'topWords': return t('Your word', iso(c.top[0].name), `${n(c.top[0].count)} ${plural(c.top[0].count, 'time')}`);
+    case 'clock': return t(title('clock'), hourLabel(c.peakHour), tx('tile.busiestHour'));
+    case 'saves': return t(title('saves'), n(c.total), tx('tile.kept', {}, c.total));
+    case 'follows': return t(title('follows'), n(c.followed), tx('tile.followed', {}, c.followed));
+    case 'comments': return t(title('comments'), n(c.total), tx('tile.commented', {}, c.total));
+    case 'calls': return t(title('calls'), n(c.count), tx('tile.callsSub', { duration: formatDuration(c.totalSec) }));
+    case 'words': return t(title('words'), n(c.total), tx('tile.wordsSub'));
+    case 'topWords': return t(tx('tile.word'), iso(c.top[0].name), tx('tile.wordSub', { n: n(c.top[0].count) }, c.top[0].count));
     case 'emoji': {
-      const [top, verb] = c.topEmoji[0] ? [c.topEmoji[0], 'used'] : [c.topReactions[0], 'reacted with'];
-      return t('Your emoji', top.name, `${verb} ${n(top.count)} ${plural(top.count, 'time')}`);
+      const [top, id] = c.topEmoji[0] ? [c.topEmoji[0], 'tile.emojiUsed' as const] : [c.topReactions[0], 'tile.emojiReacted' as const];
+      return t(tx('tile.emoji'), top.name, tx(id, { n: n(top.count) }, top.count));
     }
-    case 'topics': return t('Your top topic', `#${iso(c.top[0].name)}`, 'your top hashtag');
-    case 'stories': return t(TITLES.stories, n(c.total), `${plural(c.total, 'story', 'stories')} you reacted to`);
+    case 'topics': return t(tx('tile.topic'), `#${iso(c.top[0].name)}`, tx('tile.topicSub'));
+    case 'stories': return t(title('stories'), n(c.total), tx('tile.storiesSub', {}, c.total));
     case 'ownMedia': {
       const all = c.stories.length + c.posts.length;
-      return t(TITLES.ownMedia, n(all), `${plural(all, 'thing')} you shared`);
+      return t(title('ownMedia'), n(all), tx('tile.sharedSub', {}, all));
     }
-    case 'notInterested': return t(TITLES.notInterested, n(c.total), `${plural(c.total, 'time')} you asked`);
-    case 'replySpeed': return t(TITLES.replySpeed, formatDuration(c.yourMedianSec), 'your usual reply time');
-    case 'reelBuddies': return t('Reel buddy', iso(c.top[0].name), `${n(c.top[0].count)} ${plural(c.top[0].count, 'reel')} traded`);
-    case 'friendship': {
-      const p = c.people[0];
-      return t('Longest streak', `${n(p.longestStreak)} ${plural(p.longestStreak, 'day')}`, `with ${iso(p.name)}`);
-    }
-    case 'years': return t(TITLES.years, `${c.years[0].year}–${c.years[c.years.length - 1].year}`, 'on Instagram');
+    case 'notInterested': return t(title('notInterested'), n(c.total), tx('tile.askedSub', {}, c.total));
+    case 'replySpeed': return t(title('replySpeed'), formatDuration(c.yourMedianSec), tx('tile.replySub'));
+    case 'reelBuddies': return t(tx('tile.reelBuddy'), iso(c.top[0].name), tx('tile.reelBuddySub', { n: n(c.top[0].count) }, c.top[0].count));
+    case 'friendship': return streak(c.people[0].longestStreak, c.people[0].name);
+    case 'years': return t(title('years'), `${c.years[0].year}–${c.years[c.years.length - 1].year}`, tx('tile.yearsSub'));
     case 'type': case 'roast': case 'opener': case 'odds': return null;
-    case 'talk': return t(TITLES.replySpeed, formatDuration(c.reply.yourMedianSec), 'your usual reply time');
+    case 'talk': return t(title('replySpeed'), formatDuration(c.reply.yourMedianSec), tx('tile.replySub'));
     case 'together': {
       const p = c.friendship.people.reduce((a, x) => (x.longestStreak > a.longestStreak ? x : a), c.friendship.people[0]);
-      return t('Longest streak', `${n(p.longestStreak)} ${plural(p.longestStreak, 'day')}`, `with ${iso(p.name)}`);
+      return streak(p.longestStreak, p.name);
     }
   }
 }
