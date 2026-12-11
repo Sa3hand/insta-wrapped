@@ -66,14 +66,15 @@ export interface CardViewProps {
 export function CardView({ card, source, revealed = true, choices, result, onReveal }: CardViewProps) {
   if (card.kind === 'topPeople' && !revealed && choices) return <Guess choices={choices} onReveal={onReveal} />;
   const v = (VIEWS[card.kind] as (c: Card, ctx: Ctx) => View)(card, { source });
-  const note = result || card.fact;
+  const roast = !result && card.roast;
+  const note = result || card.roast || card.fact;
   return (
     <>
       <h2 class="label">{TITLES[card.kind]}</h2>
       {v.hero}
       {card.delta && <p class="sticker no-tape chip tilt-l num">{card.delta}</p>}
       {v.body}
-      {note && <p class="sticker no-tape note tilt-r"><span class="says">Side note</span><span>{note}</span></p>}
+      {note && <p class={`sticker no-tape note tilt-r${roast ? ' roasted' : ''}`}><span class="says">{roast ? 'Roast 🔥' : 'Side note'}</span><span>{note}</span></p>}
     </>
   );
 }

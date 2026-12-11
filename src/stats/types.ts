@@ -56,6 +56,6 @@ export type Card = (
   | OpenerCard | OddsCard | TalkCard | TogetherCard | MostLikedCard | TopPeopleCard | ReelBuddiesCard | ReplySpeedCard | CallsCard | EmojiCard | WordsCard | FriendshipCard
   | YearsCard | ReelPaceCard | ClockCard | TopicsCard | SavesCard | CommentsCard | NotInterestedCard | StoriesCard
   | OwnMediaCard | FollowsCard | TypeCard | RoastCard
-) & { delta?: string; fact?: string };
+) & { delta?: string; fact?: string; /** a roast line about this card, shown in place of the fact */ roast?: string };
 
 export type CardKind = Card['kind'];

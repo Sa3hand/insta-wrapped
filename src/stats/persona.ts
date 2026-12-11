@@ -4,7 +4,7 @@ import { iso } from './facts';
 import { comments, mostLiked, notInterested, saves } from './likes';
 import { reelBuddies, topPeople } from './messages';
 
-import type { RoastCard, TypeAxis, TypeCard } from './types';
+import type { CardKind, RoastCard, TypeAxis, TypeCard } from './types';
 
 /** L likes, S saves, M my sent messages, R my reels sent, C comments, Q story interactions. */
 type Signals = { L: number; S: number; M: number; R: number; C: number; Q: number };
@@ -56,28 +56,28 @@ const f = (n: number) => n.toLocaleString('en-US');
 type Fill = (d: ExportData, p: Period) => string | null;
 
 /** In order; those that hold are filled with real numbers, and the first 3 are kept. */
-export const ROAST_TEMPLATES: { text: string; fill: Fill }[] = [
-  { text: "You sent {name} {n} reels. That's not friendship, that's a delivery service.", fill: (d, p) => {
+export const ROAST_TEMPLATES: { text: string; about: CardKind; fill: Fill }[] = [
+  { text: "You sent {name} {n} reels. That's not friendship, that's a delivery service.", about: 'reelBuddies', fill: (d, p) => {
     const top = reelBuddies(d, p)?.top[0];
     return top && top.count >= 50 ? `You sent ${iso(top.name)} ${f(top.count)} reels. That's not friendship, that's a delivery service.` : null;
   } },
-  { text: '{n} messages with {name}. At this point just move in together.', fill: (d, p) => {
+  { text: '{n} messages with {name}. At this point just move in together.', about: 'topPeople', fill: (d, p) => {
     const top = topPeople(d, p)?.people[0];
     return top && top.total >= 1000 ? `${f(top.total)} messages with ${iso(top.name)}. At this point just move in together.` : null;
   } },
-  { text: '{n} likes for {name}. They should be paying you.', fill: (d, p) => {
+  { text: '{n} likes for {name}. They should be paying you.', about: 'mostLiked', fill: (d, p) => {
     const top = mostLiked(d, p)?.top[0];
     return top && top.count >= 50 ? `${f(top.count)} likes for ${iso(top.name)}. They should be paying you.` : null;
   } },
-  { text: "{n} saves. You're not saving posts, you're building an archive you'll never open.", fill: (d, p) => {
+  { text: "{n} saves. You're not saving posts, you're building an archive you'll never open.", about: 'saves', fill: (d, p) => {
     const n = saves(d, p)?.total ?? 0;
     return n >= 100 ? `${f(n)} saves. You're not saving posts, you're building an archive you'll never open.` : null;
   } },
-  { text: "You told Instagram 'not interested' {n} times. It still didn't listen.", fill: (d, p) => {
+  { text: "You told Instagram 'not interested' {n} times. It still didn't listen.", about: 'notInterested', fill: (d, p) => {
     const n = notInterested(d, p)?.total ?? 0;
     return n >= 100 ? `You told Instagram 'not interested' ${f(n)} times. It still didn't listen.` : null;
   } },
-  { text: "{n} comments. You're basically staff in some comment sections.", fill: (d, p) => {
+  { text: "{n} comments. You're basically staff in some comment sections.", about: 'comments', fill: (d, p) => {
     const n = comments(d, p)?.total ?? 0;
     return n >= 100 ? `${f(n)} comments. You're basically staff in some comment sections.` : null;
   } },
@@ -93,4 +93,14 @@ export function roast(d: ExportData, p: Period): RoastCard {
     if (line) lines.push(line);
   }
   return { kind: 'roast', lines: lines.length ? lines : [ROAST_FALLBACK] };
+}
+
+/** Every roast line that holds, with the card it's about, so each can sit on that card. */
+export function roastNotes(d: ExportData, p: Period): { about: CardKind; line: string }[] {
+  const out: { about: CardKind; line: string }[] = [];
+  for (const t of ROAST_TEMPLATES) {
+    const line = t.fill(d, p);
+    if (line) out.push({ about: t.about, line });
+  }
+  return out;
 }

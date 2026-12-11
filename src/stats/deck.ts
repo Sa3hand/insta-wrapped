@@ -6,7 +6,7 @@ import { comments, mostLiked, notInterested, reelPace, saves, topics } from './l
 import { calls, emojiReactions, friendship, reelBuddies, replySpeed, topPeople, words, yourYears } from './messages';
 import { clock, follows, ownMedia, storiesReacted } from './other';
 import { opener } from './opener';
-import { instaType, roast } from './persona';
+import { instaType, ROAST_FALLBACK, roastNotes } from './persona';
 import { round1 } from './rank';
 import type { Card, CardKind, TalkCard, TogetherCard } from './types';
 
@@ -18,11 +18,11 @@ const MAKERS: [CardKind, Maker][] = [
   ['calls', calls], ['emoji', emojiReactions], ['words', words], ['friendship', friendship], ['years', yourYears],
   ['reelPace', reelPace], ['clock', clock], ['topics', topics], ['saves', saves], ['comments', comments],
   ['notInterested', notInterested], ['stories', storiesReacted], ['ownMedia', ownMedia], ['follows', follows],
-  ['type', instaType], ['roast', roast],
+  ['type', instaType],
 ];
 
 export const TITLES: Record<CardKind, string> = {
-  opener: 'In your year you…', odds: 'Odds & ends', talk: 'How you talk', together: 'Time together', mostLiked: 'Most-liked account', topPeople: 'Top 5 people you message', reelBuddies: 'Reel buddies',
+  opener: 'In your year you…', odds: 'Odds & ends', talk: 'How you talk', together: 'Your longest streak', mostLiked: 'Most-liked account', topPeople: 'Top 5 people you message', reelBuddies: 'Reel buddies',
   replySpeed: 'Reply speed', calls: 'Calls', emoji: 'Emoji & reactions', words: 'Words you typed',
   friendship: 'Firsts & streaks', years: 'Your years', reelPace: 'Reel pace', clock: 'Your Instagram clock',
   topics: 'Your topics', saves: 'Saves', comments: 'Comments', notInterested: '"Show me less"', stories: 'Stories',
@@ -75,6 +75,13 @@ export function buildDeck(d: ExportData, p: Period): Card[] {
     if (fact) card.fact = fact;
     cards.push(card);
   }
+  // The roast is spread over the deck: each line sits on the card it's about; a quiet year's line on your type
+  let roasted = false;
+  for (const { about, line } of roastNotes(d, p)) {
+    const card = cards.find(c => c.kind === about);
+    if (card && !card.roast) { card.roast = line; roasted = true; }
+  }
+  if (!roasted) { const type = cards.find(c => c.kind === 'type'); if (type) type.roast = ROAST_FALLBACK; }
   // Reply speed + words typed, and calls + firsts & streaks, become one card each when both of a pair are there
   const pair = (a: CardKind, b: CardKind, make: (x: Card, y: Card) => Card) => {
     const x = cards.find(c => c.kind === a), y = cards.find(c => c.kind === b);
@@ -82,6 +89,7 @@ export function buildDeck(d: ExportData, p: Period): Card[] {
     const merged = make(x, y);
     merged.delta = x.delta ?? y.delta;
     merged.fact = x.fact ?? y.fact;
+    merged.roast = x.roast ?? y.roast;
     const at = Math.min(cards.indexOf(x), cards.indexOf(y));
     cards.splice(cards.indexOf(x), 1);
     cards.splice(cards.indexOf(y), 1);
@@ -104,7 +112,10 @@ export function buildDeck(d: ExportData, p: Period): Card[] {
     }
     const at = cards.indexOf(small[0]);
     const rest = cards.filter(c => !(small as Card[]).includes(c));
-    rest.splice(at, 0, { kind: 'odds', tiles });
+    const odds: Card = { kind: 'odds', tiles };
+    const r = small.find(c => c.roast)?.roast;
+    if (r) odds.roast = r;
+    rest.splice(at, 0, odds);
     return rest;
   }
   return cards;

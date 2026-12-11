@@ -567,3 +567,14 @@ li[data-state="now"] .dot::after { content: ''; width: 12px; height: 12px; borde
   background: rgba(18,15,31,.07); color: var(--ink); --fg: var(--ink); }
 .card.bg-light .facts dt, .card.bg-blush .facts dt, .card.bg-air .facts dt { color: var(--ink-2); }
 .card.bg-light .facts > div + div, .card.bg-blush .facts > div + div, .card.bg-air .facts > div + div { border-top-color: rgba(18,15,31,.1); }
+
+/* Streak: a chain of day cells in flame colours, lighting up one after another */
+.streak .hero { color: var(--yellow); }
+.chain { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-items: center; max-width: 300px; }
+.chain i { width: 12px; height: 12px; border-radius: 3px; background: linear-gradient(135deg, #F4F14A, #FF7A2F);
+           box-shadow: 0 0 6px rgba(255,170,60,.45); animation: tile-pop 200ms ease-out backwards; animation-delay: calc(300ms + var(--k) * 15ms); }
+.chain b { font: 800 13px/1 var(--display-font); color: var(--yellow); margin-left: 4px; }
+/* a roast line in place of the side note: a hint of flame on the bubble */
+.card .note.roasted { box-shadow: 0 0 0 2px #FF7A2F, 0 8px 20px rgba(0,0,0,.2); }
+.card .note.roasted .says { color: #C2410C; }
+@media (prefers-reduced-motion: reduce) { .chain i { animation: none; } }

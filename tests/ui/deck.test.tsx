@@ -124,13 +124,13 @@ describe('Deck', () => {
       ] }],
     });
     const cards = buildDeck(d, { kind: 'all' });
-    expect(cards).toHaveLength(16); // the opener; Odds & ends; How you talk; Time together;
+    expect(cards).toHaveLength(15); // the opener; Odds & ends; How you talk; Time together; the roast spread over the cards;
     render(<Deck cards={cards} startIndex={0} seed={0} onDone={() => {}} onBack={() => {}} />);
     for (const [i, c] of cards.entries()) {
       const skip = screen.queryByRole('button', { name: 'Just show me' });
       if (skip) fireEvent.click(skip);
       expect(heading(TITLES[c.kind])).toBeInTheDocument();
-      expect(screen.getByText(`${i + 1} of 16`)).toBeInTheDocument();
+      expect(screen.getByText(`${i + 1} of 15`)).toBeInTheDocument();
       key('ArrowRight');
     }
   });
@@ -540,10 +540,34 @@ describe('how you talk and time together', () => {
       friendship: { kind: 'friendship', people: [{ name: 'Dana', firstMessage: '2021-03-02', longestStreak: 12 }, { name: 'هێڤی', firstMessage: '2022-01-01', longestStreak: 54 }], firstSent: { day: '2021-03-02', name: 'Dana' } },
       calls: { kind: 'calls', count: 23, missed: 1, totalSec: 18720, longest: { name: 'Dana', sec: 6000 } } } as Card]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
     expect(container.querySelector('.card')).toHaveClass('bg-peach');
-    expect(heading('Time together')).toBeInTheDocument();
+    expect(heading('Your longest streak')).toBeInTheDocument();
     expect(screen.getByLabelText('54')).toBeInTheDocument();
+    expect(container.querySelectorAll('.chain i')).toHaveLength(54); // one cell a day
     expect(screen.getByText(/days in a row with/)).toHaveTextContent('هێڤی');
     expect(container.querySelector('.odd')).toHaveTextContent('23 calls');
     expect(screen.getByText(/First message you sent/)).toBeInTheDocument();
+  });
+});
+
+describe('roast on the cards', () => {
+  it('labels a roast line as a roast, in place of the side note', () => {
+    const { container } = render(<Deck cards={[{ kind: 'saves', total: 200, topAccounts: [], fact: 'a fact', roast: '200 saves. An archive.' } as Card]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    expect(container.querySelector('.note')).toHaveTextContent(/^Roast 🔥200 saves\. An archive\.$/);
+    expect(container.querySelector('.note')).toHaveClass('roasted');
+  });
+  it('shows a long streak as its first 60 days and how many more', () => {
+    const f = { kind: 'friendship', people: [{ name: 'a', firstMessage: '2021-01-01', longestStreak: 85 }] };
+    const { container } = render(<Deck cards={[{ kind: 'together', friendship: f, calls: { kind: 'calls', count: 1, missed: 0, totalSec: 60, longest: { name: 'a', sec: 60 } } } as Card]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    expect(container.querySelectorAll('.chain i')).toHaveLength(60);
+    expect(container.querySelector('.chain')).toHaveTextContent('+25');
+  });
+});
+
+describe('hearts on the first card', () => {
+  it('fills the likes opener with hearts', () => {
+    const { container } = render(<Deck cards={[{ kind: 'opener', total: 9, perDay: 1, likes: 9, messages: 0 } as Card]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    const items = [...container.querySelectorAll('.ambient span')].map(s => s.textContent!);
+    expect(items).toHaveLength(24);
+    expect(items.every(x => /[♥❤💗💖💕💘]/u.test(x))).toBe(true);
   });
 });

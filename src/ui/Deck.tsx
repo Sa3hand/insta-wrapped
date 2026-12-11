@@ -235,7 +235,7 @@ export function Deck({ cards, startIndex, seed = 0, period, source, onDone, onBa
           ? <Wallpaper key={index} words={card.top.slice(0, 5).map(t => `#${t.name}`)} />
           : card.kind === 'mostLiked'
           ? <Wallpaper key={index} words={card.top.slice(0, 3).map(t => `@${t.name}`)} />
-          : <Ambient key={index} motif={card.kind} symbols={motifFor(card)} />}
+          : <Ambient key={index} motif={card.kind} symbols={motifFor(card)} count={card.kind === 'opener' ? 24 : undefined} />}
         <div class="progress" aria-hidden="true">
           {cards.map((_, i) => {
             const timed = i === index && auto && revealed && shot === null;

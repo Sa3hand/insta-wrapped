@@ -8,7 +8,7 @@ const like = (y: number, i: number) => post(local(y, 3, 1 + i, 20), `https://www
 describe('buildDeck', () => {
   it('keeps the fixed order and drops empty cards', () => {
     const d = makeData({ likes: [like(2020, 0), like(2020, 1)] });
-    expect(buildDeck(d, { kind: 'year', year: 2020 }).map(c => c.kind)).toEqual(['opener', 'mostLiked', 'clock', 'type', 'roast']);
+    expect(buildDeck(d, { kind: 'year', year: 2020 }).map(c => c.kind)).toEqual(['opener', 'mostLiked', 'clock', 'type']);
   });
   it('puts every card kind in its place', () => {
     const d = makeData({
@@ -31,7 +31,7 @@ describe('buildDeck', () => {
     });
     expect(buildDeck(d, { kind: 'all' }).map(c => c.kind)).toEqual([
       'opener', 'mostLiked', 'topPeople', 'reelBuddies', 'talk', 'together', 'emoji', 'years', 'reelPace', 'clock',
-      'topics', 'saves', 'odds', 'ownMedia', 'type', 'roast',
+      'topics', 'saves', 'odds', 'ownMedia', 'type',
     ]);
     // comments, story reactions, "show me less" and follows share one card of tiles
     expect(buildDeck(d, { kind: 'all' }).find(c => c.kind === 'odds')).toEqual({ kind: 'odds', tiles: [
@@ -61,6 +61,14 @@ describe('buildDeck', () => {
     expect(kinds).toContain('talk');
     expect(kinds).not.toContain('replySpeed');
     expect(kinds).not.toContain('words');
+  });
+  it('puts each roast line on the card it is about, and the quiet-year line on your type', () => {
+    const many = makeData({ likes: Array.from({ length: 60 }, (_, i) => post(local(2021, 1, 1) + i * 60_000, 'u', 'acct.one')) });
+    const deck = buildDeck(many, { kind: 'year', year: 2021 });
+    expect(deck.find(c => c.kind === 'mostLiked')!.roast).toBe(`60 likes for ${iso('acct.one')}. They should be paying you.`);
+    expect(deck.find(c => c.kind === 'type')!.roast).toBeUndefined();
+    const quiet = buildDeck(makeData({ likes: [post(local(2021, 1, 1), 'u', 'a')] }), { kind: 'year', year: 2021 });
+    expect(quiet.find(c => c.kind === 'type')!.roast).toMatch(/^A quiet one/);
   });
   it('keeps "show me less" as its own card when there are no follows', () => {
     const d = makeData({ notInterested: [local(2021, 1, 4)] });

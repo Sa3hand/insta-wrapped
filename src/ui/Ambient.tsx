@@ -2,7 +2,7 @@ import type { Card, CardKind } from '../stats/types';
 
 /** What drifts behind each card. Calm, no hours, nothing that mocks. */
 const MOTIFS: Record<CardKind | 'ready', string[]> = {
-  opener: ['▶', '♥', '✨', '💬'], talk: ['💬', '⚡', '✍️'], together: ['🔥', '📞', '🤝'], odds: ['🧾', '✨', '🧾'], mostLiked: ['♥', '❤️', '♥', '💗'], topPeople: ['💬', '✉️', '💬'], reelBuddies: ['🎞️', '▶', '🔁'], replySpeed: ['⚡', '💬', '⚡'],
+  opener: ['❤️', '♥', '💗', '💖', '💕', '♥', '💘', '❤️'], talk: ['💬', '⚡', '✍️'], together: ['🔥', '📞', '🤝'], odds: ['🧾', '✨', '🧾'], mostLiked: ['♥', '❤️', '♥', '💗'], topPeople: ['💬', '✉️', '💬'], reelBuddies: ['🎞️', '▶', '🔁'], replySpeed: ['⚡', '💬', '⚡'],
   calls: ['📞', '〰', '📞'], emoji: ['✨'], words: ['✍️', 'Aa', '…'], friendship: ['🔥', '🤝', '✨'], years: ['✨', '⭐', '📅'],
   reelPace: ['▶', '🎞️', '▶'], clock: ['⏱️', '●', '◌'], topics: ['#', '#', '🏷️'], saves: ['🔖', '📌', '🔖'], comments: ['💬', '🗨️', '💬'],
   notInterested: ['🙈', '✋', '🙈'], stories: ['◯', '⭕', '✨'], ownMedia: ['📸', '🖼️', '✨'], follows: ['➕', '👋', '➕'],
@@ -27,12 +27,12 @@ function spread(seed: string) {
 }
 
 /** Symbols drifting up behind a screen. Decorative: hidden from screen readers, gone under reduced motion. */
-export function Ambient({ motif, symbols }: { motif: string; symbols?: string[] }) {
+export function Ambient({ motif, symbols, count = COUNT }: { motif: string; symbols?: string[]; count?: number }) {
   const list = symbols ?? MOTIFS[motif as keyof typeof MOTIFS] ?? MOTIFS.ready;
   const rnd = spread(motif + list.join(''));
   return (
     <div class="ambient" aria-hidden="true">
-      {Array.from({ length: COUNT }, (_, i) => {
+      {Array.from({ length: count }, (_, i) => {
         const dur = 9 + rnd() * 7;
         return (
           <span key={i} style={{
