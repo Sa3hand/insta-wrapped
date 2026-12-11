@@ -1,0 +1,63 @@
+import type { ExportSource } from '../../parse/source';
+import { TITLES } from '../../stats/deck';
+import type { Card, CardKind } from '../../stats/types';
+import { view as calls } from './calls';
+import { view as clock } from './clock';
+import { view as comments } from './comments';
+import { view as emoji } from './emoji';
+import { view as follows } from './follows';
+import { view as friendship } from './friendship';
+import { view as mostLiked } from './mostLiked';
+import { view as notInterested } from './notInterested';
+import { view as ownMedia } from './ownMedia';
+import type { Ctx, View } from './parts';
+import { view as reelBuddies } from './reelBuddies';
+import { view as reelPace } from './reelPace';
+import { view as replySpeed } from './replySpeed';
+import { view as roast } from './roast';
+import { view as saves } from './saves';
+import { view as stories } from './stories';
+import { view as topics } from './topics';
+import { Guess, view as topPeople } from './topPeople';
+import { view as type } from './type';
+import { view as words } from './words';
+import { view as years } from './years';
+
+const VIEWS: { [K in CardKind]: (c: Extract<Card, { kind: K }>, ctx: Ctx) => View } = {
+  mostLiked, topPeople, reelBuddies, replySpeed, calls, emoji, words, friendship, years, reelPace, clock,
+  topics, saves, comments, notInterested, stories, ownMedia, follows, type, roast,
+};
+
+/** Each kind keeps its colour in every period (docs/look.md). */
+export const COLOR: Record<CardKind, 'blue' | 'pink' | 'paper'> = {
+  mostLiked: 'blue', replySpeed: 'blue', friendship: 'blue', clock: 'blue', comments: 'blue', ownMedia: 'blue', roast: 'blue',
+  topPeople: 'pink', calls: 'pink', words: 'pink', reelPace: 'pink', saves: 'pink', stories: 'pink', type: 'pink',
+  reelBuddies: 'paper', emoji: 'paper', years: 'paper', topics: 'paper', notInterested: 'paper', follows: 'paper',
+};
+
+export interface CardViewProps {
+  card: Card;
+  source?: ExportSource;
+  /** False only while the top-5 guess game is waiting for an answer. */
+  revealed?: boolean;
+  choices?: string[] | null;
+  /** The guess result ("You knew it.", "It's …."), shown in place of the fun fact. */
+  result?: string;
+  onReveal?(choice: string | null): void;
+}
+
+/** A card's title, hero, stickers and note: everything under the top line. */
+export function CardView({ card, source, revealed = true, choices, result, onReveal }: CardViewProps) {
+  if (card.kind === 'topPeople' && !revealed && choices) return <Guess choices={choices} onReveal={onReveal} />;
+  const v = (VIEWS[card.kind] as (c: Card, ctx: Ctx) => View)(card, { source });
+  const note = result || card.fact;
+  return (
+    <>
+      <h2 class="label">{TITLES[card.kind]}</h2>
+      {v.hero}
+      {card.delta && <p class="sticker no-tape chip tilt-l num">{card.delta}</p>}
+      {v.body}
+      {note && <p class="sticker no-tape note tilt-r">{note}</p>}
+    </>
+  );
+}

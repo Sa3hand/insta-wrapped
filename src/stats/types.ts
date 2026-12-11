@@ -1,0 +1,53 @@
+import type { OwnMedia, StoryKind } from '../model';
+import type { Ranked } from './rank';
+
+export interface MostLikedCard { kind: 'mostLiked'; top: Ranked; total: number }
+export interface ReelPaceCard {
+  kind: 'reelPace'; reelsLiked: number; reelsSaved: number; reelsSent: number;
+  perDay: number; busiestDay: { day: string; count: number }; busiestMonth: { month: string; count: number };
+  watchNote?: { days: number; reels: number; from: string; to: string };
+}
+export interface TopicsCard { kind: 'topics'; top: Ranked }
+export interface SavesCard { kind: 'saves'; total: number; topAccounts: Ranked; collections?: Ranked }
+export interface CommentsCard { kind: 'comments'; total: number; withOwner: number; topAccounts: Ranked }
+export interface NotInterestedCard { kind: 'notInterested'; total: number }
+
+export interface TopPeopleCard {
+  kind: 'topPeople'; people: { threadId: string; name: string; sent: number; total: number }[];
+  groups: { name: string; sent: number }[]; allSent: number;
+}
+export interface ReelBuddiesCard { kind: 'reelBuddies'; top: Ranked }
+export interface ReplySpeedCard {
+  kind: 'replySpeed'; yourMedianSec: number;
+  fastest?: { name: string; medianSec: number }; slowest?: { name: string; medianSec: number };
+}
+export interface CallsCard { kind: 'calls'; count: number; missed: number; totalSec: number; longest: { name: string; sec: number } }
+export interface EmojiCard { kind: 'emoji'; topEmoji: Ranked; emojiTotal: number; topReactions: Ranked; reactionTotal: number }
+export interface FriendshipCard {
+  kind: 'friendship'; people: { name: string; firstMessage: string; longestStreak: number }[];
+  firstLike?: { day: string; name: string }; firstSent?: { day: string; name: string };
+}
+export interface WordsCard { kind: 'words'; total: number; perMessage: number; compare: string }
+export interface YearsCard { kind: 'years'; years: { year: number; name: string; sent: number }[] }
+
+export interface ClockCard { kind: 'clock'; hours: number[]; peakHour: number; quietHour: number } // hours.length === 24
+export interface StoriesCard {
+  kind: 'stories'; totals: Record<StoryKind, number>; total: number; topAccounts: Ranked;
+  watched?: { top: Ranked; from: string; to: string };
+}
+export interface OwnMediaCard { kind: 'ownMedia'; stories: OwnMedia[]; posts: OwnMedia[] }
+export interface FollowsCard {
+  kind: 'follows'; followed: number; firstFollowed?: { username: string; day: string };
+  newFollowers: number; notFollowingBack?: string[];
+}
+
+export interface TypeCard { kind: 'type'; name: string; line: string }
+export interface RoastCard { kind: 'roast'; lines: string[] }
+
+export type Card = (
+  | MostLikedCard | TopPeopleCard | ReelBuddiesCard | ReplySpeedCard | CallsCard | EmojiCard | WordsCard | FriendshipCard
+  | YearsCard | ReelPaceCard | ClockCard | TopicsCard | SavesCard | CommentsCard | NotInterestedCard | StoriesCard
+  | OwnMediaCard | FollowsCard | TypeCard | RoastCard
+) & { delta?: string; fact?: string };
+
+export type CardKind = Card['kind'];

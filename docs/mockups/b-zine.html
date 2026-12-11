@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup B v2, Sticker zine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Each card owns one background colour (the 60), white stickers carry the numbers (the 30),
+     ink pills are the only action colour. Highlighter marks the one thing to notice. */
+  :root {
+    --paper: #DCDFE2; --ink: #000; --ink-2: #3D4247; --white: #fff;
+    --pink: #FF3E8A; --blue: #2E47FF; --hl: #F2FF5C;
+    --font: 'Archivo', 'Noto Sans Arabic', sans-serif;
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px;
+    --shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 16px rgba(0,0,0,.07);
+    --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; margin: 0; }
+  b, strong { font-weight: 600; }
+  body { background: #9ea3a8; font: 400 16px/1.5 var(--font); padding: var(--s8); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .page-note { font-size: 14px; margin-bottom: var(--s4); max-width: 75ch; }
+  .row { display: flex; gap: var(--s8); flex-wrap: wrap; align-items: flex-start; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* phone + card backgrounds */
+  .phone { width: 375px; height: 812px; border-radius: 36px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #000;
+           display: flex; flex-direction: column; }
+  .bg-paper { background: var(--paper) var(--noise); --fg: var(--ink); --fg-2: var(--ink-2); --track: rgba(0,0,0,.18); }
+  .bg-pink  { background: var(--pink) var(--noise);  --fg: var(--ink); --fg-2: var(--ink); --track: rgba(0,0,0,.2); }
+  .bg-blue  { background: var(--blue) var(--noise);  --fg: var(--white); --fg-2: var(--white); --track: rgba(255,255,255,.3); }
+  .phone, .desk { color: var(--fg); }
+  .screen { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--s4); padding: var(--s6); }
+
+  /* type: 400 body, 600 labels, 700 display (expanded) */
+  .display { font-weight: 700; font-stretch: 125%; line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+  h1.display { font-size: 44px; }
+  .hero { font-size: 44px; overflow-wrap: anywhere; }
+  /* names keep their own direction (dir=auto) but line up with the card's left edge */
+  [dir="auto"] { text-align: left; unicode-bidi: isolate; }
+  .label { font-weight: 600; font-size: 16px; }
+  .sub { font-size: 14px; color: var(--fg-2); }
+  .lead { text-wrap: pretty; }
+  mark { background: var(--hl); color: var(--ink); padding: 0 4px; }
+
+  /* stickers: white cut-outs, soft shadow, one strip of tape, small tilt */
+  .sticker { background: var(--white); color: var(--ink); box-shadow: var(--shadow); position: relative; }
+  .sticker::before { content: ''; position: absolute; top: -12px; left: 50%; width: 88px; height: 24px; margin-left: -44px;
+                     background: rgba(255,255,255,.6); box-shadow: 0 1px 2px rgba(0,0,0,.06); transform: rotate(-4deg); }
+  .sticker.no-tape::before { display: none; }
+  .tilt-l { transform: rotate(-1.2deg); } .tilt-r { transform: rotate(.9deg); }
+  .tag { align-self: flex-start; justify-self: start; background: var(--ink); color: var(--white); font-weight: 600; font-size: 14px; padding: var(--s1) var(--s2);
+         transform: rotate(-2deg); }
+  .bg-blue .tag { background: var(--white); color: var(--ink); }
+
+  /* buttons: ink pill is the one action colour; 48px */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 48px; padding: 0 var(--s4);
+         border-radius: 999px; font: 600 16px var(--font); border: 2px solid var(--fg); color: var(--fg); background: transparent; }
+  .btn.primary { background: var(--ink); color: var(--white); border-color: var(--ink); }
+  .bg-blue .btn.primary { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+  .btn.wide { width: 100%; }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+  .focus-demo { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+  /* card chrome */
+  .progress { display: grid; grid-template-columns: repeat(18, 1fr); gap: 4px; padding: var(--s3) var(--s6) 0; }
+  .progress i { height: 4px; border-radius: 2px; background: var(--track); }
+  .progress i.done { background: var(--fg); }
+  .topline { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+  .navbar { display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--s2); padding: var(--s4) var(--s6) var(--s6); }
+  .navbar .icon-only { width: 48px; padding: 0; }
+
+  /* start */
+  .steps { padding: var(--s4); display: grid; gap: var(--s2); margin-top: var(--s2); }
+  .steps ol { padding-left: var(--s6); font-size: 14px; color: var(--ink-2); display: grid; gap: var(--s2); }
+  .steps ol b { color: var(--ink); }
+  .pick { margin-top: auto; display: grid; gap: var(--s2); text-align: center; }
+
+  /* top 5 list: one sticker, hairline rows */
+  ol.people { list-style: none; padding: 0 var(--s4); margin-top: var(--s4); }
+  ol.people li { display: grid; grid-template-columns: 24px 1fr auto; gap: var(--s3); align-items: center; min-height: 56px; }
+  ol.people li + li { border-top: 1px solid rgba(0,0,0,.1); }
+  .rank { font-weight: 700; font-stretch: 125%; color: var(--ink-2); }
+  .name { font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; min-width: 0; }
+  .count { text-align: right; line-height: 1.2; }
+  .count b { display: block; font-weight: 700; font-stretch: 125%; font-size: 20px; }
+  .count span { font-size: 12px; color: var(--ink-2); }
+  .chip { align-self: flex-start; padding: var(--s2) var(--s3); font-size: 14px; }
+
+  /* clock chart: one series, the peak in highlighter and labelled */
+  .bars { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; align-items: end; height: 200px; border-bottom: 2px solid var(--fg); }
+  .bars span { background: #B4BEFF; border-radius: 4px 4px 0 0; position: relative; }
+  .bars span.peak { background: var(--hl); }
+  .bars span.peak b { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 12px; }
+  .axis { display: grid; grid-template-columns: repeat(4, 1fr); font-size: 12px; margin-top: var(--s2); }
+  .note { padding: var(--s3) var(--s4); font-size: 14px; margin-top: auto; }
+  .note::after { content: ''; position: absolute; left: 24px; top: -8px; width: 16px; height: 16px; background: var(--white); transform: rotate(45deg); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* desktop (drawn at 1280x720, shown at half size) */
+  .desk-wrap { width: 640px; height: 360px; overflow: hidden; border-radius: 12px; box-shadow: 0 0 0 6px #000; }
+  .desk { width: 1280px; height: 720px; transform: scale(.5); transform-origin: top left; display: flex; }
+  .desk .start { flex: 1; display: grid; grid-template-columns: 1fr 360px; gap: 96px; align-items: center; padding: 48px 112px; }
+  .desk .start > div:first-child { display: grid; gap: var(--s4); max-width: 60ch; }
+  .desk h1.display { font-size: 64px; }
+  .drop { border: 2px dashed var(--ink); padding: var(--s6); display: grid; gap: var(--s3); justify-items: center; text-align: center; margin-top: var(--s2); }
+  .drop strong { font-size: 20px; }
+  .drop .btns { display: flex; gap: var(--s2); }
+  .sample { width: 360px; height: 560px; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; transform: rotate(2deg);
+            box-shadow: var(--shadow); position: relative; }
+  .sample-caption { font-size: 14px; text-align: center; margin-top: var(--s4); transform: rotate(2deg); }
+  .desk .deck { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--s2); padding: var(--s6) 0; }
+  .desk .card { width: 375px; flex: 1; min-height: 0; border-radius: 24px; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow); }
+  .desk .deck .navbar { width: 375px; padding: var(--s2) 0 0; }
+  kbd { font: 600 12px var(--font); border: 1px solid rgba(0,0,0,.3); border-radius: 4px; padding: 2px 6px; }
+</style>
+</head>
+<body>
+<p class="page-note"><b>B v2, Sticker zine.</b> Every card has its own full colour, as on the Wrapped site. The big number or name
+leads, white taped stickers hold the details, and ink pills are the only buttons. Weights 400/600/700.</p>
+
+<div class="row">
+  <!-- 1. Start (paper) -->
+  <div class="phone bg-paper">
+    <div class="screen">
+      <span class="tag">Insta Wrapped</span>
+      <h1 class="display">Every year you spent on Instagram.</h1>
+      <p class="lead">Your top people, reel buddies, Instagram clock and a roast. For each year and all time.</p>
+      <section class="sticker steps tilt-r">
+        <p class="label">First, get your export from Instagram</p>
+        <ol>
+          <li>In Instagram, open <b>Accounts Center</b>.</li>
+          <li><b>Your information and permissions</b>, then <b>Download your information</b>.</li>
+          <li>Choose <b>JSON</b> and <b>All time</b>.</li>
+          <li>Instagram tells you when it's ready, which can take a few hours. Download the ZIP.</li>
+        </ol>
+      </section>
+      <div class="pick">
+        <span class="btn primary wide">Choose your export ZIP</span>
+        <p class="sub">Free. No login. <mark>Nothing leaves your phone.</mark></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Top 5 (pink, ink text only: white on pink fails contrast) -->
+  <div class="phone bg-pink">
+    <div class="progress"><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="screen">
+      <div class="topline"><span class="tag">2025</span><span class="num">2 of 18</span></div>
+      <p class="label">The person you message most</p>
+      <div>
+        <p class="display hero" dir="auto">هێڤی</p>
+        <p class="lead num"><b>1,284</b> messages from you, 3,102 both ways</p>
+      </div>
+      <ol class="sticker people tilt-l">
+        <li><span class="rank">2</span><span class="name" dir="auto">Rêbaz</span><span class="count num"><b>940</b><span>sent</span></span></li>
+        <li><span class="rank">3</span><span class="name" dir="auto">شادی</span><span class="count num"><b>611</b><span>sent</span></span></li>
+        <li><span class="rank">4</span><span class="name" dir="auto">aram.k</span><span class="count num"><b>402</b><span>sent</span></span></li>
+        <li><span class="rank">5</span><span class="name" dir="auto">Dana</span><span class="count num"><b>288</b><span>sent</span></span></li>
+      </ol>
+      <p class="sticker no-tape chip tilt-r num">Top group chat: <b dir="auto">Family</b>, 512 sent</p>
+    </div>
+    <div class="navbar">
+      <span class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Back</span>
+      <span class="btn icon-only" title="Save as image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Save as image"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
+      <span class="btn primary">Next<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+    </div>
+  </div>
+
+  <!-- 3. Clock (blue, white text) -->
+  <div class="phone bg-blue">
+    <div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="screen">
+      <div class="topline"><span class="tag">2025</span><span class="num">9 of 18</span></div>
+      <p class="label">Your Instagram clock</p>
+      <div>
+        <p class="display hero">8 pm</p>
+        <p class="lead">is your busiest hour. The quietest is 7 am.</p>
+      </div>
+      <div>
+        <p class="sr">Bar chart of likes and messages by hour. Busiest at 8 pm, quietest at 7 am.</p>
+        <div class="bars" aria-hidden="true"></div>
+        <div class="axis" aria-hidden="true"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span></div>
+      </div>
+      <p class="sticker no-tape note tilt-l">Half your likes and messages land between 6 and 11 pm.</p>
+    </div>
+    <div class="navbar">
+      <span class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Back</span>
+      <span class="btn icon-only focus-demo" title="Save as image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Save as image"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
+      <span class="btn primary">Next<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+    </div>
+  </div>
+</div>
+
+<p class="page-note" style="margin-top:var(--s8)"><b>Desktop.</b> A sample card sits next to the headline so people see what they'll get
+before asking Instagram for their file. Cards keep the phone's shape and the same buttons, so saved images match on every device.</p>
+<div class="row">
+  <div class="desk-wrap"><div class="desk bg-paper">
+    <div class="start">
+      <div>
+        <span class="tag">Insta Wrapped</span>
+        <h1 class="display">Every year you spent on Instagram.</h1>
+        <p class="lead">Your top people, reel buddies, Instagram clock and a roast. For each year and all time.</p>
+        <div class="drop">
+          <strong>Drop your Instagram export ZIP here</strong>
+          <div class="btns"><span class="btn primary">Choose ZIP</span><span class="btn">Choose extracted folder</span></div>
+          <p class="sub">Free. No login. <mark>Nothing leaves your computer.</mark></p>
+        </div>
+        <p class="sub">No export yet? In Instagram, open Accounts Center, then <b>Download your information</b>. Choose JSON and All time.</p>
+      </div>
+      <div>
+        <div class="sample bg-pink">
+          <div class="progress"><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="screen">
+            <div class="topline"><span class="tag">2025</span><span class="num">2 of 18</span></div>
+            <p class="label">The person you message most</p>
+            <div>
+              <p class="display hero" dir="auto">هێڤی</p>
+              <p class="lead num"><b>1,284</b> messages from you, 3,102 both ways</p>
+            </div>
+            <ol class="sticker people tilt-l">
+              <li><span class="rank">2</span><span class="name" dir="auto">Rêbaz</span><span class="count num"><b>940</b><span>sent</span></span></li>
+              <li><span class="rank">3</span><span class="name" dir="auto">شادی</span><span class="count num"><b>611</b><span>sent</span></span></li>
+              <li><span class="rank">4</span><span class="name" dir="auto">aram.k</span><span class="count num"><b>402</b><span>sent</span></span></li>
+            </ol>
+          </div>
+        </div>
+        <p class="sample-caption">A sample card with made-up names</p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="desk-wrap"><div class="desk bg-paper">
+    <div class="deck">
+      <div class="card bg-blue">
+        <div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="screen">
+          <div class="topline"><span class="tag">2025</span><span class="num">9 of 18</span></div>
+          <p class="label">Your Instagram clock</p>
+          <div>
+            <p class="display hero">8 pm</p>
+            <p class="lead">is your busiest hour. The quietest is 7 am.</p>
+          </div>
+          <div>
+            <div class="bars" aria-hidden="true"></div>
+            <div class="axis" aria-hidden="true"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="navbar" style="--fg: var(--ink)">
+        <span class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Back</span>
+        <span class="btn icon-only" title="Save as image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Save as image"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
+        <span class="btn primary">Next<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+      </div>
+      <p class="sub">Or use <kbd>←</kbd> <kbd>→</kbd> and space</p>
+    </div>
+  </div></div>
+</div>
+
+<script>
+  const v = [30,20,12,8,6,9,12,6,10,15,18,26,30,27,25,29,34,38,44,52,60,57,48,41];
+  const max = Math.max(...v);
+  document.querySelectorAll('.bars').forEach(el => el.innerHTML = v.map(x =>
+    `<span class="${x === max ? 'peak' : ''}" style="height:${(x / max) * 88}%">${x === max ? '<b>8 pm</b>' : ''}</span>`).join(''));
+</script>
+</body>
+</html>

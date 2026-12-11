@@ -1,0 +1,8 @@
+# Never commit real Instagram data or personal details
+*.zip
+instagram-*
+ALLinstagram-*
+local/
+*.local.json
+node_modules/
+dist/

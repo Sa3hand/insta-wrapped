@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Font sampler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Caveat:wght@400..700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..700,0..100,0..1&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Noto+Kufi+Arabic:wght@400..700&family=Noto+Naskh+Arabic:wght@400..700&family=Noto+Sans+Arabic:wght@400..700&family=Readex+Pro:wght@400..700&family=Vazirmatn:wght@400..700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #000; --ink-2: #3D4247; --white: #fff; --pink: #FF3E8A; --hl: #F2FF5C;
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px;
+    --shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 16px rgba(0,0,0,.07);
+    --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; margin: 0; }
+  b, strong { font-weight: 600; }
+  body { background: #9ea3a8; font: 400 16px/1.5 'Archivo', sans-serif; padding: var(--s8); -webkit-font-smoothing: antialiased; }
+  .page-note { font-size: 14px; margin-bottom: var(--s6); max-width: 75ch; }
+  .row { display: flex; gap: var(--s8); flex-wrap: wrap; align-items: flex-start; }
+  .col { display: grid; gap: var(--s3); width: 375px; }
+  .col h2 { font: 600 16px/1.3 'Archivo', sans-serif; }
+  .col p.what { font-size: 14px; }
+  .check { font-size: 14px; background: var(--white); padding: var(--s2) var(--s3); }
+  .check.ok::before { content: 'Pass: '; font-weight: 600; }
+  .check.bad::before { content: 'Missing: '; font-weight: 600; color: #B00020; }
+
+  /* the three pairings */
+  .p1 { --display: 'Fraunces', 'Noto Naskh Arabic', serif; --display-set: 'SOFT' 100, 'WONK' 1, 'opsz' 96; --stretch: 100%;
+        --body: 'Archivo', 'Noto Sans Arabic', sans-serif; --note: var(--body); --note-size: 14px; --note-weight: 400; }
+  .p2 { --display: 'Bricolage Grotesque', 'Readex Pro', sans-serif; --display-set: 'opsz' 96; --stretch: 100%;
+        --body: 'Bricolage Grotesque', 'Readex Pro', sans-serif; --note: var(--body); --note-size: 14px; --note-weight: 400; }
+  .p3 { --display: 'Archivo', 'Noto Kufi Arabic', sans-serif; --display-set: normal; --stretch: 125%;
+        --body: 'Archivo', 'Noto Sans Arabic', sans-serif; --note: 'Caveat', 'Aref Ruqaa', cursive; --note-size: 22px; --note-weight: 600; }
+
+  .phone { width: 375px; height: 812px; border-radius: 36px; overflow: hidden; box-shadow: 0 0 0 10px #000; display: flex; flex-direction: column;
+           background: var(--pink) var(--noise); color: var(--ink); font-family: var(--body); }
+  .screen { flex: 1; display: flex; flex-direction: column; gap: var(--s4); padding: var(--s6); }
+  .progress { display: grid; grid-template-columns: repeat(18, 1fr); gap: 4px; padding: var(--s3) var(--s6) 0; }
+  .progress i { height: 4px; border-radius: 2px; background: rgba(0,0,0,.2); }
+  .progress i.done { background: var(--ink); }
+  .topline { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+  .tag { background: var(--ink); color: var(--white); font-weight: 600; font-size: 14px; padding: var(--s1) var(--s2); transform: rotate(-2deg); }
+  .display { font-family: var(--display); font-variation-settings: var(--display-set); font-stretch: var(--stretch);
+             font-weight: 700; line-height: 1.1; letter-spacing: -.01em; }
+  .label { font-weight: 600; }
+  .hero { font-size: 48px; }
+  [dir="auto"] { text-align: left; unicode-bidi: isolate; }
+  .sticker { background: var(--white); box-shadow: var(--shadow); position: relative; }
+  .sticker.taped::before { content: ''; position: absolute; top: -12px; left: 50%; width: 88px; height: 24px; margin-left: -44px;
+                           background: rgba(255,255,255,.6); transform: rotate(-4deg); }
+  ol.people { list-style: none; padding: 0 var(--s4); margin-top: var(--s4); transform: rotate(-1.2deg); }
+  ol.people li { display: grid; grid-template-columns: 24px 1fr auto; gap: var(--s3); align-items: center; min-height: 52px; }
+  ol.people li + li { border-top: 1px solid rgba(0,0,0,.1); }
+  .rank { font-family: var(--display); font-variation-settings: var(--display-set); font-stretch: var(--stretch); font-weight: 700; color: var(--ink-2); }
+  .name { font-weight: 600; }
+  .count { text-align: right; line-height: 1.15; }
+  .count b { display: block; font-family: var(--display); font-variation-settings: var(--display-set); font-stretch: var(--stretch); font-weight: 700; font-size: 22px; }
+  .count span { font-size: 12px; color: var(--ink-2); }
+  .note { padding: var(--s3) var(--s4); transform: rotate(.9deg); font-family: var(--note); font-size: var(--note-size); font-weight: var(--note-weight); line-height: 1.3; }
+  .num { font-variant-numeric: tabular-nums; }
+  .big { font-size: 32px; display: block; }
+  .p1 .hero { font-size: 60px; } /* Naskh draws small; the real app scales the Arabic face with size-adjust */
+  .phone { height: 720px; }
+  .poster { background: #DCDFE2 var(--noise); padding: var(--s6); box-shadow: 0 0 0 10px #000; border-radius: 24px; }
+  .poster .display { font-size: 40px; }
+  .poster p + p { margin-top: var(--s2); font-size: 14px; }
+</style>
+</head>
+<body>
+<p class="page-note"><b>Font sampler.</b> The same card in three font pairings. Names, numbers and the note use made-up data.
+Under each card, the page checks that every Kurdish letter (Sorani and Kurmanji) is really drawn by that pairing's own fonts.</p>
+
+<div class="row" id="row"></div>
+
+<template id="card">
+  <div class="phone">
+    <div class="progress"><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="screen">
+      <div class="topline"><span class="tag">2025</span><span class="num">2 of 19</span></div>
+      <p class="label">The person you message most</p>
+      <div>
+        <p class="display hero" dir="auto">هێڤی</p>
+        <p class="num"><span class="display big">1,284</span>messages from you, 3,102 both ways</p>
+      </div>
+      <ol class="sticker taped people">
+        <li><span class="rank">2</span><span class="name" dir="auto">Rêbaz Şêrko</span><span class="count num"><b>940</b><span>sent</span></span></li>
+        <li><span class="rank">3</span><span class="name" dir="auto">شادی ڕەسووڵ</span><span class="count num"><b>611</b><span>sent</span></span></li>
+        <li><span class="rank">4</span><span class="name" dir="auto">aram.k</span><span class="count num"><b>402</b><span>sent</span></span></li>
+        <li><span class="rank">5</span><span class="name" dir="auto">Dana</span><span class="count num"><b>288</b><span>sent</span></span></li>
+      </ol>
+      <p class="sticker note">You and <span dir="auto">هێڤی</span> have been talking since 14 March 2020. Longest streak: 214 days.</p>
+    </div>
+  </div>
+</template>
+
+<script>
+  const pairings = [
+    { cls: 'p1', title: '1. Soft: Fraunces + Noto Naskh Arabic', what: 'A chunky, soft serif like the Wrapped site. Warm and friendly. Body text in Archivo.',
+      fonts: [['Fraunces', 700], ['Noto Naskh Arabic', 700], ['Archivo', 400], ['Noto Sans Arabic', 600]] },
+    { cls: 'p2', title: '2. Quirky: Bricolage Grotesque + Readex Pro', what: 'A grotesque with ink traps and odd little details. Playful and very zine. One family for everything.',
+      fonts: [['Bricolage Grotesque', 700], ['Bricolage Grotesque', 400], ['Readex Pro', 700], ['Readex Pro', 400]] },
+    { cls: 'p3', title: '3. Loud: Archivo Expanded + Noto Kufi Arabic + Caveat', what: 'The current stretched headings, with a matching blocky Arabic for names and handwriting on the stickers.',
+      fonts: [['Archivo', 700], ['Noto Kufi Arabic', 700], ['Archivo', 400], ['Noto Sans Arabic', 600], ['Caveat', 600], ['Aref Ruqaa', 700]] },
+  ];
+  const sorani = 'ئابپتجچحخدرڕزژسشعغفڤقکگلڵمنوۆهەیێ';
+  const kurmanji = 'çêîûşÇÊÎÛŞ';
+  const arabicFont = f => /Arabic|Readex|Vazirmatn|Ruqaa/.test(f);
+
+  // A glyph is covered when it measures the same with two different fallbacks behind the font.
+  function covers(family, weight, ch) {
+    const c = covers.ctx || (covers.ctx = document.createElement('canvas').getContext('2d'));
+    const w = fb => { c.font = `${weight} 40px "${family}", ${fb}`; return c.measureText(ch).width; };
+    return Math.abs(w('monospace') - w('serif')) < 0.01 && Math.abs(w('monospace') - w('cursive')) < 0.01;
+  }
+  async function missing(family, weight) {
+    const chars = arabicFont(family) ? sorani : kurmanji;
+    await document.fonts.load(`${weight} 40px "${family}"`, chars);
+    return [...chars].filter(ch => !covers(family, weight, ch));
+  }
+
+  const row = document.getElementById('row'), tpl = document.getElementById('card');
+  for (const p of pairings) {
+    const col = document.createElement('div'); col.className = `col ${p.cls}`;
+    col.innerHTML = `<h2>${p.title}</h2><p class="what">${p.what}</p>`;
+    col.append(tpl.content.cloneNode(true));
+    const poster = document.createElement('div'); poster.className = 'poster';
+    poster.innerHTML = '<p class="display">Every year you spent on Instagram.</p><p>Start screen headline, same font.</p>';
+    col.append(poster);
+    const check = document.createElement('p'); check.className = 'check'; check.textContent = 'Checking letters…';
+    col.append(check); row.append(col);
+    Promise.all(p.fonts.map(async ([f, w]) => [f, w, await missing(f, w)])).then(results => {
+      const bad = results.filter(r => r[2].length);
+      check.className = 'check ' + (bad.length ? 'bad' : 'ok');
+      check.textContent = bad.length ? bad.map(([f, w, m]) => `${f} ${w}: ${m.join(' ')}`).join('; ')
+                                     : 'every Kurdish letter, Sorani and Kurmanji, is drawn by these fonts.';
+    });
+  }
+
+  // Extra candidates, logged for the build notes.
+  window.candidates = Promise.all(['Noto Sans Arabic', 'Noto Naskh Arabic', 'Noto Kufi Arabic', 'Readex Pro', 'Vazirmatn', 'IBM Plex Sans Arabic', 'Aref Ruqaa']
+    .map(async f => [f, (await missing(f, 700)).join(' ') || 'all']));
+  window.latin = Promise.all(['Fraunces', 'Bricolage Grotesque', 'Archivo', 'Caveat'].map(async f => [f, (await missing(f, 700)).join(' ') || 'all']));
+</script>
+</body>
+</html>

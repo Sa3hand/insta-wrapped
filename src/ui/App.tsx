@@ -1,0 +1,136 @@
+import { useSignal } from '@preact/signals';
+import { useMemo, useRef } from 'preact/hooks';
+import type { ExportData } from '../model';
+import { ExportError, loadExport } from '../parse/loadExport';
+import { folderSource } from '../parse/folderSource';
+import type { ExportSource } from '../parse/source';
+import { NotAZipError, zipSource } from '../parse/zipSource';
+import { availableYears, buildDeck } from '../stats/deck';
+import type { Card } from '../stats/types';
+import { periodLabel, type Period } from '../time';
+import { Deck, type DeckMemory } from './Deck';
+import { Recover } from './Recover';
+import { hasMouse } from './device';
+import { LoadingScreen } from './LoadingScreen';
+import { revokeAll } from './media';
+import { PeriodPicker } from './PeriodPicker';
+import { StartScreen } from './StartScreen';
+import { Summary } from './Summary';
+
+export type AppState =
+  | { screen: 'start' }
+  | { screen: 'loading'; done: number; total: number }
+  | { screen: 'error'; message: string }
+  | { screen: 'ready'; data: ExportData; source: ExportSource; period: Period; view: 'picker' | 'deck' | 'summary'; index: number };
+
+const NOT_INSTAGRAM = new ExportError('not-instagram').message;
+const UNREADABLE = "This file couldn't be read. Download your export from Instagram again and try once more.";
+
+function messageFor(e: unknown): string {
+  if (e instanceof ExportError) return e.message;
+  if (e instanceof NotAZipError) return NOT_INSTAGRAM;
+  return UNREADABLE;
+}
+
+export function App() {
+  const state = useSignal<AppState>({ screen: 'start' });
+  const mouse = useMemo(hasMouse, []);
+  const decks = useRef(new Map<string, Card[]>()); // one deck per period, built when first opened
+  const memories = useRef(new Map<string, DeckMemory>()); // revealed guesses and spent confetti, per period
+
+  async function open(source: () => Promise<ExportSource> | ExportSource) {
+    state.value = { screen: 'loading', done: 0, total: 0 };
+    decks.current.clear();
+    memories.current.clear();
+    try {
+      const src = await source();
+      const data = await loadExport(src, (done, total) => { state.value = { screen: 'loading', done, total }; });
+      const years = availableYears(data);
+      const period: Period = years.length ? { kind: 'year', year: years[years.length - 1] } : { kind: 'all' };
+      state.value = { screen: 'ready', data, source: src, period, view: 'picker', index: 0 };
+    } catch (e) {
+      state.value = { screen: 'error', message: messageFor(e) };
+    }
+  }
+
+  const s = state.value;
+  if (s.screen === 'loading') return <LoadingScreen done={s.done} total={s.total} mouse={mouse} />;
+  if (s.screen === 'start' || s.screen === 'error') {
+    return (
+      <StartScreen
+        mouse={mouse}
+        error={s.screen === 'error' ? s.message : undefined}
+        onZip={file => open(() => zipSource(file))}
+        onFolder={files => open(() => folderSource(files))}
+        onNotZip={() => { state.value = { screen: 'error', message: NOT_INSTAGRAM }; }}
+      />
+    );
+  }
+
+  const set = (patch: Partial<typeof s>) => { state.value = { ...s, ...patch }; };
+  const loadAnother = () => { revokeAll(); decks.current.clear(); memories.current.clear(); state.value = { screen: 'start' }; };
+
+  if (s.view === 'deck' || s.view === 'summary') {
+    const key = periodLabel(s.period);
+    let cards = decks.current.get(key);
+    if (!cards) decks.current.set(key, (cards = buildDeck(s.data, s.period)));
+    if (s.view === 'deck' && cards.length) {
+      let memory = memories.current.get(key);
+      if (!memory) memories.current.set(key, (memory = { results: new Map(), burstSeen: false }));
+      return (
+        <Deck
+          key={key}
+          cards={cards}
+          startIndex={s.index}
+          seed={s.period.kind === 'year' ? s.period.year : 0}
+          period={s.period}
+          source={s.source}
+          memory={memory}
+          onIndex={index => { state.value = { ...s, index }; }}
+          onDone={() => set({ view: 'summary' })}
+          onBack={() => set({ view: 'picker' })}
+        />
+      );
+    }
+    return ( // a period with no cards lands here too, and says so
+      <Summary
+        key={key}
+        cards={cards}
+        period={s.period}
+        years={availableYears(s.data)}
+        problems={s.data.problems}
+        source={s.source}
+        onOpen={index => set({ view: 'deck', index })}
+        onPeriod={period => set({ period, index: 0 })}
+        onLoadAnother={loadAnother}
+      />
+    );
+  }
+
+  return (
+    <PeriodPicker
+      username={s.data.username}
+      years={availableYears(s.data)}
+      period={s.period}
+      problems={s.data.problems}
+      onPeriod={period => set({ period })}
+      onStart={() => set({ view: 'deck', index: 0 })}
+      onLoadAnother={loadAnother}
+    />
+  );
+}
+
+/** The app, with a way out if a screen fails to render: nothing is kept, so starting over loses nothing. */
+export function SafeApp() {
+  return (
+    <Recover fallback={
+      <main class="page bg-paper">
+        <h1 class="display">Something went wrong</h1>
+        <p class="lead">Part of this export couldn't be shown. Start over and choose your export again.</p>
+        <div class="pick"><button type="button" class="btn primary wide" onClick={() => location.reload()}>Start over</button></div>
+      </main>
+    }>
+      <App />
+    </Recover>
+  );
+}

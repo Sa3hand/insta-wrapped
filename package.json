@@ -1,0 +1,35 @@
+{
+  "name": "insta-wrapped",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "A private, offline Wrapped for your Instagram export. Your file never leaves your device.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/check-build.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/caveat": "^5.3.1",
+    "@fontsource-variable/noto-kufi-arabic": "^5.3.1",
+    "@fontsource-variable/noto-sans-arabic": "^5.3.1",
+    "@fontsource/aref-ruqaa": "^5.3.1",
+    "@preact/signals": "^2.12.0",
+    "@zip.js/zip.js": "^2.25.1",
+    "html-to-image": "^1.11.13",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/preact": "^3.2.6",
+    "@types/node": "^26.6.12",
+    "jsdom": "^31.1.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  }
+}
