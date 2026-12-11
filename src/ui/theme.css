@@ -448,3 +448,9 @@ li[data-state="now"] .dot::after { content: ''; width: 12px; height: 12px; borde
 .roast-line .who { display: inline-block; max-width: 100%; overflow-wrap: anywhere; vertical-align: baseline; line-height: 1.25;
                    padding: 1px 8px; margin: 2px 0; border-radius: 6px; background: var(--hl); color: var(--ink); unicode-bidi: isolate; }
 .roast-line .nb { white-space: nowrap; }
+
+/* Opener: one big yellow number on night, everything you did */
+.opener { text-align: center; margin-block: auto; display: grid; justify-items: center; gap: var(--s3); }
+.opener .big-yellow { color: var(--yellow); font-size: 72px; }
+.opener .lead { color: var(--fg-2); max-width: 30ch; }
+.card.bg-night .note { align-self: stretch; }

@@ -124,13 +124,13 @@ describe('Deck', () => {
       ] }],
     });
     const cards = buildDeck(d, { kind: 'all' });
-    expect(cards).toHaveLength(19); // "show me less" rides on the follows card;
+    expect(cards).toHaveLength(20); // the opener, and "show me less" rides on the follows card;
     render(<Deck cards={cards} startIndex={0} seed={0} onDone={() => {}} onBack={() => {}} />);
     for (const [i, c] of cards.entries()) {
       const skip = screen.queryByRole('button', { name: 'Just show me' });
       if (skip) fireEvent.click(skip);
       expect(heading(TITLES[c.kind])).toBeInTheDocument();
-      expect(screen.getByText(`${i + 1} of 19`)).toBeInTheDocument();
+      expect(screen.getByText(`${i + 1} of 20`)).toBeInTheDocument();
       key('ArrowRight');
     }
   });
@@ -463,5 +463,17 @@ describe('roast names and the merged follows card', () => {
   it('shows "show me less" on the follows card', () => {
     render(<Deck cards={[{ kind: 'follows', followed: 14, newFollowers: 3, showLess: 4321 } as Card]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
     expect(screen.getByText(/"show me less"/)).toHaveTextContent('4,321');
+  });
+});
+
+describe('opener card', () => {
+  it('is dark, shows the big number, a per-day chip and how often that is', () => {
+    reduce(true);
+    const { container } = render(<Deck cards={[{ kind: 'opener', total: 47882, perDay: 131.2, likes: 30000, messages: 9000, fact: "That's one every 11 minutes, all year." } as Card]} startIndex={0} onDone={() => {}} onBack={() => {}} />);
+    expect(container.querySelector('.card')).toHaveClass('bg-night');
+    expect(heading('In your year you…')).toBeInTheDocument();
+    expect(screen.getByLabelText('47,882')).toBeInTheDocument();
+    expect(screen.getByText(/~131 a day/)).toBeInTheDocument();
+    expect(screen.getByText(/30,000 likes/)).toBeInTheDocument();
   });
 });

@@ -28,7 +28,7 @@ export function ReadyScreen({ username, cards, years, period, problems, onPeriod
   const label = periodLabel(period);
   const peek = pickTiles(cards, 3);
   const [why, setWhy] = useState(false);
-  const quiet = cards.length > 0 && cards.length < 5;
+  const quiet = cards.length > 0 && cards.length < 6; // the opener, type and roast come with any year
   return (
     <main class="page bg-night ready">
       <Ambient motif="ready" />

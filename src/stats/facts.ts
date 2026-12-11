@@ -1,5 +1,5 @@
 import { round1 } from './rank';
-import type { CallsCard, Card, ClockCard, MostLikedCard, ReelPaceCard, SavesCard, TopPeopleCard } from './types';
+import type { CallsCard, Card, ClockCard, MostLikedCard, ReelPaceCard, SavesCard, TopPeopleCard, OpenerCard } from './types';
 
 /** Keeps a name's own direction inside an English sentence, so numbers next to Kurdish names stay in place. */
 export const iso = (name: string): string => `⁨${name}⁩`;
@@ -20,14 +20,21 @@ export const FACT_TEMPLATES = [
   'You liked something from {name} almost every day.',
   'You liked something from {name} every {n} days.',
   "That's {n} saves a week.",
+  "That's one every hour, all year.",
+  "That's one every {n} minutes, all year.",
 ];
 
-type FactCard = TopPeopleCard | ClockCard | ReelPaceCard | CallsCard | MostLikedCard | SavesCard;
+type FactCard = OpenerCard | TopPeopleCard | ClockCard | ReelPaceCard | CallsCard | MostLikedCard | SavesCard;
 
 /** One short line worked out from a card's own numbers, or null. No AI, fixed wording. */
 export function funFact(card: Card | { kind: string; [key: string]: unknown }, periodDays: number): string | null {
   const c = card as FactCard;
   switch (c.kind) {
+    case 'opener': {
+      if (c.total < periodDays) return null; // under one a day says little
+      const min = Math.round((periodDays * 1440) / c.total);
+      return min === 60 ? "That's one every hour, all year." : `That's one every ${min} minutes, all year.`;
+    }
     case 'topPeople': {
       const top = c.people[0];
       if (!top || c.allSent < 20) return null;

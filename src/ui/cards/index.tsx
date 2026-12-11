@@ -8,6 +8,7 @@ import { view as emoji } from './emoji';
 import { view as follows } from './follows';
 import { view as friendship } from './friendship';
 import { view as mostLiked } from './mostLiked';
+import { view as opener } from './opener';
 import { view as notInterested } from './notInterested';
 import { view as ownMedia } from './ownMedia';
 import type { Ctx, View } from './parts';
@@ -24,7 +25,7 @@ import { view as words } from './words';
 import { view as years } from './years';
 
 const VIEWS: { [K in CardKind]: (c: Extract<Card, { kind: K }>, ctx: Ctx) => View } = {
-  mostLiked, topPeople, reelBuddies, replySpeed, calls, emoji, words, friendship, years, reelPace, clock,
+  opener, mostLiked, topPeople, reelBuddies, replySpeed, calls, emoji, words, friendship, years, reelPace, clock,
   topics, saves, comments, notInterested, stories, ownMedia, follows, type, roast,
 };
 
@@ -32,10 +33,10 @@ const VIEWS: { [K in CardKind]: (c: Extract<Card, { kind: K }>, ctx: Ctx) => Vie
  * Each kind keeps its colour in every period (docs/look.md). The six the final page shows first
  * (mostLiked, topPeople, reelPace, clock, saves, follows) each have a different one.
  */
-export const HEX = { red: '#FF4D6D', yellow: '#F4F14A', sky: '#38C8F5', violet: '#7C3AED', peach: '#FFC4A8', cream: '#FFF6E3' } as const;
+export const HEX = { night: '#120F1F', red: '#FF4D6D', yellow: '#F4F14A', sky: '#38C8F5', violet: '#7C3AED', peach: '#FFC4A8', cream: '#FFF6E3' } as const;
 
 export const COLOR: Record<CardKind, keyof typeof HEX> = {
-  mostLiked: 'red', comments: 'red', calls: 'red', roast: 'red',
+  opener: 'night', mostLiked: 'red', comments: 'red', calls: 'red', roast: 'red',
   topPeople: 'yellow', words: 'yellow', years: 'yellow',
   reelPace: 'sky', reelBuddies: 'sky', stories: 'sky',
   clock: 'violet', replySpeed: 'violet', type: 'violet', notInterested: 'violet',

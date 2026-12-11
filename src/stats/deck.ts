@@ -5,6 +5,7 @@ import { funFact, hourLabel, iso } from './facts';
 import { comments, mostLiked, notInterested, reelPace, saves, topics } from './likes';
 import { calls, emojiReactions, friendship, reelBuddies, replySpeed, topPeople, words, yourYears } from './messages';
 import { clock, follows, ownMedia, storiesReacted } from './other';
+import { opener } from './opener';
 import { instaType, roast } from './persona';
 import { round1 } from './rank';
 import type { Card, CardKind } from './types';
@@ -13,7 +14,7 @@ type Maker = (d: ExportData, p: Period) => Card | null;
 
 /** The deck's fixed order. */
 const MAKERS: [CardKind, Maker][] = [
-  ['mostLiked', mostLiked], ['topPeople', topPeople], ['reelBuddies', reelBuddies], ['replySpeed', replySpeed],
+  ['opener', opener], ['mostLiked', mostLiked], ['topPeople', topPeople], ['reelBuddies', reelBuddies], ['replySpeed', replySpeed],
   ['calls', calls], ['emoji', emojiReactions], ['words', words], ['friendship', friendship], ['years', yourYears],
   ['reelPace', reelPace], ['clock', clock], ['topics', topics], ['saves', saves], ['comments', comments],
   ['notInterested', notInterested], ['stories', storiesReacted], ['ownMedia', ownMedia], ['follows', follows],
@@ -21,7 +22,7 @@ const MAKERS: [CardKind, Maker][] = [
 ];
 
 export const TITLES: Record<CardKind, string> = {
-  mostLiked: 'Most-liked account', topPeople: 'Top 5 people you message', reelBuddies: 'Reel buddies',
+  opener: 'In your year you…', mostLiked: 'Most-liked account', topPeople: 'Top 5 people you message', reelBuddies: 'Reel buddies',
   replySpeed: 'Reply speed', calls: 'Calls', emoji: 'Emoji & reactions', words: 'Words you typed',
   friendship: 'Firsts & streaks', years: 'Your years', reelPace: 'Reel pace', clock: 'Your Instagram clock',
   topics: 'Your topics', saves: 'Saves', comments: 'Comments', notInterested: '"Show me less"', stories: 'Stories',
@@ -31,6 +32,7 @@ export const TITLES: Record<CardKind, string> = {
 /** The one number a card is about, used for the year-on-year note. */
 export function mainCount(c: Card): number | null {
   switch (c.kind) {
+    case 'opener': return c.total;
     case 'mostLiked': return c.total;
     case 'topPeople': return c.allSent;
     case 'calls': return c.count;
@@ -137,7 +139,7 @@ export function tile(c: Card): Tile | null {
       return t('Longest streak', `${n(p.longestStreak)} ${plural(p.longestStreak, 'day')}`, `with ${iso(p.name)}`);
     }
     case 'years': return t(TITLES.years, `${c.years[0].year}–${c.years[c.years.length - 1].year}`, 'on Instagram');
-    case 'type': case 'roast': return null;
+    case 'type': case 'roast': case 'opener': return null;
   }
 }
 

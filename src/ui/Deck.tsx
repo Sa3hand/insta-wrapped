@@ -46,6 +46,7 @@ const EMOJI_SOUND: [RegExp, Sound][] = [
 /** Each card's own sound as it opens, so moving on never sounds the same twice. The top-5 card has its suspense instead. */
 function openSound(card: Card): Sound | null {
   switch (card.kind) {
+    case 'opener': return 'whoosh';
     case 'mostLiked': return 'heartbeat';
     case 'replySpeed': return card.yourMedianSec <= 120 ? 'zap' : 'bubble'; // a fast replier gets the flash
     case 'calls': return 'ring';

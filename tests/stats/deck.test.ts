@@ -8,7 +8,7 @@ const like = (y: number, i: number) => post(local(y, 3, 1 + i, 20), `https://www
 describe('buildDeck', () => {
   it('keeps the fixed order and drops empty cards', () => {
     const d = makeData({ likes: [like(2020, 0), like(2020, 1)] });
-    expect(buildDeck(d, { kind: 'year', year: 2020 }).map(c => c.kind)).toEqual(['mostLiked', 'clock', 'type', 'roast']);
+    expect(buildDeck(d, { kind: 'year', year: 2020 }).map(c => c.kind)).toEqual(['opener', 'mostLiked', 'clock', 'type', 'roast']);
   });
   it('puts every card kind in its place', () => {
     const d = makeData({
@@ -30,12 +30,24 @@ describe('buildDeck', () => {
       ],
     });
     expect(buildDeck(d, { kind: 'all' }).map(c => c.kind)).toEqual([
-      'mostLiked', 'topPeople', 'reelBuddies', 'replySpeed', 'calls', 'emoji', 'words', 'friendship', 'years', 'reelPace', 'clock',
+      'opener', 'mostLiked', 'topPeople', 'reelBuddies', 'replySpeed', 'calls', 'emoji', 'words', 'friendship', 'years', 'reelPace', 'clock',
       'topics', 'saves', 'comments', 'stories', 'ownMedia', 'follows', 'type', 'roast',
     ]);
     // "show me less" rides on the follows card
     expect(buildDeck(d, { kind: 'all' }).find(c => c.kind === 'follows')).toMatchObject({ showLess: 1 });
     expect(buildDeck(d, { kind: 'year', year: 2021 }).map(c => c.kind)).not.toContain('years');
+  });
+  it('opens with everything you did: likes, saves, comments, story reactions and messages you sent', () => {
+    const d = makeData({
+      likes: [post(local(2021, 1, 1), 'u'), post(local(2021, 1, 2), 'u'), post(local(2020, 1, 2), 'u')],
+      saves: [post(local(2021, 1, 3), 'u')], comments: [{ ts: local(2021, 1, 4) }],
+      storyInteractions: [{ ts: local(2021, 1, 5), kind: 'poll' }],
+      threads: [{ id: 't', title: 'x', participants: ['x', 'Me'], isGroup: false, messages: [msg(local(2021, 1, 6), 'Me'), msg(local(2021, 1, 6), 'x')] }],
+    });
+    const card = buildDeck(d, { kind: 'year', year: 2021 })[0];
+    expect(card).toMatchObject({ kind: 'opener', total: 6, likes: 2, messages: 1 });
+    expect(card.kind === 'opener' && card.perDay).toBe(0); // 6 in a year rounds to 0.0
+    expect(buildDeck(makeData({}), { kind: 'all' }).map(c => c.kind)).not.toContain('opener');
   });
   it('keeps "show me less" as its own card when there are no follows', () => {
     const d = makeData({ notInterested: [local(2021, 1, 4)] });

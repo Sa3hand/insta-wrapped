@@ -158,8 +158,8 @@ describe('summary', () => {
     expect(screen.getByRole('heading', { name: '2021 Wrapped' })).toBeInTheDocument();
     fireEvent.click(screen.getByText('Most-liked account'));
     expect(screen.getByRole('heading', { name: 'Most-liked account' })).toBeInTheDocument();
-    expect(screen.getByText(`1 of ${cards}`)).toBeInTheDocument();
-    for (let i = 0; i < cards; i++) fireEvent.click(screen.getByRole('button', { name: /^Next/ }));
+    expect(screen.getByText(`2 of ${cards}`)).toBeInTheDocument(); // the opener comes first
+    for (let i = 1; i < cards; i++) fireEvent.click(screen.getByRole('button', { name: /^Next/ }));
     fireEvent.click(screen.getByRole('button', { name: 'All time' }));
     expect(screen.getByRole('heading', { name: 'All time Wrapped' })).toBeInTheDocument();
   });
@@ -177,6 +177,7 @@ describe('deck memory in the app', () => {
     render(<App />);
     dropFile(new File(['x'], 'export.zip'));
     fireEvent.click(await screen.findByRole('button', { name: 'Play my Wrapped' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Next/ })); // past the opener
     fireEvent.click(screen.getByRole('button', { name: 'Just show me' }));
     for (let i = 0; i < 30 && !screen.queryByRole('heading', { name: '2021 Wrapped' }); i++) fireEvent.click(screen.getByRole('button', { name: /^Next/ }));
     fireEvent.click(screen.getByText('Your #1 person'));
