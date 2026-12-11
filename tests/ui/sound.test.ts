@@ -17,8 +17,16 @@ const param = () => ({ value: 0, setValueAtTime() {}, exponentialRampToValueAtTi
 beforeEach(() => { FakeCtx.made = 0; (window as unknown as { AudioContext: unknown }).AudioContext = FakeCtx; setSound(false); });
 
 describe('sound', () => {
-  it('is off until turned on, and makes no audio context while off', () => {
-    expect(soundOn.value).toBe(false);
+  it('starts on, and the first tap anywhere unlocks the audio', async () => {
+    vi.resetModules();
+    const fresh = await import('../../src/ui/sound');
+    expect(fresh.soundOn.value).toBe(true);
+    expect(FakeCtx.made).toBe(0); // browsers allow audio only after a tap
+    window.dispatchEvent(new Event('pointerdown'));
+    expect(FakeCtx.made).toBe(1);
+  });
+
+  it('makes no audio context while turned off', () => {
     play('tap');
     expect(FakeCtx.made).toBe(0);
   });

@@ -2,14 +2,25 @@ import { signal } from '@preact/signals';
 
 /**
  * Sound effects, made by the page itself with Web Audio: no files, nothing fetched, no music (no
- * melodies or instruments). Off until the person turns it on; nothing is remembered between visits.
+ * melodies or instruments). On from the start (audio begins with the first tap); nothing is remembered between visits.
  */
 export type Sound = 'tap' | 'whoosh' | 'tick' | 'thump' | 'pop' | 'shutter' | 'heartbeat' | 'bubble' | 'typing' | 'buzz' | 'paper';
 
-export const soundOn = signal(false);
+export const soundOn = signal(true);
 
 let ctx: AudioContext | null = null;
 let noiseBuf: AudioBuffer | null = null;
+
+// Browsers only start audio from a tap: the first one anywhere on the page unlocks it.
+if (typeof window !== 'undefined') {
+  const unlock = () => {
+    if (soundOn.value) audio();
+    window.removeEventListener('pointerdown', unlock, true);
+    window.removeEventListener('keydown', unlock, true);
+  };
+  window.addEventListener('pointerdown', unlock, true);
+  window.addEventListener('keydown', unlock, true);
+}
 
 /** Turning it on must happen in a tap: browsers only start audio from one. */
 export function setSound(on: boolean): void {

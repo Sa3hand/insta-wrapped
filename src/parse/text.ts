@@ -6,6 +6,8 @@ const utf8 = new TextDecoder('utf-8', { fatal: true });
  * not valid UTF-8, is returned as it is.
  */
 export function repairText(s: string): string {
+  // Most strings are plain ASCII (links, usernames, numbers): they read the same either way.
+  if (!/[^\x00-\x7f]/.test(s)) return s;
   const bytes = new Uint8Array(s.length);
   for (let i = 0; i < s.length; i++) {
     const c = s.charCodeAt(i);

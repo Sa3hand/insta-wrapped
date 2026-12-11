@@ -20,3 +20,11 @@ describe('repairText', () => {
     expect(repairText('')).toBe('');
   });
 });
+
+describe('repairText fast path', () => {
+  it('hands plain ASCII back untouched, and still repairs the rest', () => {
+    const url = 'https://www.instagram.com/p/A1b2/';
+    expect(repairText(url)).toBe(url);
+    expect(repairText('Ã©')).toBe('é');
+  });
+});
