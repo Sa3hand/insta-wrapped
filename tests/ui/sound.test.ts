@@ -1,4 +1,4 @@
-import { play, setSound, soundOn, vibrate } from '../../src/ui/sound';
+import { loudness, play, setSound, soundOn, vibrate } from '../../src/ui/sound';
 
 class FakeCtx {
   static made = 0;
@@ -45,5 +45,17 @@ describe('sound', () => {
     setSound(true);
     vibrate([30, 60, 30]);
     expect(v).toHaveBeenCalledWith([30, 60, 30]);
+  });
+});
+
+describe('repeats', () => {
+  it('a sound played again and again gets quieter, never below 40%, and recovers after a break', () => {
+    const now = 1_000_000;
+    const levels = Array.from({ length: 12 }, (_, i) => loudness('tap', now + i * 1000));
+    expect(levels[0]).toBe(1);
+    expect(levels[3]).toBeLessThan(levels[1]);
+    expect(Math.min(...levels)).toBeCloseTo(0.4);
+    expect(loudness('tap', now + 11_000 + 20_001)).toBe(1);
+    expect(loudness('pop', now)).toBe(1); // each sound tires on its own
   });
 });

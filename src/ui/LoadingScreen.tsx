@@ -1,4 +1,6 @@
+import { useEffect, useRef } from 'preact/hooks';
 import { Ambient } from './Ambient';
+import { play } from './sound';
 
 /** 0 opening, 1 unzipping, 2 activity files, 3 messages, 4 crunching. */
 export type LoadStep = 0 | 1 | 2 | 3 | 4;
@@ -7,6 +9,11 @@ interface Props { step: LoadStep; done: number; total: number; zip: boolean; mou
 
 /** Each line is ticked off when that stage really finishes: nothing here is for show. */
 export function LoadingScreen({ step, done, total, zip, mouse }: Props) {
+  const was = useRef(step);
+  useEffect(() => { // a soft pop as each step is ticked off
+    if (step > was.current) play('pop');
+    was.current = step;
+  }, [step]);
   const lines = ['Opening your file…', zip ? 'Unzipping…' : 'Listing your files…', 'Reading your likes, saves and comments…',
     'Reading your messages…', 'Crunching the numbers…'];
   return (

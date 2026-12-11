@@ -41,15 +41,32 @@ function audio(): AudioContext | null {
   return ctx;
 }
 
+/** This play's pitch and volume: a little different every time, and quieter for a sound that keeps repeating. */
+let rate = 1, vol = 1;
+
+const recent = new Map<Sound, { n: number; last: number }>();
+
+/**
+ * How loud a sound plays now: full, then a little quieter each time it repeats (to 40%), and full
+ * again after a 20 s break. Each sound tires on its own.
+ */
+export function loudness(sound: Sound, now: number): number {
+  const r = recent.get(sound);
+  const n = r && now - r.last < 20_000 ? r.n + 1 : 0;
+  recent.set(sound, { n, last: now });
+  return Math.max(0.4, 1 - n * 0.08);
+}
+
 function noise(c: AudioContext, t: number, dur: number, type: BiquadFilterType, f: number, q: number, peak: number, f2?: number) {
   const s = c.createBufferSource();
   s.buffer = noiseBuf;
   s.loop = true;
   const fl = c.createBiquadFilter();
   fl.type = type;
-  fl.frequency.setValueAtTime(f, t);
-  if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  fl.frequency.setValueAtTime(f * rate, t);
+  if (f2) fl.frequency.exponentialRampToValueAtTime(f2 * rate, t + dur);
   fl.Q.value = q;
+  peak *= vol;
   const g = c.createGain();
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(peak, t + Math.min(0.01, dur / 4));
@@ -62,8 +79,9 @@ function noise(c: AudioContext, t: number, dur: number, type: BiquadFilterType, 
 /** A short pitched knock (a thump or blip), not a note: it falls or rises in under a quarter second. */
 function knock(c: AudioContext, t: number, dur: number, f: number, f2: number, peak: number) {
   const o = c.createOscillator();
-  o.frequency.setValueAtTime(f, t);
-  o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  o.frequency.setValueAtTime(f * rate, t);
+  o.frequency.exponentialRampToValueAtTime(f2 * rate, t + dur);
+  peak *= vol;
   const g = c.createGain();
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(peak, t + 0.005);
@@ -99,6 +117,8 @@ export function play(sound: Sound): void {
   const c = audio();
   if (!c) return;
   const t = c.currentTime + 0.01;
+  rate = 0.94 + Math.random() * 0.12; // never quite the same twice
+  vol = (0.9 + Math.random() * 0.1) * loudness(sound, performance.now());
   switch (sound) {
     case 'tap': noise(c, t, 0.03, 'highpass', 3000, 1, 0.25); break;
     case 'whoosh': noise(c, t, 0.42, 'bandpass', 300, 1, 0.4, 2800); break;

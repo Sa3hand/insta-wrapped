@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { pickTiles, tile } from '../stats/deck';
 import type { Card } from '../stats/types';
 import { periodLabel, type Period } from '../time';
@@ -24,6 +24,7 @@ const minutes = (cards: number) => Math.max(1, Math.ceil((cards * 8) / 60));
 
 /** "Your Wrapped is ready": a peek at three cards (values blurred), the year, and Play. */
 export function ReadyScreen({ username, cards, years, period, problems, onPeriod, onPlay, onLoadAnother }: Props) {
+  useEffect(() => play('thump'), []); // ready
   const label = periodLabel(period);
   const peek = pickTiles(cards, 3);
   const [why, setWhy] = useState(false);

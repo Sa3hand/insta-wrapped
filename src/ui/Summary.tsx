@@ -34,6 +34,7 @@ export function Summary({ cards, username, period, years, problems, source, onOp
   const label = periodLabel(period);
   const tag = period.kind === 'all' ? 'all' : String(period.year);
   useEffect(() => setReady(null), [label]);
+  useEffect(() => { if (cards.length) play('paper'); }, [label]); // the page flips in
 
   const failed = () => showToast("The cards couldn't be saved. Try again.");
   const zip = (files: File[]) => zipFiles(files, period).then(name => { setReady(null); play('shutter'); showToast(`Saved ${name}`); });
